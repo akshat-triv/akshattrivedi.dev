@@ -2,18 +2,18 @@
 import type { BlogArticleListItem } from '~/utils/blog'
 import { selectPublishedArticles } from '~/utils/blog'
 import { queryPublishedBlogArticles } from '~/utils/blogQueries'
-import { portfolio } from '~/data/portfolio'
 
 const props = defineProps<{
   articles?: BlogArticleListItem[]
 }>()
 
-useSeoMeta({
-  title: `Blog · ${portfolio.name}`,
+usePageSeo({
+  title: 'Blog',
   description: 'Articles on full-stack development, Vue, Nuxt, and building maintainable software.',
-  ogTitle: `Blog · ${portfolio.name}`,
-  ogDescription: 'Articles on full-stack development, Vue, Nuxt, and building maintainable software.',
+  path: '/blog',
+  ogType: 'website',
 })
+
 const { data: queriedArticles } = await useAsyncData(
   'blog-published-articles',
   () => queryPublishedBlogArticles(),

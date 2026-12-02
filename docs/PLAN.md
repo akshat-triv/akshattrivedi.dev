@@ -399,7 +399,7 @@ Do not implement ahead of your go-ahead.
 - [x] Step 9: Contact / Connect
 - [x] Step 10: Blog listing
 - [x] Step 11: Article detail
-- [ ] Step 12: SEO + sitemap + robots + RSS
+- [x] Step 12: SEO + sitemap + robots + RSS
 - [ ] Step 13: GitHub Pages workflow
 - [ ] Step 14: DoD verification
 

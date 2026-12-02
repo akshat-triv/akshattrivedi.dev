@@ -3,8 +3,8 @@ import type { BlogArticleDetail } from '~/utils/blog'
 import { ARTICLE_NOT_FOUND, ensureArticleFound } from '~/utils/blog'
 import { queryBlogArticleByPath } from '~/utils/blogQueries'
 import { formatArticleDate } from '~/utils/date'
+import { toArticleIsoDate } from '~/utils/rss'
 import { getArticleTocLinks, shouldShowToc } from '~/utils/toc'
-import { portfolio } from '~/data/portfolio'
 
 const props = defineProps<{
   /**
@@ -41,12 +41,16 @@ const tocHeadings = computed(() => resolved.body?.toc?.links ?? [])
 const showToc = computed(() => shouldShowToc(tocHeadings.value))
 const tocLinks = computed(() => getArticleTocLinks(resolved.body?.toc))
 
-useSeoMeta({
-  title: `${resolved.title} · ${portfolio.name}`,
+usePageSeo({
+  title: resolved.title,
   description: resolved.description,
-  ogTitle: resolved.title,
-  ogDescription: resolved.description,
+  path: resolved.path ?? route.path,
   ogType: 'article',
+  articlePublishedTime: toArticleIsoDate(resolved.date),
+  articleModifiedTime: resolved.updatedAt
+    ? toArticleIsoDate(resolved.updatedAt)
+    : undefined,
+  articleTags: tags.value.length > 0 ? tags.value : undefined,
 })
 </script>
 

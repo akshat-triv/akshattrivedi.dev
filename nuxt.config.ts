@@ -20,6 +20,12 @@ export default defineNuxtConfig({
       },
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+        {
+          rel: 'alternate',
+          type: 'application/rss+xml',
+          title: 'Akshat Trivedi · Blog RSS',
+          href: '/rss.xml',
+        },
       ],
       script: [
         {
@@ -54,6 +60,19 @@ export default defineNuxtConfig({
   },
 
   compatibilityDate: '2024-11-01',
+
+  nitro: {
+    prerender: {
+      crawlLinks: true,
+      routes: [
+        '/',
+        '/blog',
+        '/sitemap.xml',
+        '/robots.txt',
+        '/rss.xml',
+      ],
+    },
+  },
 
   eslint: {
     config: {
