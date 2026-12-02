@@ -2,12 +2,6 @@
 import { portfolio } from '~/data/portfolio'
 import { socialLinks } from '~/data/social'
 
-withDefaults(defineProps<{
-  forceFallback?: boolean
-}>(), {
-  forceFallback: false,
-})
-
 const { prefersReducedMotion } = useReducedMotion()
 
 const entranceClass = computed(() => {
@@ -65,11 +59,6 @@ const entranceClass = computed(() => {
           </a>
         </div>
       </div>
-
-      <HomeHeroScene
-        class="hero__visual"
-        :force-fallback="forceFallback"
-      />
     </div>
   </section>
 </template>
@@ -80,9 +69,6 @@ const entranceClass = computed(() => {
 }
 
 .hero__inner {
-  display: grid;
-  gap: var(--space-6);
-  align-items: center;
   max-width: var(--page-width);
   margin-inline: auto;
   padding-inline: var(--space-4);
@@ -151,23 +137,6 @@ const entranceClass = computed(() => {
 
 .hero__link:hover {
   color: var(--color-link);
-}
-
-.hero__visual {
-  width: min(100%, 26rem);
-  margin-inline: auto;
-}
-
-@media (min-width: 56rem) {
-  .hero__inner {
-    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.8fr);
-    gap: var(--space-7);
-  }
-
-  .hero__visual {
-    width: 100%;
-    margin-inline: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

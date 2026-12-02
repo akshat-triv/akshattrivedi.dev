@@ -6,11 +6,7 @@ import HeroSection from '../../app/components/home/HeroSection.vue'
 
 describe('HomeHeroSection', () => {
   it('renders identity copy from the portfolio data module', async () => {
-    const wrapper = await mountSuspended(HeroSection, {
-      props: {
-        forceFallback: true,
-      },
-    })
+    const wrapper = await mountSuspended(HeroSection)
 
     expect(wrapper.text()).toContain(portfolio.name)
     expect(wrapper.text()).toContain(portfolio.role)
@@ -22,15 +18,5 @@ describe('HomeHeroSection', () => {
       expect(anchor.text()).toBe(link.label)
       expect(anchor.attributes('rel')).toContain('noopener')
     }
-  })
-
-  it('shows the static scene fallback when forceFallback is set', async () => {
-    const wrapper = await mountSuspended(HeroSection, {
-      props: {
-        forceFallback: true,
-      },
-    })
-
-    expect(wrapper.find('[data-testid="hero-scene-fallback"]').exists()).toBe(true)
   })
 })

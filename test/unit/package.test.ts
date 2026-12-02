@@ -20,7 +20,6 @@ describe('package foundation', () => {
     expect(pkg.scripts.typecheck).toBeTruthy()
 
     expect(pkg.dependencies.sass).toBeTruthy()
-    expect(pkg.dependencies.three).toBeTruthy()
     expect(pkg.dependencies['animate.css']).toBeTruthy()
     expect(pkg.dependencies['@nuxt/fonts']).toBeTruthy()
     expect(pkg.devDependencies['@nuxt/eslint']).toBeTruthy()
