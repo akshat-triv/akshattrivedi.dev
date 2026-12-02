@@ -395,7 +395,7 @@ Do not implement ahead of your go-ahead.
 - [x] Step 5: Hero + Three.js
 - [x] Step 6: Highlighted Articles
 - [x] Step 7: About and Expertise
-- [ ] Step 8: Professional Journey (Maersk)
+- [x] Step 8: Professional Journey (Maersk)
 - [ ] Step 9: Contact / Connect
 - [ ] Step 10: Blog listing
 - [ ] Step 11: Article detail

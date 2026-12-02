@@ -56,3 +56,45 @@ describe('portfolio about and expertise', () => {
     expect(serialized).not.toMatch(/KoiReader/i)
   })
 })
+
+describe('portfolio professional journey', () => {
+  it('contains exactly the three Maersk roles and zero others', () => {
+    const { roles } = portfolio.journey
+
+    expect(roles).toHaveLength(3)
+    expect(roles.map(role => role.title)).toEqual([
+      'Software Engineer',
+      'Associate Software Engineer',
+      'SDE Intern',
+    ])
+
+    for (const role of roles) {
+      expect(role.company).toMatch(/maersk/i)
+    }
+
+    const serialized = JSON.stringify(portfolio.journey)
+    expect(serialized).not.toMatch(/TalkingMart/i)
+    expect(serialized).not.toMatch(/KoiReader/i)
+    expect(serialized).not.toMatch(/@/)
+  })
+
+  it('lists roles in reverse-chronological order with resume dates', () => {
+    const { roles } = portfolio.journey
+
+    expect(roles[0]).toMatchObject({
+      title: 'Software Engineer',
+      start: 'December 2023',
+      end: 'Present',
+    })
+    expect(roles[1]).toMatchObject({
+      title: 'Associate Software Engineer',
+      start: 'July 2022',
+      end: 'December 2023',
+    })
+    expect(roles[2]).toMatchObject({
+      title: 'SDE Intern',
+      start: 'January 2022',
+      end: 'July 2022',
+    })
+  })
+})

@@ -25,9 +25,25 @@ export interface PortfolioAbout {
   education: PortfolioEducation
 }
 
+export interface JourneyRole {
+  id: string
+  title: string
+  company: string
+  location: string
+  start: string
+  end: string
+  description: string
+}
+
+export interface PortfolioJourney {
+  heading: string
+  lede: string
+  roles: readonly JourneyRole[]
+}
+
 /**
  * Portfolio copy adapted from docs/Profile.pdf.
- * Journey roles are added in a later step; do not invent employers or metrics.
+ * Professional Journey includes Maersk roles only—no invented metrics or employers.
  */
 export const portfolio = {
   name: 'Akshat Trivedi',
@@ -87,4 +103,43 @@ export const portfolio = {
       years: '2018 – 2022',
     },
   },
-} as const satisfies PortfolioIdentity & { about: PortfolioAbout }
+  journey: {
+    heading: 'Professional Journey',
+    lede: 'My path at A.P. Moller - Maersk, from internship to Software Engineer.',
+    roles: [
+      {
+        id: 'maersk-software-engineer',
+        title: 'Software Engineer',
+        company: 'A.P. Moller - Maersk',
+        location: 'Bengaluru, Karnataka, India',
+        start: 'December 2023',
+        end: 'Present',
+        description:
+          'Build business-critical applications used across global operations, delivering full-stack work across modern frontend experiences, scalable backend services, APIs, and cloud-native deployments.',
+      },
+      {
+        id: 'maersk-associate-software-engineer',
+        title: 'Associate Software Engineer',
+        company: 'A.P. Moller - Maersk',
+        location: 'Bengaluru, Karnataka, India',
+        start: 'July 2022',
+        end: 'December 2023',
+        description:
+          'Took ownership of key features and collaborated with cross-functional teams to ship reliable software across the stack.',
+      },
+      {
+        id: 'maersk-sde-intern',
+        title: 'SDE Intern',
+        company: 'A.P. Moller - Maersk',
+        location: 'Pune Division, Maharashtra, India',
+        start: 'January 2022',
+        end: 'July 2022',
+        description:
+          'Contributed to full-stack delivery and technical improvements while learning enterprise engineering practices at Maersk.',
+      },
+    ],
+  },
+} as const satisfies PortfolioIdentity & {
+  about: PortfolioAbout
+  journey: PortfolioJourney
+}
