@@ -2,11 +2,6 @@
   <div class="page">
     <h1>Blog</h1>
     <p>Article listing arrives in a later step.</p>
-    <p>
-      <NuxtLink to="/">
-        Home
-      </NuxtLink>
-    </p>
   </div>
 </template>
 

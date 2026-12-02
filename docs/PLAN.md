@@ -390,7 +390,7 @@ Do not implement ahead of your go-ahead.
 - [x] Step 0: Update AGENTS.md + write docs/PLAN.md
 - [x] Step 1: Sync repo + foundation tooling
 - [x] Step 2: Design tokens + theme
-- [ ] Step 3: Global layout
+- [x] Step 3: Global layout
 - [ ] Step 4: Blog collection + sample articles
 - [ ] Step 5: Hero + Three.js
 - [ ] Step 6: Highlighted Articles
