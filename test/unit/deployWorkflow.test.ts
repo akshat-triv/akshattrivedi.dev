@@ -1,0 +1,90 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const workflowPath = resolve(process.cwd(), '.github/workflows/deploy.yml')
+const outputPublic = resolve(process.cwd(), '.output/public')
+const generatedHome = join(outputPublic, 'index.html')
+
+describe('GitHub Pages deploy workflow', () => {
+  it('defines a minimal Pages deploy pipeline with validation and generate', () => {
+    expect(existsSync(workflowPath)).toBe(true)
+
+    const workflow = readFileSync(workflowPath, 'utf8')
+
+    expect(workflow).toMatch(/^name:\s*Deploy\b/m)
+    expect(workflow).toContain('branches:')
+    expect(workflow).toContain('- main')
+    expect(workflow).toContain('workflow_dispatch:')
+
+    expect(workflow).toContain('contents: read')
+    expect(workflow).toContain('pages: write')
+    expect(workflow).toContain('id-token: write')
+
+    expect(workflow).toContain('pnpm/action-setup@v4')
+    expect(workflow).toContain('node-version-file: .nvmrc')
+    expect(workflow).toContain('cache: pnpm')
+    expect(workflow).toContain('pnpm install --frozen-lockfile')
+    expect(workflow).toContain('pnpm lint')
+    expect(workflow).toContain('pnpm typecheck')
+    expect(workflow).toContain('pnpm test')
+    expect(workflow).toContain('pnpm generate')
+
+    expect(workflow).toContain('actions/upload-pages-artifact@v3')
+    expect(workflow).toContain('path: .output/public')
+    expect(workflow).toContain('actions/deploy-pages@v4')
+    expect(workflow).toContain('environment:')
+    expect(workflow).toContain('name: github-pages')
+
+    // Lightweight YAML smoke: no tab indentation; required top-level keys present.
+    expect(workflow).not.toMatch(/^\t/m)
+    for (const key of ['name:', 'on:', 'permissions:', 'concurrency:', 'jobs:']) {
+      expect(workflow).toContain(key)
+    }
+  })
+
+  it('keeps a root CNAME for the production custom domain', () => {
+    const cname = readFileSync(resolve(process.cwd(), 'public/CNAME'), 'utf8').trim()
+    expect(cname).toBe('akshattrivedi.dev')
+  })
+})
+
+describe('generated static bundle safety', () => {
+  const hasGeneratedOutput = existsSync(generatedHome)
+
+  it.skipIf(!hasGeneratedOutput)('does not publish the resume or env files', () => {
+    const names = collectRelativePaths(outputPublic)
+    expect(names.some(name => name.endsWith('Profile.pdf'))).toBe(false)
+    expect(names.some(name => /(^|\/)\.env($|\.)/.test(name))).toBe(false)
+  })
+
+  it.skipIf(!hasGeneratedOutput)('does not embed obvious secret-looking tokens', () => {
+    const htmlAndText = collectRelativePaths(outputPublic)
+      .filter(name => /\.(html|xml|txt|js|json)$/i.test(name))
+      .slice(0, 200)
+
+    const secretPattern = /(?:SUPABASE_SERVICE_ROLE|BEGIN (?:RSA )?PRIVATE KEY|sk_live_|ghp_[A-Za-z0-9]{20,})/
+
+    for (const relativePath of htmlAndText) {
+      const contents = readFileSync(join(outputPublic, relativePath), 'utf8')
+      expect(contents, relativePath).not.toMatch(secretPattern)
+    }
+  })
+})
+
+function collectRelativePaths(root: string, prefix = ''): string[] {
+  const entries = readdirSync(root, { withFileTypes: true })
+  const paths: string[] = []
+
+  for (const entry of entries) {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name
+    if (entry.isDirectory()) {
+      paths.push(...collectRelativePaths(join(root, entry.name), relative))
+    }
+    else {
+      paths.push(relative)
+    }
+  }
+
+  return paths
+}
