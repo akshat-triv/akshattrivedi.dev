@@ -41,6 +41,11 @@ export interface PortfolioJourney {
   roles: readonly JourneyRole[]
 }
 
+export interface PortfolioContact {
+  heading: string
+  lede: string
+}
+
 /**
  * Portfolio copy adapted from docs/Profile.pdf.
  * Professional Journey includes Maersk roles only—no invented metrics or employers.
@@ -139,7 +144,12 @@ export const portfolio = {
       },
     ],
   },
+  contact: {
+    heading: 'Contact / Connect',
+    lede: 'Find me on LinkedIn, Medium, and GitHub—the professional profiles I maintain publicly.',
+  },
 } as const satisfies PortfolioIdentity & {
   about: PortfolioAbout
   journey: PortfolioJourney
+  contact: PortfolioContact
 }

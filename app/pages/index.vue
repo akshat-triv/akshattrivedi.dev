@@ -4,5 +4,6 @@
     <HomeHighlightedArticles />
     <HomeAboutSection />
     <HomeJourneySection />
+    <HomeContactSection />
   </div>
 </template>

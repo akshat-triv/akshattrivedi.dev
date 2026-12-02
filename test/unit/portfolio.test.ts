@@ -98,3 +98,16 @@ describe('portfolio professional journey', () => {
     })
   })
 })
+
+describe('portfolio contact', () => {
+  it('exports contact heading without email or resume download copy', () => {
+    expect(portfolio.contact.heading).toMatch(/contact/i)
+    expect(portfolio.contact.lede.length).toBeGreaterThan(20)
+
+    const serialized = JSON.stringify(portfolio.contact)
+    expect(serialized).not.toMatch(/@/)
+    expect(serialized).not.toMatch(/mailto:/i)
+    expect(serialized).not.toMatch(/resume/i)
+    expect(serialized).not.toMatch(/subscribe/i)
+  })
+})

@@ -6,9 +6,24 @@ import DefaultLayout from '../../app/layouts/default.vue'
 describe('nuxt smoke', () => {
   it('boots the Nuxt environment and mounts the homepage shell', async () => {
     const wrapper = await mountSuspended(IndexPage)
-    expect(wrapper.text()).toContain('Akshat Trivedi')
-    expect(wrapper.text()).toContain('Software Engineer · Full Stack Developer')
-    expect(wrapper.text()).toMatch(/read the blog/i)
+    const text = wrapper.text()
+
+    expect(text).toContain('Akshat Trivedi')
+    expect(text).toContain('Software Engineer · Full Stack Developer')
+    expect(text).toMatch(/read the blog/i)
+    expect(text).toContain('Contact / Connect')
+
+    const heroIndex = text.indexOf('Akshat Trivedi')
+    const articlesIndex = text.indexOf('Highlighted Articles')
+    const aboutIndex = text.indexOf('About and Expertise')
+    const journeyIndex = text.indexOf('Professional Journey')
+    const contactIndex = text.indexOf('Contact / Connect')
+
+    expect(heroIndex).toBeGreaterThanOrEqual(0)
+    expect(articlesIndex).toBeGreaterThan(heroIndex)
+    expect(aboutIndex).toBeGreaterThan(articlesIndex)
+    expect(journeyIndex).toBeGreaterThan(aboutIndex)
+    expect(contactIndex).toBeGreaterThan(journeyIndex)
   })
 
   it('renders shared header and footer chrome through the default layout', async () => {
