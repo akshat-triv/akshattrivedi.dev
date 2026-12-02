@@ -8,7 +8,7 @@ tags:
   - Git
   - Deployment
   - Getting Started
-featured: false
+featured: true
 draft: false
 image:
   src: '/images/blog/deploying-a-node-js-application-using-heroku-and-git-cover.jpg'

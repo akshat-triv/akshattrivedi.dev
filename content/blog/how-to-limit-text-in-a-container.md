@@ -7,7 +7,7 @@ tags:
   - JavaScript
   - Web Design
   - Web Development
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/how-to-limit-text-in-a-container-cover.jpg'

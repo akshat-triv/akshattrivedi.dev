@@ -7,7 +7,7 @@ tags:
   - Internships
   - Career
   - JavaScript
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/how-i-got-my-first-internship-as-a-node-js-developer-cover.jpg'

@@ -7,7 +7,7 @@ tags:
   - Web Development
   - CSS
   - Typography
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/things-you-should-know-before-designing-your-first-web-page-cover.jpg'
