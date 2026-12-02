@@ -182,21 +182,13 @@ const titleTag = computed(() => (props.variant === 'lead' ? 'h2' : 'h3'))
   gap: var(--space-4);
 
   @media (min-width: 48rem) {
-    grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+    grid-template-columns: minmax(20rem, 28rem) minmax(0, 1fr);
     align-items: center;
     gap: var(--space-5);
   }
 }
 
 .article-card--lead .article-card__cover-link {
-  aspect-ratio: 16 / 10;
-  max-block-size: 12.5rem;
-}
-
-@media (min-width: 48rem) {
-  .article-card--lead .article-card__cover-link {
-    max-block-size: none;
-    aspect-ratio: 4 / 3;
-  }
+  aspect-ratio: 16 / 9;
 }
 </style>
