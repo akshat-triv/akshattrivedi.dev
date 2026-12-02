@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Akshat Trivedi">
+  <defs>
+    <style><![CDATA[
+      @font-face {
+        font-family: 'Sacramento';
+        font-style: normal;
+        font-weight: 400;
+        src: url('data:font/woff2;base64,d09GMgABAAAAAAOwAA0AAAAABoAAAANhAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG1wcGgZgADwREAqDUIM3ATYCJAMMCwgABCAFhAAHIBt+BSgehXHD3eQxmVzFZkJnYF1VSfesIB/BL/Hiwbwmhn51YFzSMzmUAeIJ//bu15ZK4C3hsiTVPIgk4vv7U88zwWJjUSjIEUk61vvppLEptV/QNYC6ybduD3WjFMz6tgzsetUcIZIuRCKCPrsZBMBHiQFyplYUgcEC8DPkjsyyAQJ3FywKIHhQIgBAihyCQRAUBeoQB06KDAJeAGYkkxFwgL60D8AAWUt+ZA0AFGeJOgAgCBx03Ty94AotS+nvi0D8MOsAgABALy4hACpYAAUwAAkMApDA0gFwYRFUqqUFYPX/SofcHGZLI2nBAAAw8BjgALYDeA4AABYAAAS7ewhw0/qJvQ8f3n3I1/fY7GyPXT//mLQ+wWP4+68d2yY5iZatfH1SU1ObD/P1aV20LG47JsBOXHiiPr2jWbk6++jRObbxzIULB+Snt5QsWuo/1gTQ8hCTMouiyK0UeYIZ+fmWkPBEj90q6gJ92x98B7/g8oEzJ4TusV2rioLyVMUTzBK+lfCPHyX3nTThX9pdA/uRtm7TcjX3/u2rpWsX5Cstk+hmrHl8RMpVO8iiKjQ4TdtI2cTdBDuFhKOERbaLPq/nkVT2lJ/TinEUr3IWlxV7s6rmn64YJizkKUg5HhLuo5oy7653SY+3+enzi/oIccNyeicSJvKb31G0V6lHq1WnUDvkxy31oOumSuoednYhBmEz07Ki3kLcWlqpGq4mPjc8tbU9C2MDVrVfdaiSGE4af85otkiYSL17zfgO/a1ysj7zH8z/i4R9bVJ0NZlRmxebdK56JXK43Zc7LeMCrxRN8TXmjFsQAHd7GSzW2yvJwg6/eHh5AAA3au1DLrar+zf5+6KgA3cpEPCiAIDAfSUFbw37T2ACCPwlJj+hHyTy+t8kCIDxBbf/4EwAhTXc4uDIzIsUZHhCIholFAmN4RW1flapccglxysuGmmDu97gNCnlCgugI51EhRkTpr2kIs0JbjUb6iDvR+ezva6smzVCu1mtX+/B5wGuZot9vhVSiF3WuXq5+nuS2MFU9TRXOF3Xpevh2xIDKqqVFgUQJjVLTTaphMhLr7MAQUKtFFATLhSbik81Tj/y2eZz62Yjp02a5el2VMz6nUNC1JrJGUB/RNYUmLwt54dpi2RwaPa/kwQ=') format('woff2');
+      }
+    ]]></style>
+  </defs>
+  <text
+    x="32"
+    y="46"
+    text-anchor="middle"
+    font-family="Sacramento, cursive"
+    font-size="52"
+    fill="#ffffff"
+  >at</text>
+</svg>
