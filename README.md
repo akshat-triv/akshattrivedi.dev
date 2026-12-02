@@ -1,75 +1,28 @@
-# Nuxt Content Starter
+# akshattrivedi.dev
 
-Look at the [Nuxt Content documentation](https://content.nuxt.com) to learn more.
+Personal portfolio and technical blog. Nuxt 4 + Content foundation for [https://akshattrivedi.dev](https://akshattrivedi.dev).
+
+## Requirements
+
+- Node.js 22+ (see `.nvmrc`)
+- pnpm 11+
 
 ## Setup
 
-Make sure to install dependencies:
-
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
 pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+## Scripts
 
-Build the application for production:
+| Script | Purpose |
+| --- | --- |
+| `pnpm dev` | Local development server |
+| `pnpm test` | Vitest smoke / unit tests |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | Nuxt TypeScript check |
+| `pnpm generate` | Static site generation |
+| `pnpm preview` | Preview generated output |
 
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+See `docs/PLAN.md` for the step-by-step implementation plan.
