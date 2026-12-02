@@ -1,41 +1,51 @@
 # akshattrivedi.dev
 
-Personal portfolio and technical blog. Nuxt 4 + Content foundation for [https://akshattrivedi.dev](https://akshattrivedi.dev).
+Personal portfolio and technical blog for [https://akshattrivedi.dev](https://akshattrivedi.dev). Built with Nuxt 4, Nuxt Content, Sass, and static generation for GitHub Pages.
 
 ## Requirements
 
 - Node.js 22+ (see `.nvmrc`)
-- pnpm 11+
+- pnpm 11+ (see `packageManager` in `package.json`)
 
-## Setup
+## Setup and development
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
+Open the printed local URL. Theme preference follows the system by default, persists after an explicit toggle, and bootstraps without a flash of the wrong mode.
+
 ## Scripts
 
 | Script | Purpose |
 | --- | --- |
 | `pnpm dev` | Local development server |
-| `pnpm test` | Vitest smoke / unit tests |
+| `pnpm test` | Vitest unit and Nuxt component tests |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | Nuxt TypeScript check |
-| `pnpm generate` | Static site generation |
-| `pnpm preview` | Preview generated output |
+| `pnpm generate` | Static site generation into `.output/public` |
+| `pnpm preview` | Preview the last `pnpm generate` output |
+
+Before opening a PR or deploying, run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm generate`.
 
 ## Publishing Markdown
 
-Add articles under `content/blog/` with the frontmatter schema in `content.config.ts` (`title`, `description`, `date`, optional `tags` / `featured` / `draft` / `image`). Draft posts are excluded from production generates.
+1. Add a `.md` file under `content/blog/` (use `content/blog/drafts/` for unpublished drafts).
+2. Include frontmatter validated by `content.config.ts`: required `title`, `description`, and `date`; optional `updatedAt`, `tags`, `featured`, `draft`, and `image`.
+3. Set `featured: true` to surface a published post in the homepage Highlighted Articles section.
+4. Keep `draft: true` (or place the file under `drafts/`) until the post should ship. Drafts are excluded from production listings, routes, sitemap, RSS, and generate output.
+
+Sample posts in the repo are clearly labeled as samples for local development and static generation.
 
 ## Static generation
 
 ```bash
 pnpm generate
+pnpm preview
 ```
 
-Output is written to `.output/public`. Preview locally with `pnpm preview`.
+Output is written to `.output/public` (including prerendered pages, `sitemap.xml`, `robots.txt`, and `rss.xml`). `pnpm preview` serves that folder; run `pnpm generate` first.
 
 ## GitHub Pages deployment
 
@@ -58,4 +68,4 @@ Point the apex (and `www` if used) at GitHub Pages per [GitHub’s custom domain
 
 Do not commit secrets, `.env` files, or `docs/Profile.pdf` into the public site. The deploy workflow only publishes the generated static output.
 
-See `docs/PLAN.md` for the step-by-step implementation plan.
+See `docs/PLAN.md` for the step-by-step implementation plan and `AGENTS.md` for scope and Definition of Done.

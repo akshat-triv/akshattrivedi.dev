@@ -401,7 +401,7 @@ Do not implement ahead of your go-ahead.
 - [x] Step 11: Article detail
 - [x] Step 12: SEO + sitemap + robots + RSS
 - [x] Step 13: GitHub Pages workflow
-- [ ] Step 14: DoD verification
+- [x] Step 14: DoD verification
 
 ## Out of scope (do not implement in these steps)
 
