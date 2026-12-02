@@ -126,4 +126,8 @@ Then open your browser to `127.0.0.1:9000`.
 
 Remember to run `npm init` and install Express before running this file, or you’ll get an error for obvious reasons.
 
-That’s it—that’s how you initialize a simple web server with Node and Express. In upcoming articles we’ll send HTML files as responses and cover reading and writing files with Node.js. Thanks for reading—see you next time.
+That’s it—that’s how you initialize a simple web server with Node and Express. Next up: send an HTML file as the response and serve static assets—then later, reading and writing files with Node.js.
+
+> Next article: [Sending an HTML File in Response and Serving Static Files with Express](/blog/sending-html-file-in-response-serving-static-files-using-express)
+
+Thanks for reading—see you next time.
