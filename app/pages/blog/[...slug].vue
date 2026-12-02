@@ -4,6 +4,7 @@ import { ARTICLE_NOT_FOUND, ensureArticleFound } from '~/utils/blog'
 import { queryBlogArticleByPath } from '~/utils/blogQueries'
 import { formatArticleDate } from '~/utils/date'
 import { toArticleIsoDate } from '~/utils/rss'
+import { resolvePublicAssetSrc } from '~/utils/site'
 import { getArticleTocLinks, shouldShowToc } from '~/utils/toc'
 
 const props = defineProps<{
@@ -40,6 +41,9 @@ const tags = computed(() => resolved.tags?.filter(tag => tag.trim().length > 0) 
 const tocHeadings = computed(() => resolved.body?.toc?.links ?? [])
 const showToc = computed(() => shouldShowToc(tocHeadings.value))
 const tocLinks = computed(() => getArticleTocLinks(resolved.body?.toc))
+const coverSrc = computed(() =>
+  resolvePublicAssetSrc(resolved.image.src, useRuntimeConfig().app.baseURL),
+)
 
 usePageSeo({
   title: resolved.title,
@@ -115,7 +119,7 @@ usePageSeo({
     >
       <img
         class="article-page__cover-image"
-        :src="resolved.image.src"
+        :src="coverSrc"
         :alt="resolved.image.alt"
         width="1200"
         height="630"

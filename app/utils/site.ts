@@ -1,5 +1,14 @@
-/** Production origin used for canonical URLs, sitemap, robots, and RSS. */
-export const SITE_URL = 'https://akshattrivedi.dev'
+/**
+ * Temporary project Pages hosting until akshattrivedi.dev is purchased.
+ *
+ * When the custom domain is ready, switch to:
+ *   SITE_URL = 'https://akshattrivedi.dev'
+ *   APP_BASE_URL = '/'
+ * then restore `public/CNAME` with `akshattrivedi.dev` and clear any leftover
+ * custom-domain setting mismatch in GitHub Pages.
+ */
+export const SITE_URL = 'https://akshat-triv.github.io/akshattrivedi.dev'
+export const APP_BASE_URL = '/akshattrivedi.dev/'
 
 export const SITE_NAME = 'Akshat Trivedi'
 
@@ -122,7 +131,7 @@ export function resolveOgImage(
  * Prefixes a root-relative public asset path with the app base URL when needed.
  * Leaves absolute and protocol-relative URLs unchanged.
  */
-export function resolvePublicAssetSrc(path: string, baseURL: string = '/'): string {
+export function resolvePublicAssetSrc(path: string, baseURL: string = APP_BASE_URL): string {
   const trimmed = path.trim()
   if (!trimmed || !trimmed.startsWith('/') || trimmed.startsWith('//')) {
     return trimmed

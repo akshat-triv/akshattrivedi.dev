@@ -43,9 +43,8 @@ describe('GitHub Pages deploy workflow', () => {
     }
   })
 
-  it('keeps a root CNAME for the production custom domain', () => {
-    const cname = readFileSync(resolve(process.cwd(), 'public/CNAME'), 'utf8').trim()
-    expect(cname).toBe('akshattrivedi.dev')
+  it('omits public/CNAME while hosted on project Pages without a custom domain', () => {
+    expect(existsSync(resolve(process.cwd(), 'public/CNAME'))).toBe(false)
   })
 })
 

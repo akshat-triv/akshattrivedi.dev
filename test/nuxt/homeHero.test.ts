@@ -3,6 +3,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { portfolio } from '../../app/data/portfolio'
 import { socialLinks } from '../../app/data/social'
 import HeroSection from '../../app/components/home/HeroSection.vue'
+import { withBase } from '../utils/paths'
 
 describe('HomeHeroSection', () => {
   it('renders identity copy from the portfolio data module', async () => {
@@ -11,7 +12,7 @@ describe('HomeHeroSection', () => {
     expect(wrapper.text()).toContain(portfolio.name)
     expect(wrapper.text()).toContain(portfolio.role)
     expect(wrapper.text()).toContain(portfolio.intro)
-    expect(wrapper.get('a[href="/blog"]').text()).toMatch(/blog/i)
+    expect(wrapper.get(`a[href="${withBase('/blog')}"]`).text()).toMatch(/blog/i)
 
     for (const link of socialLinks) {
       const anchor = wrapper.get(`a[href="${link.href}"]`)

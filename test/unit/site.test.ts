@@ -68,8 +68,13 @@ describe('buildAbsoluteAssetUrl', () => {
 
 describe('resolvePublicAssetSrc', () => {
   it('returns root-relative paths unchanged when baseURL is /', () => {
-    expect(resolvePublicAssetSrc('/images/blog/cover.svg')).toBe('/images/blog/cover.svg')
     expect(resolvePublicAssetSrc('/images/blog/cover.svg', '/')).toBe('/images/blog/cover.svg')
+  })
+
+  it('prefixes with the default APP_BASE_URL when no base is passed', () => {
+    expect(resolvePublicAssetSrc('/images/blog/cover.svg')).toBe(
+      '/akshattrivedi.dev/images/blog/cover.svg',
+    )
   })
 
   it('prefixes root-relative paths with a non-root baseURL', () => {

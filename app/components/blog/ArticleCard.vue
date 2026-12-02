@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BlogArticleListItem } from '~/utils/blog'
 import { formatArticleDate } from '~/utils/date'
+import { resolvePublicAssetSrc } from '~/utils/site'
 
 const props = withDefaults(defineProps<{
   article: BlogArticleListItem
@@ -18,6 +19,9 @@ const href = computed(() => props.article.path ?? '#')
 const formattedDate = computed(() => formatArticleDate(props.article.date))
 const tags = computed(() => props.article.tags?.filter(tag => tag.trim().length > 0) ?? [])
 const cover = computed(() => props.article.image)
+const coverSrc = computed(() =>
+  resolvePublicAssetSrc(cover.value.src, useRuntimeConfig().app.baseURL),
+)
 const titleTag = computed(() => (props.variant === 'lead' ? 'h2' : 'h3'))
 </script>
 
@@ -34,7 +38,7 @@ const titleTag = computed(() => (props.variant === 'lead' ? 'h2' : 'h3'))
     >
       <img
         class="article-card__cover"
-        :src="cover.src"
+        :src="coverSrc"
         :alt="cover.alt"
         width="1200"
         height="630"

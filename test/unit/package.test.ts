@@ -27,10 +27,14 @@ describe('package foundation', () => {
     expect(pkg.devDependencies.vitest).toBeTruthy()
   })
 
-  it('configures production site url and root baseURL', () => {
+  it('configures project Pages baseURL and site url from shared hosting constants', () => {
     const config = readFileSync(new URL('../../nuxt.config.ts', import.meta.url), 'utf8')
-    expect(config).toContain('baseURL: \'/\'')
+    expect(config).toContain('baseURL: APP_BASE_URL')
+    expect(config).toContain('siteUrl: SITE_URL')
     expect(config).toContain('ssr: true')
-    expect(config).toContain('https://akshattrivedi.dev')
+
+    const site = readFileSync(new URL('../../app/utils/site.ts', import.meta.url), 'utf8')
+    expect(site).toContain('https://akshat-triv.github.io/akshattrivedi.dev')
+    expect(site).toContain('APP_BASE_URL = \'/akshattrivedi.dev/\'')
   })
 })

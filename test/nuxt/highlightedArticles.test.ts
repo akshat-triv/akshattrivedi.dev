@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import HighlightedArticles from '../../app/components/home/HighlightedArticles.vue'
+import { withBase } from '../utils/paths'
 
 const mockArticles = [
   {
@@ -65,15 +66,24 @@ describe('HomeHighlightedArticles', () => {
     expect(wrapper.text()).toContain(
       'Practical techniques for building maintainable Vue applications.',
     )
-    expect(wrapper.get('a.article-card__link[href="/blog/building-reliable-vue-applications"]').text())
-      .toBe('Building Reliable Vue Applications')
     expect(
-      wrapper.get('img[src="/images/blog/building-reliable-vue-applications-cover.svg"]').attributes('alt'),
+      wrapper.get(
+        `a.article-card__link[href="${withBase('/blog/building-reliable-vue-applications')}"]`,
+      ).text(),
+    ).toBe('Building Reliable Vue Applications')
+    expect(
+      wrapper.get(
+        `img[src="${withBase('/images/blog/building-reliable-vue-applications-cover.svg')}"]`,
+      ).attributes('alt'),
     ).toBe('Vue reliability cover')
 
     expect(wrapper.text()).not.toContain('Draft Featured')
     expect(wrapper.text()).not.toContain('Should never appear in the section.')
-    expect(wrapper.find('a.article-card__link[href="/blog/drafts/notes-on-edge-caching"]').exists()).toBe(false)
+    expect(
+      wrapper.find(
+        `a.article-card__link[href="${withBase('/blog/drafts/notes-on-edge-caching')}"]`,
+      ).exists(),
+    ).toBe(false)
 
     expect(wrapper.text()).toContain('Static Sites with Nuxt Content')
     expect(wrapper.text()).toContain('Testing the Seams in Vue Apps')
@@ -88,7 +98,7 @@ describe('HomeHighlightedArticles', () => {
     })
 
     const viewAll = wrapper.get('a.highlighted__view-all')
-    expect(viewAll.attributes('href')).toBe('/blog')
+    expect(viewAll.attributes('href')).toBe(withBase('/blog'))
     expect(viewAll.text()).toMatch(/view all/i)
   })
 
@@ -101,8 +111,8 @@ describe('HomeHighlightedArticles', () => {
 
     const emptyState = wrapper.get('[data-testid="highlighted-articles-empty"]')
     expect(emptyState.text()).toMatch(/no featured articles/i)
-    expect(emptyState.get('a[href="/blog"]').text()).toMatch(/browse the blog/i)
-    expect(wrapper.get('a.highlighted__view-all').attributes('href')).toBe('/blog')
+    expect(emptyState.get(`a[href="${withBase('/blog')}"]`).text()).toMatch(/browse the blog/i)
+    expect(wrapper.get('a.highlighted__view-all').attributes('href')).toBe(withBase('/blog'))
     expect(wrapper.findAll('li')).toHaveLength(0)
   })
 })

@@ -1,4 +1,9 @@
+import { APP_BASE_URL, SITE_URL, resolvePublicAssetSrc } from './app/utils/site'
 import { THEME_BOOTSTRAP_SCRIPT } from './app/utils/theme'
+
+function publicHref(path: string): string {
+  return resolvePublicAssetSrc(path, APP_BASE_URL)
+}
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -13,7 +18,8 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   app: {
-    baseURL: '/',
+    // See APP_BASE_URL / SITE_URL in app/utils/site.ts (project Pages for now).
+    baseURL: APP_BASE_URL,
     head: {
       htmlAttrs: {
         lang: 'en',
@@ -33,16 +39,16 @@ export default defineNuxtConfig({
         { property: 'og:site_name', content: 'Akshat Trivedi' },
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
-        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
-        { rel: 'shortcut icon', href: '/favicon.ico' },
-        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        { rel: 'icon', type: 'image/svg+xml', href: publicHref('/favicon.svg') },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: publicHref('/favicon-32x32.png') },
+        { rel: 'icon', type: 'image/png', sizes: '16x16', href: publicHref('/favicon-16x16.png') },
+        { rel: 'shortcut icon', href: publicHref('/favicon.ico') },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: publicHref('/apple-touch-icon.png') },
         {
           rel: 'alternate',
           type: 'application/rss+xml',
           title: 'Akshat Trivedi · Blog RSS',
-          href: '/rss.xml',
+          href: publicHref('/rss.xml'),
         },
       ],
       script: [
@@ -79,7 +85,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      siteUrl: 'https://akshattrivedi.dev',
+      siteUrl: SITE_URL,
     },
   },
 
