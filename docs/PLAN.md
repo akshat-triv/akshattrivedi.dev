@@ -393,8 +393,8 @@ Do not implement ahead of your go-ahead.
 - [x] Step 3: Global layout
 - [x] Step 4: Blog collection + sample articles
 - [x] Step 5: Hero + Three.js
-- [ ] Step 6: Highlighted Articles
-- [ ] Step 7: About and Expertise
+- [x] Step 6: Highlighted Articles
+- [x] Step 7: About and Expertise
 - [ ] Step 8: Professional Journey (Maersk)
 - [ ] Step 9: Contact / Connect
 - [ ] Step 10: Blog listing
