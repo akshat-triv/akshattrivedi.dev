@@ -49,6 +49,12 @@ export default defineNuxtConfig({
           depth: 3,
           searchDepth: 3,
         },
+        highlight: {
+          theme: {
+            default: 'github-light',
+            dark: 'github-dark',
+          },
+        },
       },
     },
   },
