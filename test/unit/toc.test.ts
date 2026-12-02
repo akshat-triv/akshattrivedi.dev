@@ -32,7 +32,7 @@ const sampleHeadings = [
 ]
 
 describe('buildTocLinks', () => {
-  it('builds anchor links from a heading list including nested children', () => {
+  it('builds anchor links from h2 headings and excludes deeper levels by default', () => {
     expect(buildTocLinks(sampleHeadings)).toEqual([
       {
         id: 'prefer-explicit-contracts',
@@ -45,12 +45,6 @@ describe('buildTocLinks', () => {
         text: 'Keep components focused',
         depth: 2,
         href: '#keep-components-focused',
-      },
-      {
-        id: 'composables',
-        text: 'Composables',
-        depth: 3,
-        href: '#composables',
       },
       {
         id: 'test-the-seams',
@@ -67,12 +61,13 @@ describe('buildTocLinks', () => {
     expect(buildTocLinks([])).toEqual([])
   })
 
-  it('respects maxDepth when flattening', () => {
-    const links = buildTocLinks(sampleHeadings, 2)
+  it('includes nested h3 headings when maxDepth allows them', () => {
+    const links = buildTocLinks(sampleHeadings, 3)
 
     expect(links.map(link => link.id)).toEqual([
       'prefer-explicit-contracts',
       'keep-components-focused',
+      'composables',
       'test-the-seams',
     ])
   })
@@ -90,7 +85,8 @@ describe('getArticleTocLinks', () => {
   it('reads links from a Content body.toc object', () => {
     const links = getArticleTocLinks({ links: sampleHeadings })
 
-    expect(links).toHaveLength(4)
+    expect(links).toHaveLength(3)
     expect(links[0]?.href).toBe('#prefer-explicit-contracts')
+    expect(links.map(link => link.id)).not.toContain('composables')
   })
 })

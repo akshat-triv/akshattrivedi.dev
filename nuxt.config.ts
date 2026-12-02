@@ -70,8 +70,8 @@ export default defineNuxtConfig({
     build: {
       markdown: {
         toc: {
-          depth: 3,
-          searchDepth: 3,
+          depth: 2,
+          searchDepth: 2,
         },
         highlight: {
           theme: {

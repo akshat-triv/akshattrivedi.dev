@@ -26,7 +26,7 @@ export interface ContentToc {
  */
 export function buildTocLinks(
   headings: TocHeading[] | undefined | null,
-  maxDepth: number = 3,
+  maxDepth: number = 2,
 ): TocLinkItem[] {
   if (!headings?.length) {
     return []
@@ -61,7 +61,7 @@ export function shouldShowToc(
 
 export function getArticleTocLinks(
   toc: ContentToc | undefined | null,
-  maxDepth: number = 3,
+  maxDepth: number = 2,
 ): TocLinkItem[] {
   return buildTocLinks(toc?.links, maxDepth)
 }
