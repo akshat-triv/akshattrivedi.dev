@@ -5,7 +5,7 @@ date: '2026-11-18'
 tags:
   - Nuxt
   - Content
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/static-sites-with-nuxt-content-cover.svg'

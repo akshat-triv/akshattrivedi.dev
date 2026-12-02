@@ -5,7 +5,7 @@ date: '2026-12-01'
 tags:
   - Vue
   - TypeScript
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/building-reliable-vue-applications-cover.svg'

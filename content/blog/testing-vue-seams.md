@@ -5,7 +5,7 @@ date: '2026-11-25'
 tags:
   - Vue
   - Testing
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/testing-vue-seams-cover.svg'
