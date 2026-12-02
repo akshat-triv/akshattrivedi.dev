@@ -36,6 +36,17 @@ export default defineNuxtConfig({
     'animate.css',
   ],
 
+  content: {
+    build: {
+      markdown: {
+        toc: {
+          depth: 3,
+          searchDepth: 3,
+        },
+      },
+    },
+  },
+
   runtimeConfig: {
     public: {
       siteUrl: 'https://akshattrivedi.dev',

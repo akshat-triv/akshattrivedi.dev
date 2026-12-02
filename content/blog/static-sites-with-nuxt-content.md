@@ -9,8 +9,6 @@ featured: false
 draft: false
 ---
 
-# Static Sites with Nuxt Content
-
 > This is a **sample** article for local development and static generation. Replace it with a real post when ready.
 
 Nuxt Content turns Markdown files into typed collections you can query at build time. That model fits a portfolio blog hosted as fully prerendered HTML.

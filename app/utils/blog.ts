@@ -1,4 +1,5 @@
 import { z } from 'zod/v4'
+import type { ContentToc } from './toc'
 
 export const FEATURED_ARTICLES_LIMIT = 3
 
@@ -30,6 +31,33 @@ export interface BlogArticleListItem {
   tags?: string[]
   featured?: boolean
   draft?: boolean
+}
+
+export interface BlogArticleDetail extends BlogArticleListItem {
+  body?: {
+    toc?: ContentToc
+    [key: string]: unknown
+  } | null
+  updatedAt?: string | Date
+}
+
+export const ARTICLE_NOT_FOUND = {
+  statusCode: 404 as const,
+  statusMessage: 'Article not found',
+}
+
+/**
+ * Ensures a queried article exists before rendering the detail page.
+ * Missing and unpublished (null query) articles take the 404 path.
+ */
+export function ensureArticleFound<T>(article: T | null | undefined): T {
+  if (article == null) {
+    throw Object.assign(new Error(ARTICLE_NOT_FOUND.statusMessage), {
+      ...ARTICLE_NOT_FOUND,
+    })
+  }
+
+  return article
 }
 
 export function getBlogCollectionSource(isProduction: boolean) {

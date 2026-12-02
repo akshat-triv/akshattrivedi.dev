@@ -9,8 +9,6 @@ featured: true
 draft: false
 ---
 
-# Building Reliable Vue Applications
-
 > This is a **sample** article for local development and static generation. Replace it with a real post when ready.
 
 Vue applications stay reliable when boundaries are clear: typed contracts at the edges, small cohesive components, and tests around the logic that can break quietly.

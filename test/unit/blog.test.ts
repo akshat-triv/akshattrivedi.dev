@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ARTICLE_NOT_FOUND,
   BLOG_DRAFTS_SOURCE_EXCLUDE,
   FEATURED_ARTICLES_LIMIT,
   blogArticleSchema,
+  ensureArticleFound,
   filterPublishedArticles,
   getBlogCollectionSource,
   selectFeaturedArticles,
@@ -43,6 +45,26 @@ const sampleArticles = [
     path: '/blog/not-featured',
   },
 ]
+
+describe('ensureArticleFound', () => {
+  it('returns the article when present', () => {
+    const article = sampleArticles[1]
+
+    expect(ensureArticleFound(article)).toBe(article)
+  })
+
+  it('triggers the 404 error path for an unknown or missing article', () => {
+    for (const missing of [null, undefined] as const) {
+      try {
+        ensureArticleFound(missing)
+        expect.unreachable('expected ensureArticleFound to throw')
+      }
+      catch (error) {
+        expect(error).toMatchObject(ARTICLE_NOT_FOUND)
+      }
+    }
+  })
+})
 
 describe('blogArticleSchema', () => {
   it('accepts a complete article frontmatter object', () => {

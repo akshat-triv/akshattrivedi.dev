@@ -1,0 +1,250 @@
+<script setup lang="ts">
+import type { BlogArticleDetail } from '~/utils/blog'
+import { ARTICLE_NOT_FOUND, ensureArticleFound } from '~/utils/blog'
+import { queryBlogArticleByPath } from '~/utils/blogQueries'
+import { formatArticleDate } from '~/utils/date'
+import { getArticleTocLinks, shouldShowToc } from '~/utils/toc'
+import { portfolio } from '~/data/portfolio'
+
+const props = defineProps<{
+  /**
+   * Test seam: inject a fixture article (or `null` for the 404 path)
+   * instead of querying Nuxt Content.
+   */
+  article?: BlogArticleDetail | null
+}>()
+
+const route = useRoute()
+
+const { data: article } = await useAsyncData(
+  `blog-article:${route.path}`,
+  async () => {
+    if (props.article !== undefined) {
+      return props.article
+    }
+
+    return queryBlogArticleByPath(route.path) as Promise<BlogArticleDetail | null>
+  },
+)
+
+let resolved: BlogArticleDetail
+try {
+  resolved = ensureArticleFound(article.value)
+}
+catch {
+  throw createError(ARTICLE_NOT_FOUND)
+}
+
+const formattedDate = computed(() => formatArticleDate(resolved.date))
+const tags = computed(() => resolved.tags?.filter(tag => tag.trim().length > 0) ?? [])
+const tocHeadings = computed(() => resolved.body?.toc?.links ?? [])
+const showToc = computed(() => shouldShowToc(tocHeadings.value))
+const tocLinks = computed(() => getArticleTocLinks(resolved.body?.toc))
+
+useSeoMeta({
+  title: `${resolved.title} · ${portfolio.name}`,
+  description: resolved.description,
+  ogTitle: resolved.title,
+  ogDescription: resolved.description,
+  ogType: 'article',
+})
+</script>
+
+<template>
+  <article
+    class="article-page"
+    data-testid="article-page"
+  >
+    <p class="article-page__back">
+      <NuxtLink
+        to="/blog"
+        class="article-page__back-link"
+      >
+        ← Back to blog
+      </NuxtLink>
+    </p>
+
+    <header class="article-page__header">
+      <time
+        class="article-page__date"
+        data-testid="article-date"
+        :datetime="typeof resolved.date === 'string' ? resolved.date : resolved.date.toISOString()"
+      >
+        {{ formattedDate }}
+      </time>
+
+      <h1
+        class="article-page__title"
+        data-testid="article-title"
+      >
+        {{ resolved.title }}
+      </h1>
+
+      <p
+        v-if="resolved.description"
+        class="article-page__description"
+      >
+        {{ resolved.description }}
+      </p>
+
+      <ul
+        v-if="tags.length > 0"
+        class="article-page__tags"
+        aria-label="Tags"
+        data-testid="article-tags"
+      >
+        <li
+          v-for="tag in tags"
+          :key="tag"
+          class="article-page__tag"
+        >
+          {{ tag }}
+        </li>
+      </ul>
+    </header>
+
+    <BlogArticleToc
+      v-if="showToc"
+      :headings="tocHeadings"
+      :links="tocLinks"
+    />
+
+    <div
+      v-if="resolved.body"
+      class="article-body"
+      data-testid="article-body"
+    >
+      <ContentRenderer :value="resolved" />
+    </div>
+  </article>
+</template>
+
+<style scoped lang="scss">
+.article-page {
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-7) var(--space-4) var(--space-8);
+}
+
+.article-page__back {
+  margin: 0 0 var(--space-5);
+}
+
+.article-page__back-link {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.article-page__back-link:hover {
+  color: var(--color-link);
+}
+
+.article-page__header {
+  margin-block-end: var(--space-6);
+}
+
+.article-page__date {
+  display: block;
+  margin-block-end: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.article-page__title {
+  margin: 0 0 var(--space-3);
+}
+
+.article-page__description {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+}
+
+.article-page__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-page__tag {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+}
+
+.article-page__tag:not(:last-child)::after {
+  content: '·';
+  margin-inline-start: var(--space-2);
+  color: var(--color-border);
+}
+
+.article-body {
+  min-width: 0;
+}
+
+.article-body :deep(> :first-child) {
+  margin-block-start: 0;
+}
+
+.article-body :deep(h1) {
+  font-size: clamp(1.5rem, 2vw + 1rem, 2rem);
+}
+
+.article-body :deep(h2),
+.article-body :deep(h3),
+.article-body :deep(h4) {
+  scroll-margin-block-start: var(--space-6);
+}
+
+.article-body :deep(blockquote) {
+  margin-block: 0 var(--space-4);
+  margin-inline: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 3px solid var(--color-accent);
+  color: var(--color-text-muted);
+}
+
+.article-body :deep(ul),
+.article-body :deep(ol) {
+  margin-block: 0 var(--space-4);
+  padding-inline-start: 1.25rem;
+}
+
+.article-body :deep(li + li) {
+  margin-block-start: var(--space-2);
+}
+
+.article-body :deep(table) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin-block: 0 var(--space-4);
+}
+
+.article-body :deep(th),
+.article-body :deep(td) {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  text-align: start;
+}
+
+.article-body :deep(pre) {
+  max-width: 100%;
+}
+
+.article-body :deep(img) {
+  display: block;
+  margin-block: 0 var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.article-body :deep(.shiki) {
+  overflow-x: auto;
+}
+</style>
