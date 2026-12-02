@@ -10,6 +10,10 @@ const mockArticles = [
     featured: true,
     draft: true,
     path: '/blog/drafts/notes-on-edge-caching',
+    image: {
+      src: '/images/blog/notes-on-edge-caching-cover.svg',
+      alt: 'Draft cover',
+    },
   },
   {
     title: 'Building Reliable Vue Applications',
@@ -18,14 +22,34 @@ const mockArticles = [
     featured: true,
     draft: false,
     path: '/blog/building-reliable-vue-applications',
+    image: {
+      src: '/images/blog/building-reliable-vue-applications-cover.svg',
+      alt: 'Vue reliability cover',
+    },
   },
   {
     title: 'Static Sites with Nuxt Content',
     description: 'How Markdown collections fit together in Nuxt.',
     date: '2026-11-18',
-    featured: false,
+    featured: true,
     draft: false,
     path: '/blog/static-sites-with-nuxt-content',
+    image: {
+      src: '/images/blog/static-sites-with-nuxt-content-cover.svg',
+      alt: 'Nuxt Content cover',
+    },
+  },
+  {
+    title: 'Testing the Seams in Vue Apps',
+    description: 'Where unit and component tests earn their keep.',
+    date: '2026-11-25',
+    featured: true,
+    draft: false,
+    path: '/blog/testing-vue-seams',
+    image: {
+      src: '/images/blog/testing-vue-seams-cover.svg',
+      alt: 'Testing seams cover',
+    },
   },
 ]
 
@@ -41,14 +65,19 @@ describe('HomeHighlightedArticles', () => {
     expect(wrapper.text()).toContain(
       'Practical techniques for building maintainable Vue applications.',
     )
-    expect(wrapper.get('a[href="/blog/building-reliable-vue-applications"]').text())
+    expect(wrapper.get('a.article-card__link[href="/blog/building-reliable-vue-applications"]').text())
       .toBe('Building Reliable Vue Applications')
+    expect(
+      wrapper.get('img[src="/images/blog/building-reliable-vue-applications-cover.svg"]').attributes('alt'),
+    ).toBe('Vue reliability cover')
 
     expect(wrapper.text()).not.toContain('Draft Featured')
     expect(wrapper.text()).not.toContain('Should never appear in the section.')
-    expect(wrapper.find('a[href="/blog/drafts/notes-on-edge-caching"]').exists()).toBe(false)
+    expect(wrapper.find('a.article-card__link[href="/blog/drafts/notes-on-edge-caching"]').exists()).toBe(false)
 
-    expect(wrapper.text()).not.toContain('Static Sites with Nuxt Content')
+    expect(wrapper.text()).toContain('Static Sites with Nuxt Content')
+    expect(wrapper.text()).toContain('Testing the Seams in Vue Apps')
+    expect(wrapper.findAll('.article-card--compact')).toHaveLength(3)
   })
 
   it('links to the full blog listing', async () => {

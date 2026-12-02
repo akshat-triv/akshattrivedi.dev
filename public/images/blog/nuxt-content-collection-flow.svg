@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Flow from Markdown files through a typed collection to static pages">
+  <rect width="960" height="540" fill="#f4f6f8"/>
+  <g font-family="Segoe UI, Helvetica Neue, sans-serif">
+    <rect x="56" y="180" width="200" height="160" rx="16" fill="#ffffff" stroke="#d4dae3"/>
+    <text x="156" y="250" text-anchor="middle" fill="#16191f" font-size="22" font-weight="600">Markdown</text>
+    <text x="156" y="286" text-anchor="middle" fill="#6b7380" font-size="16">content/blog</text>
+    <path d="M270 260 H340" stroke="#0f6b5c" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="350" y="180" width="240" height="160" rx="16" fill="#ffffff" stroke="#d4dae3"/>
+    <text x="470" y="250" text-anchor="middle" fill="#16191f" font-size="22" font-weight="600">Collection</text>
+    <text x="470" y="286" text-anchor="middle" fill="#6b7380" font-size="16">typed schema</text>
+    <path d="M604 260 H674" stroke="#0f6b5c" stroke-width="4"/>
+    <rect x="684" y="180" width="220" height="160" rx="16" fill="#e8f7f4" stroke="#2bb39a"/>
+    <text x="794" y="250" text-anchor="middle" fill="#0f6b5c" font-size="22" font-weight="600">Static HTML</text>
+    <text x="794" y="286" text-anchor="middle" fill="#148574" font-size="16">nuxt generate</text>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#0f6b5c"/>
+    </marker>
+  </defs>
+</svg>

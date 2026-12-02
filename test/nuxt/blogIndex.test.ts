@@ -11,6 +11,10 @@ const mockArticles = [
     featured: false,
     draft: true,
     path: '/blog/drafts/notes-on-edge-caching',
+    image: {
+      src: '/images/blog/notes-on-edge-caching-cover.svg',
+      alt: 'Draft cover',
+    },
   },
   {
     title: 'Older Published',
@@ -20,6 +24,23 @@ const mockArticles = [
     featured: false,
     draft: false,
     path: '/blog/older-published',
+    image: {
+      src: '/images/blog/static-sites-with-nuxt-content-cover.svg',
+      alt: 'Older published cover',
+    },
+  },
+  {
+    title: 'Middle Published',
+    description: 'Sits in the grid below the lead article.',
+    date: '2026-11-20',
+    tags: ['Testing'],
+    featured: true,
+    draft: false,
+    path: '/blog/middle-published',
+    image: {
+      src: '/images/blog/testing-vue-seams-cover.svg',
+      alt: 'Middle published cover',
+    },
   },
   {
     title: 'Newest Published',
@@ -29,11 +50,15 @@ const mockArticles = [
     featured: true,
     draft: false,
     path: '/blog/newest-published',
+    image: {
+      src: '/images/blog/building-reliable-vue-applications-cover.svg',
+      alt: 'Newest published cover',
+    },
   },
 ]
 
 describe('Blog index page', () => {
-  it('lists published posts sorted by date descending and excludes drafts', async () => {
+  it('lists published posts with a lead article and a grid, excluding drafts', async () => {
     const wrapper = await mountSuspended(BlogIndexPage, {
       props: {
         articles: mockArticles,
@@ -41,20 +66,25 @@ describe('Blog index page', () => {
     })
 
     expect(wrapper.text()).toContain('Newest Published')
+    expect(wrapper.text()).toContain('Middle Published')
     expect(wrapper.text()).toContain('Older Published')
     expect(wrapper.text()).toContain('Vue')
     expect(wrapper.text()).toContain('TypeScript')
     expect(wrapper.text()).toContain('Nuxt')
 
-    expect(wrapper.get('a[href="/blog/newest-published"]').text()).toBe('Newest Published')
-    expect(wrapper.get('a[href="/blog/older-published"]').text()).toBe('Older Published')
+    const lead = wrapper.get('[data-testid="blog-lead-article"]')
+    expect(lead.get('a.article-card__link[href="/blog/newest-published"]').text()).toBe('Newest Published')
+    expect(lead.classes()).toContain('blog-index__lead')
+    expect(lead.find('.article-card--lead').exists()).toBe(true)
 
-    const titles = wrapper.findAll('.article-card__title').map(node => node.text())
-    expect(titles).toEqual(['Newest Published', 'Older Published'])
+    const grid = wrapper.get('[data-testid="blog-article-grid"]')
+    expect(grid.get('a.article-card__link[href="/blog/middle-published"]').text()).toBe('Middle Published')
+    expect(grid.get('a.article-card__link[href="/blog/older-published"]').text()).toBe('Older Published')
+    expect(grid.find('a.article-card__link[href="/blog/newest-published"]').exists()).toBe(false)
 
     expect(wrapper.text()).not.toContain('Draft Notes')
     expect(wrapper.text()).not.toContain('Should never appear on the blog index.')
-    expect(wrapper.find('a[href="/blog/drafts/notes-on-edge-caching"]').exists()).toBe(false)
+    expect(wrapper.find('a.article-card__link[href="/blog/drafts/notes-on-edge-caching"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="blog-empty"]').exists()).toBe(false)
   })
 

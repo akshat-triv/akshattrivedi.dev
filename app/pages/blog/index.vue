@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BlogArticleListItem } from '~/utils/blog'
-import { selectPublishedArticles } from '~/utils/blog'
+import { selectPublishedArticles, splitLeadAndGridArticles } from '~/utils/blog'
 import { queryPublishedBlogArticles } from '~/utils/blogQueries'
 
 const props = defineProps<{
@@ -26,6 +26,10 @@ const publishedArticles = computed(() => {
 
   return (queriedArticles.value ?? []) as BlogArticleListItem[]
 })
+
+const listing = computed(() => splitLeadAndGridArticles(publishedArticles.value))
+const leadArticle = computed(() => listing.value.lead)
+const gridArticles = computed(() => listing.value.rest)
 </script>
 
 <template>
@@ -37,18 +41,39 @@ const publishedArticles = computed(() => {
       </p>
     </header>
 
-    <ul
+    <div
       v-if="publishedArticles.length > 0"
-      class="blog-index__list"
       data-testid="blog-article-list"
     >
-      <li
-        v-for="article in publishedArticles"
-        :key="article.path ?? article.title"
+      <section
+        v-if="leadArticle"
+        class="blog-index__lead"
+        aria-label="Latest article"
+        data-testid="blog-lead-article"
       >
-        <BlogArticleCard :article="article" />
-      </li>
-    </ul>
+        <BlogArticleCard
+          :article="leadArticle"
+          variant="lead"
+        />
+      </section>
+
+      <ul
+        v-if="gridArticles.length > 0"
+        class="blog-index__grid"
+        aria-label="More articles"
+        data-testid="blog-article-grid"
+      >
+        <li
+          v-for="article in gridArticles"
+          :key="article.path ?? article.title"
+        >
+          <BlogArticleCard
+            :article="article"
+            variant="compact"
+          />
+        </li>
+      </ul>
+    </div>
 
     <p
       v-else
@@ -81,12 +106,26 @@ const publishedArticles = computed(() => {
   color: var(--color-text-muted);
 }
 
-.blog-index__list {
+.blog-index__lead {
+  margin-block-end: var(--space-6);
+  padding-block-end: var(--space-6);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.blog-index__grid {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @media (min-width: 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .blog-index__empty {

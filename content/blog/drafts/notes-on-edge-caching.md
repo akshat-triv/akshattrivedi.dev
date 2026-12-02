@@ -7,6 +7,9 @@ tags:
   - Caching
 featured: false
 draft: true
+image:
+  src: '/images/blog/notes-on-edge-caching-cover.svg'
+  alt: 'Abstract cover for an unfinished edge caching draft'
 ---
 
 # Notes on Edge Caching

@@ -65,7 +65,10 @@ const featuredArticles = computed(() => {
           v-for="article in featuredArticles"
           :key="article.path ?? article.title"
         >
-          <BlogArticleCard :article="article" />
+          <BlogArticleCard
+            :article="article"
+            variant="compact"
+          />
         </li>
       </ul>
 
@@ -124,6 +127,14 @@ const featuredArticles = computed(() => {
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @media (min-width: 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .highlighted__empty {

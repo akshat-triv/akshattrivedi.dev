@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   SITE_URL,
   STATIC_PUBLIC_PATHS,
+  buildAbsoluteAssetUrl,
   buildCanonicalUrl,
   normalizeSitePath,
+  resolvePublicAssetSrc,
 } from '../../app/utils/site'
 
 describe('normalizeSitePath', () => {
@@ -38,5 +40,41 @@ describe('buildCanonicalUrl', () => {
     for (const path of STATIC_PUBLIC_PATHS) {
       expect(buildCanonicalUrl(path).startsWith(SITE_URL)).toBe(true)
     }
+  })
+})
+
+describe('buildAbsoluteAssetUrl', () => {
+  it('builds absolute URLs for public asset paths', () => {
+    expect(buildAbsoluteAssetUrl('/images/blog/cover.svg')).toBe(
+      `${SITE_URL}/images/blog/cover.svg`,
+    )
+    expect(buildAbsoluteAssetUrl('images/blog/cover.svg')).toBe(
+      `${SITE_URL}/images/blog/cover.svg`,
+    )
+  })
+
+  it('leaves absolute http(s) URLs unchanged', () => {
+    expect(buildAbsoluteAssetUrl('https://cdn.example.test/cover.jpg')).toBe(
+      'https://cdn.example.test/cover.jpg',
+    )
+  })
+})
+
+describe('resolvePublicAssetSrc', () => {
+  it('returns root-relative paths unchanged when baseURL is /', () => {
+    expect(resolvePublicAssetSrc('/images/blog/cover.svg')).toBe('/images/blog/cover.svg')
+    expect(resolvePublicAssetSrc('/images/blog/cover.svg', '/')).toBe('/images/blog/cover.svg')
+  })
+
+  it('prefixes root-relative paths with a non-root baseURL', () => {
+    expect(resolvePublicAssetSrc('/images/blog/cover.svg', '/site/')).toBe(
+      '/site/images/blog/cover.svg',
+    )
+  })
+
+  it('does not double-prefix an already base-aware path', () => {
+    expect(resolvePublicAssetSrc('/site/images/blog/cover.svg', '/site/')).toBe(
+      '/site/images/blog/cover.svg',
+    )
   })
 })

@@ -30,11 +30,14 @@ describe('ArticleToc', () => {
 
     const nav = wrapper.get('[data-testid="article-toc"]')
     expect(nav.attributes('aria-label')).toBe('On this page')
+    expect(nav.classes()).toContain('article-toc')
 
     for (const heading of headings) {
       const anchor = wrapper.get(`a[href="#${heading.id}"]`)
       expect(anchor.text()).toBe(heading.text)
     }
+
+    expect(wrapper.find('[data-testid="article-toc-pill"]').exists()).toBe(true)
   })
 
   it('hides when there are fewer than two headings', async () => {

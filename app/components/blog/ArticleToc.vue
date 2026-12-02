@@ -29,6 +29,65 @@ const visible = computed(() => {
 
   return shouldShowToc(props.headings, props.minHeadings)
 })
+
+const headingIds = computed(() => tocLinks.value.map(link => link.id))
+const { activeId } = useActiveHeading(headingIds)
+
+const trackRef = useTemplateRef<HTMLElement>('trackRef')
+const itemRefs = ref<Record<string, HTMLLIElement | null>>({})
+
+const PILL_HEIGHT_PX = 16
+
+const pillVisible = ref(false)
+const pillOffset = ref(0)
+
+function setItemRef(id: string, element: unknown) {
+  if (element instanceof HTMLLIElement) {
+    itemRefs.value[id] = element
+    return
+  }
+
+  delete itemRefs.value[id]
+}
+
+function updatePillPosition() {
+  const track = trackRef.value
+  const active = activeId.value ? itemRefs.value[activeId.value] : null
+
+  if (!track || !active) {
+    pillVisible.value = false
+    return
+  }
+
+  const trackRect = track.getBoundingClientRect()
+  const itemRect = active.getBoundingClientRect()
+  const itemOffset = itemRect.top - trackRect.top + track.scrollTop
+
+  pillOffset.value = itemOffset + (itemRect.height - PILL_HEIGHT_PX) / 2
+  pillVisible.value = true
+}
+
+watch(activeId, () => {
+  nextTick(updatePillPosition)
+})
+
+watch(tocLinks, () => {
+  nextTick(updatePillPosition)
+})
+
+onMounted(() => {
+  nextTick(updatePillPosition)
+  window.addEventListener('resize', updatePillPosition)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updatePillPosition)
+})
+
+const pillStyle = computed(() => ({
+  transform: `translateY(${pillOffset.value}px)`,
+  opacity: pillVisible.value ? '1' : '0',
+}))
 </script>
 
 <template>
@@ -41,64 +100,131 @@ const visible = computed(() => {
     <p class="article-toc__title">
       {{ title }}
     </p>
-    <ol class="article-toc__list">
-      <li
-        v-for="link in tocLinks"
-        :key="link.id"
-        class="article-toc__item"
-        :data-depth="link.depth"
-      >
-        <a
-          class="article-toc__link"
-          :href="link.href"
+    <div
+      ref="trackRef"
+      class="article-toc__track"
+    >
+      <span
+        class="article-toc__pill"
+        data-testid="article-toc-pill"
+        aria-hidden="true"
+        :style="pillStyle"
+      />
+      <ol class="article-toc__list">
+        <li
+          v-for="link in tocLinks"
+          :key="link.id"
+          :ref="(element) => setItemRef(link.id, element)"
+          class="article-toc__item"
+          :class="{ 'is-active': activeId === link.id }"
+          :data-depth="link.depth"
+          :data-active="activeId === link.id ? 'true' : undefined"
         >
-          {{ link.text }}
-        </a>
-      </li>
-    </ol>
+          <a
+            class="article-toc__link"
+            :href="link.href"
+            :aria-current="activeId === link.id ? 'location' : undefined"
+          >
+            {{ link.text }}
+          </a>
+        </li>
+      </ol>
+    </div>
   </nav>
 </template>
 
 <style scoped lang="scss">
 .article-toc {
-  margin-block: 0 var(--space-6);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .article-toc {
+    display: block;
+    position: fixed;
+    inset-block-start: calc(4.5rem + var(--space-5));
+    inset-inline-start: calc(50% + (var(--content-width) / 2) + var(--space-5));
+    z-index: 10;
+    width: min(14rem, calc((100vw - var(--content-width)) / 2 - var(--space-7)));
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
 }
 
 .article-toc__title {
   margin: 0 0 var(--space-3);
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  color: var(--color-text);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.article-toc__track {
+  position: relative;
+  padding-inline-start: var(--space-3);
 }
 
 .article-toc__list {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.article-toc__pill {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 0.25rem;
+  height: 1rem;
+  border-radius: 999px;
+  background-color: var(--color-accent);
+  pointer-events: none;
+  transition:
+    transform 220ms var(--motion-ease),
+    opacity var(--motion-duration) var(--motion-ease);
+  will-change: transform;
+}
+
+.article-toc__item {
+  padding-block: 0.15rem;
+}
+
 .article-toc__item[data-depth='3'] {
-  padding-inline-start: var(--space-4);
+  padding-inline-start: var(--space-3);
 }
 
 .article-toc__item[data-depth='4'] {
-  padding-inline-start: var(--space-6);
+  padding-inline-start: var(--space-5);
 }
 
 .article-toc__link {
   color: var(--color-text-muted);
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  transition: color var(--motion-duration) var(--motion-ease);
 }
 
 .article-toc__link:hover {
   color: var(--color-link);
+}
+
+.article-toc__item.is-active .article-toc__link {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-toc__pill {
+    transition: none;
+  }
 }
 </style>

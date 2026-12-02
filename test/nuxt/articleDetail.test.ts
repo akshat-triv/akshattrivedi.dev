@@ -11,6 +11,10 @@ const fixtureArticle: BlogArticleDetail = {
   featured: true,
   draft: false,
   path: '/blog/building-reliable-vue-applications',
+  image: {
+    src: '/images/blog/building-reliable-vue-applications-cover.svg',
+    alt: 'Abstract cover illustrating connected Vue components with clear boundaries',
+  },
   body: {
     type: 'root',
     children: [],
@@ -51,6 +55,10 @@ describe('Article detail page', () => {
     expect(wrapper.text()).toContain('Vue')
     expect(wrapper.text()).toContain('TypeScript')
     expect(wrapper.get('a[href="/blog"]').text()).toMatch(/back to blog/i)
+
+    const cover = wrapper.get('[data-testid="article-cover"] img')
+    expect(cover.attributes('src')).toBe(fixtureArticle.image.src)
+    expect(cover.attributes('alt')).toBe(fixtureArticle.image.alt)
 
     expect(wrapper.get('a[href="#prefer-explicit-contracts"]').text()).toBe(
       'Prefer explicit contracts',

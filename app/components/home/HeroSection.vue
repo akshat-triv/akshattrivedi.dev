@@ -59,6 +59,13 @@ const entranceClass = computed(() => {
           </a>
         </div>
       </div>
+
+      <div
+        class="hero__visual"
+        :class="entranceClass"
+      >
+        <HomeHeroCodeEditor />
+      </div>
     </div>
   </section>
 </template>
@@ -69,9 +76,17 @@ const entranceClass = computed(() => {
 }
 
 .hero__inner {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
   max-width: var(--page-width);
   margin-inline: auto;
   padding-inline: var(--space-4);
+}
+
+.hero__visual {
+  display: none;
+  justify-content: end;
 }
 
 .hero__location {
@@ -139,8 +154,24 @@ const entranceClass = computed(() => {
   color: var(--color-link);
 }
 
+@media (min-width: 56rem) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem);
+    gap: var(--space-7);
+  }
+
+  .hero__visual {
+    display: flex;
+  }
+
+  .hero__intro {
+    max-width: 32rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero__copy {
+  .hero__copy,
+  .hero__visual {
     animation: none !important;
   }
 }

@@ -7,6 +7,9 @@ tags:
   - TypeScript
 featured: true
 draft: false
+image:
+  src: '/images/blog/building-reliable-vue-applications-cover.svg'
+  alt: 'Abstract cover illustrating connected Vue components with clear boundaries'
 ---
 
 > This is a **sample** article for local development and static generation. Replace it with a real post when ready.
@@ -16,6 +19,9 @@ Vue applications stay reliable when boundaries are clear: typed contracts at the
 ## Prefer explicit contracts
 
 Define props, emits, and shared data shapes with TypeScript. Prefer inferred types where they stay obvious, and explicit types for public APIs.
+
+::article-figure{src="/images/blog/vue-component-boundaries.svg" alt="Diagram of page, feature, and composable layers in a Vue application" caption="Keep page routes thin, feature components cohesive, and shared logic in tested seams."}
+::
 
 ## Keep components focused
 

@@ -32,9 +32,10 @@ Before opening a PR or deploying, run `pnpm lint`, `pnpm typecheck`, `pnpm test`
 ## Publishing Markdown
 
 1. Add a `.md` file under `content/blog/` (use `content/blog/drafts/` for unpublished drafts).
-2. Include frontmatter validated by `content.config.ts`: required `title`, `description`, and `date`; optional `updatedAt`, `tags`, `featured`, `draft`, and `image`.
-3. Set `featured: true` to surface a published post in the homepage Highlighted Articles section.
-4. Keep `draft: true` (or place the file under `drafts/`) until the post should ship. Drafts are excluded from production listings, routes, sitemap, RSS, and generate output.
+2. Include frontmatter validated by `content.config.ts`: required `title`, `description`, `date`, and `image` (`src` + `alt`); optional `updatedAt`, `tags`, `featured`, and `draft`.
+3. Put cover and in-article images under `public/images/blog/`. Use Markdown images, `::article-figure{...}::` for captions, or `::article-gallery{...}::` for multiple images in the body.
+4. Set `featured: true` to surface a published post in the homepage Highlighted Articles section.
+5. Keep `draft: true` (or place the file under `drafts/`) until the post should ship. Drafts are excluded from production listings, routes, sitemap, RSS, and generate output.
 
 Sample posts in the repo are clearly labeled as samples for local development and static generation.
 

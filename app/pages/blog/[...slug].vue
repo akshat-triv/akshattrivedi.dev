@@ -46,6 +46,7 @@ usePageSeo({
   description: resolved.description,
   path: resolved.path ?? route.path,
   ogType: 'article',
+  image: resolved.image.src,
   articlePublishedTime: toArticleIsoDate(resolved.date),
   articleModifiedTime: resolved.updatedAt
     ? toArticleIsoDate(resolved.updatedAt)
@@ -107,11 +108,19 @@ usePageSeo({
       </ul>
     </header>
 
-    <BlogArticleToc
-      v-if="showToc"
-      :headings="tocHeadings"
-      :links="tocLinks"
-    />
+    <figure
+      class="article-page__cover"
+      data-testid="article-cover"
+    >
+      <img
+        class="article-page__cover-image"
+        :src="resolved.image.src"
+        :alt="resolved.image.alt"
+        width="1200"
+        height="630"
+        decoding="async"
+      >
+    </figure>
 
     <div
       v-if="resolved.body"
@@ -120,6 +129,12 @@ usePageSeo({
     >
       <ContentRenderer :value="resolved" />
     </div>
+
+    <BlogArticleToc
+      v-if="showToc"
+      :headings="tocHeadings"
+      :links="tocLinks"
+    />
   </article>
 </template>
 
@@ -145,7 +160,22 @@ usePageSeo({
 }
 
 .article-page__header {
-  margin-block-end: var(--space-6);
+  margin-block-end: var(--space-5);
+}
+
+.article-page__cover {
+  margin: 0 0 var(--space-6);
+}
+
+.article-page__cover-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
 }
 
 .article-page__date {

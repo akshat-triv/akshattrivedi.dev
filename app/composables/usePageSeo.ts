@@ -2,6 +2,7 @@ import {
   DEFAULT_SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
+  buildAbsoluteAssetUrl,
   buildCanonicalUrl,
 } from '~/utils/site'
 
@@ -12,6 +13,7 @@ export interface PageSeoOptions {
   ogType?: 'website' | 'article'
   /** When false, `title` is used as-is without appending the site name. */
   titleTemplate?: boolean
+  image?: string
   articlePublishedTime?: string
   articleModifiedTime?: string
   articleTags?: string[]
@@ -28,6 +30,9 @@ export function usePageSeo(options: PageSeoOptions) {
     : options.title.includes(SITE_NAME)
       ? options.title
       : `${options.title} · ${SITE_NAME}`
+  const image = options.image?.trim()
+    ? buildAbsoluteAssetUrl(options.image.trim(), SITE_URL)
+    : undefined
 
   useSeoMeta({
     title: fullTitle,
@@ -36,9 +41,11 @@ export function usePageSeo(options: PageSeoOptions) {
     ogDescription: description,
     ogType: options.ogType ?? 'website',
     ogUrl: canonical,
-    twitterCard: 'summary',
+    ogImage: image,
+    twitterCard: image ? 'summary_large_image' : 'summary',
     twitterTitle: options.titleTemplate === false ? fullTitle : options.title,
     twitterDescription: description,
+    twitterImage: image,
     articlePublishedTime: options.articlePublishedTime,
     articleModifiedTime: options.articleModifiedTime,
     articleTag: options.articleTags,
@@ -50,5 +57,5 @@ export function usePageSeo(options: PageSeoOptions) {
     ],
   })
 
-  return { canonical, fullTitle, description }
+  return { canonical, fullTitle, description, image }
 }

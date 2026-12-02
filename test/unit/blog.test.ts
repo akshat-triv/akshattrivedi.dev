@@ -9,7 +9,13 @@ import {
   getBlogCollectionSource,
   selectFeaturedArticles,
   selectPublishedArticles,
+  splitLeadAndGridArticles,
 } from '../../app/utils/blog'
+
+const cover = {
+  src: '/images/blog/sample-cover.svg',
+  alt: 'Sample article cover',
+}
 
 const sampleArticles = [
   {
@@ -19,6 +25,7 @@ const sampleArticles = [
     featured: true,
     draft: true,
     path: '/blog/drafts/notes-on-edge-caching',
+    image: cover,
   },
   {
     title: 'Older Published',
@@ -27,6 +34,7 @@ const sampleArticles = [
     featured: true,
     draft: false,
     path: '/blog/older-published',
+    image: cover,
   },
   {
     title: 'Newest Featured',
@@ -35,6 +43,7 @@ const sampleArticles = [
     featured: true,
     draft: false,
     path: '/blog/newest-featured',
+    image: cover,
   },
   {
     title: 'Not Featured',
@@ -43,6 +52,7 @@ const sampleArticles = [
     featured: false,
     draft: false,
     path: '/blog/not-featured',
+    image: cover,
   },
 ]
 
@@ -75,6 +85,10 @@ describe('blogArticleSchema', () => {
       tags: ['Vue', 'TypeScript'],
       featured: true,
       draft: false,
+      image: {
+        src: '/images/blog/building-reliable-vue-applications-cover.svg',
+        alt: 'Abstract cover illustrating connected Vue components',
+      },
     })
 
     expect(result.success).toBe(true)
@@ -82,6 +96,7 @@ describe('blogArticleSchema', () => {
       expect(result.data.tags).toEqual(['Vue', 'TypeScript'])
       expect(result.data.featured).toBe(true)
       expect(result.data.draft).toBe(false)
+      expect(result.data.image.src).toContain('building-reliable-vue-applications-cover')
     }
   })
 
@@ -90,6 +105,7 @@ describe('blogArticleSchema', () => {
       title: 'Minimal Article',
       description: 'Only required fields',
       date: new Date('2026-11-18'),
+      image: cover,
     })
 
     expect(result.success).toBe(true)
@@ -104,19 +120,28 @@ describe('blogArticleSchema', () => {
     const missingTitle = blogArticleSchema.safeParse({
       description: 'Missing title',
       date: new Date('2026-12-01'),
+      image: cover,
     })
     const missingDescription = blogArticleSchema.safeParse({
       title: 'Missing description',
       date: new Date('2026-12-01'),
+      image: cover,
     })
     const missingDate = blogArticleSchema.safeParse({
       title: 'Missing date',
       description: 'No publication date',
+      image: cover,
+    })
+    const missingImage = blogArticleSchema.safeParse({
+      title: 'Missing image',
+      description: 'No cover image',
+      date: new Date('2026-12-01'),
     })
 
     expect(missingTitle.success).toBe(false)
     expect(missingDescription.success).toBe(false)
     expect(missingDate.success).toBe(false)
+    expect(missingImage.success).toBe(false)
   })
 })
 
@@ -176,8 +201,24 @@ describe('blog article selectors', () => {
       date: `2026-11-${String(10 + index).padStart(2, '0')}`,
       featured: true,
       draft: false,
+      image: cover,
     }))
 
     expect(selectFeaturedArticles(manyFeatured)).toHaveLength(FEATURED_ARTICLES_LIMIT)
+  })
+
+  it('splits the newest article as lead and the rest as grid items', () => {
+    const published = selectPublishedArticles(sampleArticles)
+    const { lead, rest } = splitLeadAndGridArticles(published)
+
+    expect(lead?.title).toBe('Not Featured')
+    expect(rest.map(article => article.title)).toEqual([
+      'Newest Featured',
+      'Older Published',
+    ])
+  })
+
+  it('returns a null lead for an empty list', () => {
+    expect(splitLeadAndGridArticles([])).toEqual({ lead: null, rest: [] })
   })
 })

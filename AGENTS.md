@@ -117,7 +117,8 @@ Define and validate article metadata, including:
 - `tags`: list of relevant topics (default to an empty list).
 - `featured`: whether the article appears in the highlighted section (default to `false`).
 - `draft`: whether the article is unpublished (default to `false`).
-- `image`: optional cover image path and corresponding alt text when appropriate.
+- `image`: required cover image with `src` (public path) and `alt` text. Shown on Highlighted Articles, the blog index, the article page, and Open Graph tags.
+- In-article images: use Markdown `![alt](src)`, `::article-figure{...}::` for captioned figures, and `::article-gallery{...}::` for multi-image layouts. Store assets under `public/images/blog/`.
 
 Example:
 
@@ -127,10 +128,13 @@ title: 'Building Reliable Vue Applications'
 description: 'Practical techniques for building maintainable Vue applications.'
 date: '2026-12-01'
 tags:
-  - Vue
-  - TypeScript
+ - Vue
+ - TypeScript
 featured: true
 draft: false
+image:
+  src: '/images/blog/building-reliable-vue-applications-cover.svg'
+  alt: 'Abstract cover illustrating connected Vue components'
 ---
 ```
 

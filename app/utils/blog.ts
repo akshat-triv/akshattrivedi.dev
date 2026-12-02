@@ -6,8 +6,8 @@ export const FEATURED_ARTICLES_LIMIT = 3
 export const BLOG_DRAFTS_SOURCE_EXCLUDE = 'blog/drafts/**'
 
 export const blogArticleImageSchema = z.object({
-  src: z.string(),
-  alt: z.string(),
+  src: z.string().min(1),
+  alt: z.string().min(1),
 })
 
 export const blogArticleSchema = z.object({
@@ -18,15 +18,17 @@ export const blogArticleSchema = z.object({
   tags: z.array(z.string()).default([]),
   featured: z.boolean().default(false),
   draft: z.boolean().default(false),
-  image: blogArticleImageSchema.optional(),
+  image: blogArticleImageSchema,
 })
 
 export type BlogArticleFrontmatter = z.infer<typeof blogArticleSchema>
+export type BlogArticleImage = z.infer<typeof blogArticleImageSchema>
 
 export interface BlogArticleListItem {
   title: string
   description: string
   date: string | Date
+  image: BlogArticleImage
   path?: string
   tags?: string[]
   featured?: boolean
@@ -93,6 +95,21 @@ export function selectFeaturedArticles<T extends Pick<BlogArticleListItem, 'draf
   return selectPublishedArticles(articles)
     .filter(article => article.featured === true)
     .slice(0, limit)
+}
+
+/**
+ * Splits a newest-first published list into a single lead article and the remaining grid items.
+ */
+export function splitLeadAndGridArticles<T>(articles: T[]): {
+  lead: T | null
+  rest: T[]
+} {
+  if (articles.length === 0) {
+    return { lead: null, rest: [] }
+  }
+
+  const [lead, ...rest] = articles
+  return { lead: lead ?? null, rest }
 }
 
 function toTimestamp(value: string | Date): number {
