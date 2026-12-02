@@ -392,7 +392,7 @@ Do not implement ahead of your go-ahead.
 - [x] Step 2: Design tokens + theme
 - [x] Step 3: Global layout
 - [x] Step 4: Blog collection + sample articles
-- [ ] Step 5: Hero + Three.js
+- [x] Step 5: Hero + Three.js
 - [ ] Step 6: Highlighted Articles
 - [ ] Step 7: About and Expertise
 - [ ] Step 8: Professional Journey (Maersk)

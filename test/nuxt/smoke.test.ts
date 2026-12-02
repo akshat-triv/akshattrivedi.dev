@@ -7,7 +7,8 @@ describe('nuxt smoke', () => {
   it('boots the Nuxt environment and mounts the homepage shell', async () => {
     const wrapper = await mountSuspended(IndexPage)
     expect(wrapper.text()).toContain('Akshat Trivedi')
-    expect(wrapper.text()).toContain('Homepage sections arrive in later steps')
+    expect(wrapper.text()).toContain('Software Engineer · Full Stack Developer')
+    expect(wrapper.text()).toMatch(/read the blog/i)
   })
 
   it('renders shared header and footer chrome through the default layout', async () => {
