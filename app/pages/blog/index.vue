@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <h1>Blog</h1>
-    <p>Blog listing and articles will be implemented in later steps.</p>
+    <p>Article listing arrives in a later step.</p>
     <p>
       <NuxtLink to="/">
         Home
@@ -10,12 +10,10 @@
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .page {
-  max-width: 42rem;
-  margin: 3rem auto;
-  padding: 0 1rem;
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
+  max-width: var(--content-width);
+  margin: var(--space-7) auto;
+  padding-inline: var(--space-4);
 }
 </style>

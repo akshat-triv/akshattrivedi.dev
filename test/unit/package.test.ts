@@ -22,6 +22,7 @@ describe('package foundation', () => {
     expect(pkg.dependencies.sass).toBeTruthy()
     expect(pkg.dependencies.three).toBeTruthy()
     expect(pkg.dependencies['animate.css']).toBeTruthy()
+    expect(pkg.dependencies['@nuxt/fonts']).toBeTruthy()
     expect(pkg.devDependencies['@nuxt/eslint']).toBeTruthy()
     expect(pkg.devDependencies['@nuxt/test-utils']).toBeTruthy()
     expect(pkg.devDependencies.vitest).toBeTruthy()
@@ -29,7 +30,7 @@ describe('package foundation', () => {
 
   it('configures production site url and root baseURL', () => {
     const config = readFileSync(new URL('../../nuxt.config.ts', import.meta.url), 'utf8')
-    expect(config).toContain("baseURL: '/'")
+    expect(config).toContain('baseURL: \'/\'')
     expect(config).toContain('ssr: true')
     expect(config).toContain('https://akshattrivedi.dev')
   })

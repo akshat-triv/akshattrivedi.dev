@@ -1,0 +1,99 @@
+@use 'sass:map';
+
+// Single source of truth for palette and semantic theme colors.
+// Components must consume the CSS custom properties, not these Sass maps.
+
+$palette: (
+  slate-50: #f4f6f8,
+  slate-100: #e8ecf1,
+  slate-200: #d4dae3,
+  slate-500: #6b7380,
+  slate-700: #3a404c,
+  slate-850: #1a1e26,
+  slate-900: #12151b,
+  slate-950: #0c0e12,
+  ink: #16191f,
+  paper: #fbfcfd,
+  teal-600: #0f6b5c,
+  teal-500: #148574,
+  teal-400: #2bb39a,
+  teal-300: #5ecfba,
+  blue-600: #2563eb,
+  blue-400: #60a5fa,
+  green-600: #15803d,
+  green-400: #4ade80,
+  amber-600: #b45309,
+  amber-400: #fbbf24,
+  red-600: #b91c1c,
+  red-400: #f87171,
+);
+
+$themes: (
+  light: (
+    bg: map.get($palette, paper),
+    bg-accent: map.get($palette, slate-50),
+    surface: #ffffff,
+    text: map.get($palette, ink),
+    text-muted: map.get($palette, slate-500),
+    border: map.get($palette, slate-200),
+    link: map.get($palette, teal-600),
+    link-hover: map.get($palette, teal-500),
+    accent: map.get($palette, teal-600),
+    accent-muted: rgba(15, 107, 92, 0.12),
+    focus: map.get($palette, blue-600),
+    success: map.get($palette, green-600),
+    warning: map.get($palette, amber-600),
+    danger: map.get($palette, red-600),
+  ),
+  dark: (
+    bg: map.get($palette, slate-950),
+    bg-accent: map.get($palette, slate-900),
+    surface: map.get($palette, slate-850),
+    text: map.get($palette, slate-50),
+    text-muted: map.get($palette, slate-500),
+    border: map.get($palette, slate-700),
+    link: map.get($palette, teal-300),
+    link-hover: map.get($palette, teal-400),
+    accent: map.get($palette, teal-300),
+    accent-muted: rgba(94, 207, 186, 0.14),
+    focus: map.get($palette, blue-400),
+    success: map.get($palette, green-400),
+    warning: map.get($palette, amber-400),
+    danger: map.get($palette, red-400),
+  ),
+);
+
+@mixin theme-vars($theme-map) {
+  --color-bg: #{map.get($theme-map, bg)};
+  --color-bg-accent: #{map.get($theme-map, bg-accent)};
+  --color-surface: #{map.get($theme-map, surface)};
+  --color-text: #{map.get($theme-map, text)};
+  --color-text-muted: #{map.get($theme-map, text-muted)};
+  --color-border: #{map.get($theme-map, border)};
+  --color-link: #{map.get($theme-map, link)};
+  --color-link-hover: #{map.get($theme-map, link-hover)};
+  --color-accent: #{map.get($theme-map, accent)};
+  --color-accent-muted: #{map.get($theme-map, accent-muted)};
+  --color-focus: #{map.get($theme-map, focus)};
+  --color-success: #{map.get($theme-map, success)};
+  --color-warning: #{map.get($theme-map, warning)};
+  --color-danger: #{map.get($theme-map, danger)};
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  @include theme-vars(map.get($themes, light));
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  @include theme-vars(map.get($themes, dark));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) {
+    color-scheme: dark;
+    @include theme-vars(map.get($themes, dark));
+  }
+}

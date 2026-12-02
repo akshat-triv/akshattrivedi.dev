@@ -1,5 +1,8 @@
 <template>
   <div class="page">
+    <div class="page__toolbar">
+      <LayoutThemeToggle />
+    </div>
     <h1>Akshat Trivedi</h1>
     <p>Portfolio foundation is ready. Homepage sections arrive in later steps.</p>
     <p>
@@ -10,12 +13,16 @@
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .page {
-  max-width: 42rem;
-  margin: 3rem auto;
-  padding: 0 1rem;
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
+  max-width: var(--content-width);
+  margin: var(--space-7) auto;
+  padding-inline: var(--space-4);
+}
+
+.page__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--space-5);
 }
 </style>
