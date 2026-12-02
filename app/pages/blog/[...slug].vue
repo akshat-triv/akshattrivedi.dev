@@ -47,6 +47,7 @@ usePageSeo({
   path: resolved.path ?? route.path,
   ogType: 'article',
   image: resolved.image.src,
+  imageAlt: resolved.image.alt,
   articlePublishedTime: toArticleIsoDate(resolved.date),
   articleModifiedTime: resolved.updatedAt
     ? toArticleIsoDate(resolved.updatedAt)

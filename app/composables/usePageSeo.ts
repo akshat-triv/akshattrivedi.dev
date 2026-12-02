@@ -1,9 +1,10 @@
 import {
   DEFAULT_SITE_DESCRIPTION,
+  SITE_LOCALE,
   SITE_NAME,
   SITE_URL,
-  buildAbsoluteAssetUrl,
   buildCanonicalUrl,
+  resolveOgImage,
 } from '~/utils/site'
 
 export interface PageSeoOptions {
@@ -14,6 +15,8 @@ export interface PageSeoOptions {
   /** When false, `title` is used as-is without appending the site name. */
   titleTemplate?: boolean
   image?: string
+  imageAlt?: string
+  robots?: string
   articlePublishedTime?: string
   articleModifiedTime?: string
   articleTags?: string[]
@@ -30,22 +33,29 @@ export function usePageSeo(options: PageSeoOptions) {
     : options.title.includes(SITE_NAME)
       ? options.title
       : `${options.title} · ${SITE_NAME}`
-  const image = options.image?.trim()
-    ? buildAbsoluteAssetUrl(options.image.trim(), SITE_URL)
-    : undefined
+  const ogTitle = options.titleTemplate === false ? fullTitle : options.title
+  const ogImage = resolveOgImage(options.image, options.imageAlt, SITE_URL)
 
   useSeoMeta({
     title: fullTitle,
     description,
-    ogTitle: options.titleTemplate === false ? fullTitle : options.title,
+    robots: options.robots,
+    ogTitle,
     ogDescription: description,
     ogType: options.ogType ?? 'website',
     ogUrl: canonical,
-    ogImage: image,
-    twitterCard: image ? 'summary_large_image' : 'summary',
-    twitterTitle: options.titleTemplate === false ? fullTitle : options.title,
+    ogSiteName: SITE_NAME,
+    ogLocale: SITE_LOCALE,
+    ogImage: ogImage.url,
+    ogImageAlt: ogImage.alt,
+    ogImageWidth: ogImage.width,
+    ogImageHeight: ogImage.height,
+    ogImageType: ogImage.url.endsWith('.png') ? 'image/png' : undefined,
+    twitterCard: 'summary_large_image',
+    twitterTitle: ogTitle,
     twitterDescription: description,
-    twitterImage: image,
+    twitterImage: ogImage.url,
+    twitterImageAlt: ogImage.alt,
     articlePublishedTime: options.articlePublishedTime,
     articleModifiedTime: options.articleModifiedTime,
     articleTag: options.articleTags,
@@ -57,5 +67,5 @@ export function usePageSeo(options: PageSeoOptions) {
     ],
   })
 
-  return { canonical, fullTitle, description, image }
+  return { canonical, fullTitle, description, image: ogImage.url }
 }

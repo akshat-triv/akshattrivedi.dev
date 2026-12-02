@@ -18,6 +18,20 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: 'en',
       },
+      meta: [
+        {
+          name: 'theme-color',
+          content: '#0f6b5c',
+          media: '(prefers-color-scheme: light)',
+        },
+        {
+          name: 'theme-color',
+          content: '#12151b',
+          media: '(prefers-color-scheme: dark)',
+        },
+        { name: 'author', content: 'Akshat Trivedi' },
+        { property: 'og:site_name', content: 'Akshat Trivedi' },
+      ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },

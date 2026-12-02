@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
+  DEFAULT_OG_IMAGE_HEIGHT,
+  DEFAULT_OG_IMAGE_WIDTH,
   SITE_URL,
   STATIC_PUBLIC_PATHS,
   buildAbsoluteAssetUrl,
   buildCanonicalUrl,
+  isSocialShareableImage,
   normalizeSitePath,
+  resolveOgImage,
   resolvePublicAssetSrc,
 } from '../../app/utils/site'
 
@@ -76,5 +82,42 @@ describe('resolvePublicAssetSrc', () => {
     expect(resolvePublicAssetSrc('/site/images/blog/cover.svg', '/site/')).toBe(
       '/site/images/blog/cover.svg',
     )
+  })
+})
+
+describe('isSocialShareableImage', () => {
+  it('accepts common raster formats used by social previews', () => {
+    expect(isSocialShareableImage('/og-image.png')).toBe(true)
+    expect(isSocialShareableImage('/images/blog/cover.jpg')).toBe(true)
+    expect(isSocialShareableImage('/images/blog/cover.webp?v=1')).toBe(true)
+  })
+
+  it('rejects SVG and empty paths', () => {
+    expect(isSocialShareableImage('/images/blog/cover.svg')).toBe(false)
+    expect(isSocialShareableImage('')).toBe(false)
+  })
+})
+
+describe('resolveOgImage', () => {
+  it('falls back to the default site Open Graph image', () => {
+    expect(resolveOgImage()).toEqual({
+      url: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
+      alt: DEFAULT_OG_IMAGE_ALT,
+      width: DEFAULT_OG_IMAGE_WIDTH,
+      height: DEFAULT_OG_IMAGE_HEIGHT,
+    })
+    expect(resolveOgImage('/images/blog/cover.svg')).toEqual({
+      url: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
+      alt: DEFAULT_OG_IMAGE_ALT,
+      width: DEFAULT_OG_IMAGE_WIDTH,
+      height: DEFAULT_OG_IMAGE_HEIGHT,
+    })
+  })
+
+  it('keeps shareable raster images with optional alt text', () => {
+    expect(resolveOgImage('/images/blog/cover.png', 'Article cover')).toEqual({
+      url: `${SITE_URL}/images/blog/cover.png`,
+      alt: 'Article cover',
+    })
   })
 })

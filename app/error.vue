@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
-import { portfolio } from '~/data/portfolio'
 
 const props = defineProps<{
   error: NuxtError
@@ -18,9 +17,12 @@ const description = computed(() => (
     : 'An unexpected error occurred while loading this page.'
 ))
 
-useSeoMeta({
-  title: `${title.value} · ${portfolio.name}`,
+usePageSeo({
+  title: title.value,
   description: description.value,
+  path: '/',
+  ogType: 'website',
+  robots: 'noindex, nofollow',
 })
 
 function handleClear() {
