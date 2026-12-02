@@ -49,7 +49,8 @@ const entranceClass = computed(() => {
               rel="noopener noreferrer"
               :data-testid="`contact-link-${link.label.toLowerCase()}`"
             >
-              {{ link.label }}
+              <SocialIcon :name="link.label" />
+              <span>{{ link.label }}</span>
             </a>
           </li>
         </ul>
@@ -94,6 +95,9 @@ const entranceClass = computed(() => {
 }
 
 .contact__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 600;

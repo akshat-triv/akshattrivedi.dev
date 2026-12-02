@@ -19,7 +19,8 @@ describe('HomeContactSection', () => {
       const anchor = anchors.find(item => item.attributes('href') === link.href)
 
       expect(anchor).toBeTruthy()
-      expect(anchor!.text()).toBe(link.label)
+      expect(anchor!.text()).toContain(link.label)
+      expect(anchor!.find('svg').exists()).toBe(true)
       expect(anchor!.attributes('target')).toBe('_blank')
       expect(anchor!.attributes('rel')).toBe('noopener noreferrer')
     }

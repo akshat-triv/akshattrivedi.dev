@@ -15,8 +15,12 @@ describe('HomeHeroSection', () => {
 
     for (const link of socialLinks) {
       const anchor = wrapper.get(`a[href="${link.href}"]`)
-      expect(anchor.text()).toBe(link.label)
+      expect(anchor.text()).toContain(link.label)
+      expect(anchor.find('svg').exists()).toBe(true)
       expect(anchor.attributes('rel')).toContain('noopener')
     }
+
+    expect(wrapper.find('.hero__socials').exists()).toBe(true)
+    expect(wrapper.findAll('.hero__socials a')).toHaveLength(socialLinks.length)
   })
 })

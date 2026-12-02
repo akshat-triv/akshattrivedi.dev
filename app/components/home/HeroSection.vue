@@ -47,16 +47,19 @@ const entranceClass = computed(() => {
             Read the blog
           </NuxtLink>
 
-          <a
-            v-for="link in socialLinks"
-            :key="link.href"
-            class="hero__link"
-            :href="link.href"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{ link.label }}
-          </a>
+          <div class="hero__socials">
+            <a
+              v-for="link in socialLinks"
+              :key="link.href"
+              class="hero__link"
+              :href="link.href"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <SocialIcon :name="link.label" />
+              <span>{{ link.label }}</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -120,6 +123,13 @@ const entranceClass = computed(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-5) var(--space-4);
+}
+
+.hero__socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3) var(--space-4);
 }
 
@@ -145,6 +155,9 @@ const entranceClass = computed(() => {
 }
 
 .hero__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
   color: var(--color-text-muted);
   font-weight: 500;
   text-decoration: none;
