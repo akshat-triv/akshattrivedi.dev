@@ -8,6 +8,7 @@ const props = defineProps<{
 
 const href = computed(() => props.article.path ?? '#')
 const formattedDate = computed(() => formatArticleDate(props.article.date))
+const tags = computed(() => props.article.tags?.filter(tag => tag.trim().length > 0) ?? [])
 </script>
 
 <template>
@@ -31,6 +32,20 @@ const formattedDate = computed(() => formatArticleDate(props.article.date))
     <p class="article-card__description">
       {{ article.description }}
     </p>
+
+    <ul
+      v-if="tags.length > 0"
+      class="article-card__tags"
+      aria-label="Tags"
+    >
+      <li
+        v-for="tag in tags"
+        :key="tag"
+        class="article-card__tag"
+      >
+        {{ tag }}
+      </li>
+    </ul>
   </article>
 </template>
 
@@ -63,5 +78,26 @@ const formattedDate = computed(() => formatArticleDate(props.article.date))
   margin: 0;
   color: var(--color-text-muted);
   max-width: 40rem;
+}
+
+.article-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-card__tag {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+}
+
+.article-card__tag:not(:last-child)::after {
+  content: '·';
+  margin-inline-start: var(--space-2);
+  color: var(--color-border);
 }
 </style>
