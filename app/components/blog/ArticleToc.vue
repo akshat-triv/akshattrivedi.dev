@@ -36,10 +36,9 @@ const { activeId } = useActiveHeading(headingIds)
 const trackRef = useTemplateRef<HTMLElement>('trackRef')
 const itemRefs = ref<Record<string, HTMLLIElement | null>>({})
 
-const PILL_HEIGHT_PX = 16
-
 const pillVisible = ref(false)
 const pillOffset = ref(0)
+const pillHeight = ref(0)
 
 function setItemRef(id: string, element: unknown) {
   if (element instanceof HTMLLIElement) {
@@ -47,7 +46,8 @@ function setItemRef(id: string, element: unknown) {
     return
   }
 
-  delete itemRefs.value[id]
+  const { [id]: _removed, ...rest } = itemRefs.value
+  itemRefs.value = rest
 }
 
 function updatePillPosition() {
@@ -61,9 +61,12 @@ function updatePillPosition() {
 
   const trackRect = track.getBoundingClientRect()
   const itemRect = active.getBoundingClientRect()
+  const link = active.querySelector('.article-toc__link')
+  const titleRect = link?.getBoundingClientRect() ?? itemRect
   const itemOffset = itemRect.top - trackRect.top + track.scrollTop
 
-  pillOffset.value = itemOffset + (itemRect.height - PILL_HEIGHT_PX) / 2
+  pillHeight.value = titleRect.height
+  pillOffset.value = itemOffset + (itemRect.height - titleRect.height) / 2
   pillVisible.value = true
 }
 
@@ -86,6 +89,7 @@ onBeforeUnmount(() => {
 
 const pillStyle = computed(() => ({
   transform: `translateY(${pillOffset.value}px)`,
+  height: pillHeight.value > 0 ? `${pillHeight.value}px` : undefined,
   opacity: pillVisible.value ? '1' : '0',
 }))
 </script>
@@ -143,9 +147,9 @@ const pillStyle = computed(() => ({
     display: block;
     position: fixed;
     inset-block-start: calc(4.5rem + var(--space-5));
-    inset-inline-start: calc(50% + (var(--content-width) / 2) + var(--space-5));
+    inset-inline-start: calc(50% + (var(--content-width) / 2) + var(--space-7));
     z-index: 10;
-    width: min(14rem, calc((100vw - var(--content-width)) / 2 - var(--space-7)));
+    width: min(16rem, calc((100vw - var(--content-width)) / 2 - var(--space-8)));
     max-height: calc(100vh - 6rem);
     overflow-y: auto;
     margin: 0;
@@ -183,12 +187,13 @@ const pillStyle = computed(() => ({
   inset-block-start: 0;
   inset-inline-start: 0;
   width: 0.25rem;
-  height: 1rem;
+  height: calc(0.9rem * 1.4);
   border-radius: 999px;
   background-color: var(--color-accent);
   pointer-events: none;
   transition:
     transform 220ms var(--motion-ease),
+    height 220ms var(--motion-ease),
     opacity var(--motion-duration) var(--motion-ease);
   will-change: transform;
 }

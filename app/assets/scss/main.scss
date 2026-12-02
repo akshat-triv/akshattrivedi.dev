@@ -20,9 +20,16 @@
 
   --content-width: 42rem;
   --page-width: 1280px;
+  --header-offset: 5.5rem;
 
   --motion-duration: 180ms;
   --motion-ease: ease;
+}
+
+@media (max-width: 30rem) {
+  :root {
+    --header-offset: 8rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -83,6 +90,7 @@ h6 {
   letter-spacing: -0.02em;
   color: var(--color-text);
   text-wrap: balance;
+  scroll-margin-block-start: var(--header-offset);
 }
 
 h1 {

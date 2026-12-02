@@ -232,7 +232,7 @@ usePageSeo({
 .article-body :deep(h2),
 .article-body :deep(h3),
 .article-body :deep(h4) {
-  scroll-margin-block-start: var(--space-6);
+  scroll-margin-block-start: var(--header-offset);
 }
 
 .article-body :deep(blockquote) {
