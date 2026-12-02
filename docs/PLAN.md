@@ -391,7 +391,7 @@ Do not implement ahead of your go-ahead.
 - [x] Step 1: Sync repo + foundation tooling
 - [x] Step 2: Design tokens + theme
 - [x] Step 3: Global layout
-- [ ] Step 4: Blog collection + sample articles
+- [x] Step 4: Blog collection + sample articles
 - [ ] Step 5: Hero + Three.js
 - [ ] Step 6: Highlighted Articles
 - [ ] Step 7: About and Expertise

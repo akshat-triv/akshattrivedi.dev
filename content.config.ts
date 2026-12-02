@@ -1,14 +1,14 @@
 import { defineCollection, defineContentConfig } from '@nuxt/content'
+import { blogArticleSchema, getBlogCollectionSource } from './app/utils/blog'
 
-// Temporary placeholder collection until Step 4 introduces the typed blog schema.
+const isProduction = process.env.NODE_ENV === 'production'
+
 export default defineContentConfig({
   collections: {
-    content: defineCollection({
+    blog: defineCollection({
       type: 'page',
-      source: {
-        include: '**/*.md',
-        exclude: ['blog/**'],
-      },
+      source: getBlogCollectionSource(isProduction),
+      schema: blogArticleSchema,
     }),
   },
 })
