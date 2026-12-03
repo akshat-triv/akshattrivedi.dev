@@ -21,19 +21,19 @@ export interface BlogPostingJsonLdInput {
 export interface BlogPostingJsonLd {
   '@context': 'https://schema.org'
   '@type': 'BlogPosting'
-  headline: string
-  description: string
-  datePublished: string
-  dateModified?: string
-  image: string
-  url: string
-  mainEntityOfPage: {
+  'headline': string
+  'description': string
+  'datePublished': string
+  'dateModified'?: string
+  'image': string
+  'url': string
+  'mainEntityOfPage': {
     '@type': 'WebPage'
     '@id': string
   }
-  author: {
+  'author': {
     '@type': 'Person'
-    name: string
+    'name': string
   }
 }
 
