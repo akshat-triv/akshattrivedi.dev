@@ -3,6 +3,7 @@ import type { BlogArticleDetail, BlogArticleListItem } from '~/utils/blog'
 import { ARTICLE_NOT_FOUND, ensureArticleFound } from '~/utils/blog'
 import { queryBlogArticleByPath } from '~/utils/blogQueries'
 import { formatArticleDate } from '~/utils/date'
+import { buildBlogPostingJsonLd } from '~/utils/jsonLd'
 import { toArticleIsoDate } from '~/utils/rss'
 import { resolvePublicAssetSrc } from '~/utils/site'
 import { getArticleTocLinks, shouldShowToc } from '~/utils/toc'
@@ -49,10 +50,12 @@ const coverSrc = computed(() =>
   resolvePublicAssetSrc(resolved.image.src, useRuntimeConfig().app.baseURL),
 )
 
+const articlePath = resolved.path ?? route.path
+
 usePageSeo({
   title: resolved.title,
   description: resolved.description,
-  path: resolved.path ?? route.path,
+  path: articlePath,
   ogType: 'article',
   image: resolved.image.src,
   imageAlt: resolved.image.alt,
@@ -61,6 +64,26 @@ usePageSeo({
     ? toArticleIsoDate(resolved.updatedAt)
     : undefined,
   articleTags: tags.value.length > 0 ? tags.value : undefined,
+})
+
+useHead({
+  script: [
+    {
+      key: 'article-jsonld',
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify(
+        buildBlogPostingJsonLd({
+          title: resolved.title,
+          description: resolved.description,
+          path: articlePath,
+          date: resolved.date,
+          updatedAt: resolved.updatedAt,
+          imageSrc: resolved.image.src,
+          imageAlt: resolved.image.alt,
+        }),
+      ),
+    },
+  ],
 })
 </script>
 
