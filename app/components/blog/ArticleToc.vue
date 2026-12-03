@@ -187,9 +187,9 @@ const pillStyle = computed(() => ({
     display: block;
     position: fixed;
     inset-block-start: calc(4.5rem + var(--space-5));
-    inset-inline-start: calc(50% + (var(--content-width) / 2) + var(--space-7));
+    inset-inline-start: calc(50% + (var(--content-width) / 2) + 6.2rem);
     z-index: 10;
-    width: min(16rem, calc((100vw - var(--content-width)) / 2 - var(--space-8)));
+    width: min(16rem, calc((100vw - var(--content-width)) / 2 - 6.2rem));
     margin: 0;
     padding: 0;
     border: 0;
