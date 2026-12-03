@@ -41,11 +41,33 @@ const fixtureArticle: BlogArticleDetail = {
   },
 }
 
+const relatedCandidates = [
+  {
+    title: 'Building Reliable Vue Applications',
+    description: fixtureArticle.description,
+    date: '2026-12-01',
+    draft: false,
+    path: '/blog/building-reliable-vue-applications',
+    tags: ['Vue', 'TypeScript'],
+    image: fixtureArticle.image,
+  },
+  {
+    title: 'Typed Vue Patterns',
+    description: 'Related article sharing Vue and TypeScript tags.',
+    date: '2026-11-20',
+    draft: false,
+    path: '/blog/typed-vue-patterns',
+    tags: ['Vue', 'TypeScript'],
+    image: fixtureArticle.image,
+  },
+]
+
 describe('Article detail page', () => {
   it('renders title and metadata from a known article fixture', async () => {
     const wrapper = await mountSuspended(ArticleDetailPage, {
       props: {
         article: fixtureArticle,
+        relatedArticles: relatedCandidates,
       },
     })
 
@@ -65,5 +87,10 @@ describe('Article detail page', () => {
       'Prefer explicit contracts',
     )
     expect(wrapper.find('[data-testid="article-toc"]').exists()).toBe(true)
+
+    const related = wrapper.get('[data-testid="related-articles"]')
+    expect(related.text()).toContain('Related Articles')
+    expect(related.text()).toContain('Typed Vue Patterns')
+    expect(related.text()).not.toContain('Building Reliable Vue Applications')
   })
 })

@@ -2,6 +2,7 @@ import { z } from 'zod/v4'
 import type { ContentToc } from './toc'
 
 export const FEATURED_ARTICLES_LIMIT = 3
+export const RELATED_ARTICLES_LIMIT = 3
 
 export const BLOG_DRAFTS_SOURCE_EXCLUDE = 'blog/drafts/**'
 
@@ -98,6 +99,49 @@ export function selectFeaturedArticles<T extends Pick<BlogArticleListItem, 'draf
 }
 
 /**
+ * Ranks published articles by shared tags with the current article.
+ * Excludes the current path, then sorts by overlap count and newest date.
+ */
+export function selectRelatedArticles<T extends Pick<BlogArticleListItem, 'draft' | 'date' | 'tags' | 'path'>>(
+  articles: T[],
+  options: {
+    tags: string[]
+    currentPath?: string | null
+    limit?: number
+  },
+): T[] {
+  const tagSet = new Set(
+    options.tags
+      .map(normalizeTag)
+      .filter(tag => tag.length > 0),
+  )
+
+  if (tagSet.size === 0) {
+    return []
+  }
+
+  const limit = options.limit ?? RELATED_ARTICLES_LIMIT
+  const currentPath = options.currentPath ?? null
+
+  return filterPublishedArticles(articles)
+    .filter(article => article.path !== currentPath)
+    .map(article => ({
+      article,
+      score: countSharedTags(tagSet, article.tags),
+    }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => {
+      if (b.score !== a.score) {
+        return b.score - a.score
+      }
+
+      return toTimestamp(b.article.date) - toTimestamp(a.article.date)
+    })
+    .slice(0, limit)
+    .map(({ article }) => article)
+}
+
+/**
  * Splits a newest-first published list into a single lead article and the remaining grid items.
  */
 export function splitLeadAndGridArticles<T>(articles: T[]): {
@@ -114,4 +158,25 @@ export function splitLeadAndGridArticles<T>(articles: T[]): {
 
 function toTimestamp(value: string | Date): number {
   return value instanceof Date ? value.getTime() : Date.parse(value)
+}
+
+function normalizeTag(tag: string): string {
+  return tag.trim().toLowerCase()
+}
+
+function countSharedTags(tagSet: Set<string>, tags: string[] | undefined): number {
+  if (!tags || tags.length === 0) {
+    return 0
+  }
+
+  let score = 0
+
+  for (const tag of tags) {
+    const normalized = normalizeTag(tag)
+    if (normalized.length > 0 && tagSet.has(normalized)) {
+      score += 1
+    }
+  }
+
+  return score
 }

@@ -3,12 +3,14 @@ import {
   ARTICLE_NOT_FOUND,
   BLOG_DRAFTS_SOURCE_EXCLUDE,
   FEATURED_ARTICLES_LIMIT,
+  RELATED_ARTICLES_LIMIT,
   blogArticleSchema,
   ensureArticleFound,
   filterPublishedArticles,
   getBlogCollectionSource,
   selectFeaturedArticles,
   selectPublishedArticles,
+  selectRelatedArticles,
   splitLeadAndGridArticles,
 } from '../../app/utils/blog'
 
@@ -220,5 +222,83 @@ describe('blog article selectors', () => {
 
   it('returns a null lead for an empty list', () => {
     expect(splitLeadAndGridArticles([])).toEqual({ lead: null, rest: [] })
+  })
+
+  it('ranks related articles by shared tags and excludes the current path', () => {
+    const relatedPool = [
+      {
+        title: 'Current Article',
+        description: 'Current',
+        date: '2026-12-01',
+        draft: false,
+        path: '/blog/current',
+        tags: ['Vue', 'TypeScript'],
+        image: cover,
+      },
+      {
+        title: 'Two Shared Tags',
+        description: 'Closest match',
+        date: '2026-11-01',
+        draft: false,
+        path: '/blog/two-shared',
+        tags: ['vue', 'typescript', 'Testing'],
+        image: cover,
+      },
+      {
+        title: 'One Shared Tag Newer',
+        description: 'Single overlap, newer',
+        date: '2026-11-20',
+        draft: false,
+        path: '/blog/one-shared-newer',
+        tags: ['Vue', 'CSS'],
+        image: cover,
+      },
+      {
+        title: 'One Shared Tag Older',
+        description: 'Single overlap, older',
+        date: '2026-10-01',
+        draft: false,
+        path: '/blog/one-shared-older',
+        tags: ['TypeScript'],
+        image: cover,
+      },
+      {
+        title: 'Unrelated',
+        description: 'No overlap',
+        date: '2026-11-30',
+        draft: false,
+        path: '/blog/unrelated',
+        tags: ['Node.js'],
+        image: cover,
+      },
+      {
+        title: 'Draft Related',
+        description: 'Should be excluded',
+        date: '2026-12-02',
+        draft: true,
+        path: '/blog/draft-related',
+        tags: ['Vue', 'TypeScript'],
+        image: cover,
+      },
+    ]
+
+    const related = selectRelatedArticles(relatedPool, {
+      tags: ['Vue', 'TypeScript'],
+      currentPath: '/blog/current',
+    })
+
+    expect(related.map(article => article.title)).toEqual([
+      'Two Shared Tags',
+      'One Shared Tag Newer',
+      'One Shared Tag Older',
+    ])
+    expect(related).toHaveLength(RELATED_ARTICLES_LIMIT)
+  })
+
+  it('returns no related articles when tags are empty', () => {
+    expect(selectRelatedArticles(sampleArticles, {
+      tags: [],
+      currentPath: '/blog/anything',
+    })).toEqual([])
   })
 })

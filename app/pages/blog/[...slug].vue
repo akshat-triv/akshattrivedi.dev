@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { BlogArticleDetail } from '~/utils/blog'
+import type { BlogArticleDetail, BlogArticleListItem } from '~/utils/blog'
 import { ARTICLE_NOT_FOUND, ensureArticleFound } from '~/utils/blog'
 import { queryBlogArticleByPath } from '~/utils/blogQueries'
 import { formatArticleDate } from '~/utils/date'
@@ -13,6 +13,10 @@ const props = defineProps<{
    * instead of querying Nuxt Content.
    */
   article?: BlogArticleDetail | null
+  /**
+   * Test seam: inject related-article candidates instead of querying Nuxt Content.
+   */
+  relatedArticles?: BlogArticleListItem[]
 }>()
 
 const route = useRoute()
@@ -134,6 +138,12 @@ usePageSeo({
     >
       <ContentRenderer :value="resolved" />
     </div>
+
+    <BlogRelatedArticles
+      :tags="tags"
+      :current-path="resolved.path ?? route.path"
+      :articles="relatedArticles"
+    />
 
     <BlogArticleToc
       v-if="showToc"
