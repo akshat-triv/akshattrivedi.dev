@@ -14,7 +14,7 @@ describe('nuxt smoke', () => {
     expect(text).toContain('Contact / Connect')
 
     const heroIndex = text.indexOf('Akshat Trivedi')
-    const articlesIndex = text.indexOf('Highlighted Articles')
+    const articlesIndex = text.indexOf('Featured Articles')
     const aboutIndex = text.indexOf('About and Expertise')
     const journeyIndex = text.indexOf('Professional Journey')
     const contactIndex = text.indexOf('Contact / Connect')
