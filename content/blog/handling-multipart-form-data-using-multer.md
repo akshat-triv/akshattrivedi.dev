@@ -7,7 +7,7 @@ tags:
   - Express
   - Multer
   - Backend
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/handling-multipart-form-data-using-multer-cover.jpg'

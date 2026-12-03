@@ -7,7 +7,7 @@ tags:
   - Backend
   - HTTP
   - Networking
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/what-happens-when-you-visit-a-webpage-cover.jpg'

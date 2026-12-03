@@ -9,7 +9,7 @@ tags:
   - JavaScript
   - Front End Development
   - CSS
-featured: false
+featured: true
 draft: false
 image:
   src: '/images/blog/building-a-reusable-expand-collapse-transition-component-in-vue-3-with-smooth-height-animation-cover.jpg'

@@ -8,7 +8,7 @@ tags:
   - Theming
   - Web Development
   - Vue
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/stop-writing-duplicate-css-build-scalable-light-and-dark-themes-with-sass-maps-mixins-cover.jpg'

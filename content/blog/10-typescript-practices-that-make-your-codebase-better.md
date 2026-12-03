@@ -9,7 +9,7 @@ tags:
   - Front End Development
   - Software Development
   - Typescript Tips
-featured: false
+featured: true
 draft: false
 image:
   src: '/images/blog/10-typescript-practices-that-make-your-codebase-better-cover.jpg'
