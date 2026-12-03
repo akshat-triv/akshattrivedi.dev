@@ -12,7 +12,7 @@ describe('SiteHeader', () => {
     const themeToggle = wrapper.get('button')
 
     expect(homeLinks.length).toBeGreaterThanOrEqual(1)
-    expect(homeLinks.some(link => /akshat trivedi|home/i.test(link.text()))).toBe(true)
+    expect(homeLinks.some(link => /akshat trivedi/i.test(link.attributes('aria-label') ?? ''))).toBe(true)
     expect(blogLinks).toHaveLength(1)
     expect(blogLinks[0]?.text()).toBe('Blog')
     expect(themeToggle.attributes('aria-label')).toMatch(/theme/i)

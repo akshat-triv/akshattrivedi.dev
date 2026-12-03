@@ -1,5 +1,12 @@
 <script setup lang="ts">
+import { SITE_NAME, resolvePublicAssetSrc } from '~/utils/site'
+
 const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
+
+const brandMarkSrc = computed(() =>
+  resolvePublicAssetSrc('/favicon.svg', runtimeConfig.app.baseURL),
+)
 
 const navItems = [
   { label: 'Home', to: '/' },
@@ -21,31 +28,41 @@ function isActive(path: string) {
       <NuxtLink
         to="/"
         class="site-header__brand"
+        :aria-label="SITE_NAME"
       >
-        Akshat Trivedi
+        <span
+          class="site-header__brand-mark"
+          aria-hidden="true"
+          :style="{
+            WebkitMaskImage: `url(${brandMarkSrc})`,
+            maskImage: `url(${brandMarkSrc})`,
+          }"
+        />
       </NuxtLink>
 
-      <nav
-        class="site-header__nav"
-        aria-label="Primary"
-      >
-        <ul class="site-header__nav-list">
-          <li
-            v-for="item in navItems"
-            :key="item.to"
-          >
-            <NuxtLink
-              :to="item.to"
-              class="site-header__nav-link"
-              :aria-current="isActive(item.to) ? 'page' : undefined"
+      <div class="site-header__actions">
+        <nav
+          class="site-header__nav"
+          aria-label="Primary"
+        >
+          <ul class="site-header__nav-list">
+            <li
+              v-for="item in navItems"
+              :key="item.to"
             >
-              {{ item.label }}
-            </NuxtLink>
-          </li>
-        </ul>
-      </nav>
+              <NuxtLink
+                :to="item.to"
+                class="site-header__nav-link"
+                :aria-current="isActive(item.to) ? 'page' : undefined"
+              >
+                {{ item.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </nav>
 
-      <LayoutThemeToggle class="site-header__theme" />
+        <LayoutThemeToggle class="site-header__theme" />
+      </div>
     </div>
   </header>
 </template>
@@ -62,8 +79,8 @@ function isActive(path: string) {
 
 .site-header__inner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3) var(--space-4);
   max-width: var(--page-width);
   margin-inline: auto;
@@ -71,10 +88,10 @@ function isActive(path: string) {
 }
 
 .site-header__brand {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   color: var(--color-text);
   text-decoration: none;
 }
@@ -83,8 +100,25 @@ function isActive(path: string) {
   color: var(--color-accent);
 }
 
-.site-header__nav {
-  flex: 1 1 auto;
+.site-header__brand-mark {
+  display: block;
+  inline-size: 3.2rem;
+  block-size: 3.2rem;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+
+.site-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-4);
   min-inline-size: 0;
 }
 
@@ -92,7 +126,7 @@ function isActive(path: string) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -117,29 +151,5 @@ function isActive(path: string) {
 .site-header__nav-link[aria-current='page'] {
   color: var(--color-text);
   background-color: var(--color-accent-muted);
-}
-
-.site-header__theme {
-  margin-inline-start: auto;
-}
-
-@media (max-width: 30rem) {
-  .site-header__inner {
-    gap: var(--space-2);
-  }
-
-  .site-header__nav {
-    order: 3;
-    flex: 1 1 100%;
-  }
-
-  .site-header__nav-list {
-    width: 100%;
-  }
-
-  .site-header__nav-link {
-    flex: 1 1 auto;
-    justify-content: center;
-  }
 }
 </style>
