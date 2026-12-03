@@ -50,6 +50,41 @@ function setItemRef(id: string, element: unknown) {
   itemRefs.value = rest
 }
 
+function getScrollBehavior(): ScrollBehavior {
+  if (import.meta.client && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return 'instant'
+  }
+
+  return 'smooth'
+}
+
+function scrollActiveIntoView() {
+  const track = trackRef.value
+  const active = activeId.value ? itemRefs.value[activeId.value] : null
+
+  if (!track || !active) {
+    return
+  }
+
+  const trackRect = track.getBoundingClientRect()
+  const itemRect = active.getBoundingClientRect()
+  const overflowTop = itemRect.top - trackRect.top
+  const overflowBottom = itemRect.bottom - trackRect.bottom
+
+  if (overflowTop >= 0 && overflowBottom <= 0) {
+    return
+  }
+
+  const nextScrollTop = overflowTop < 0
+    ? track.scrollTop + overflowTop
+    : track.scrollTop + overflowBottom
+
+  track.scrollTo({
+    top: nextScrollTop,
+    behavior: getScrollBehavior(),
+  })
+}
+
 function updatePillPosition() {
   const track = trackRef.value
   const active = activeId.value ? itemRefs.value[activeId.value] : null
@@ -70,16 +105,21 @@ function updatePillPosition() {
   pillVisible.value = true
 }
 
+function syncActiveItem() {
+  updatePillPosition()
+  scrollActiveIntoView()
+}
+
 watch(activeId, () => {
-  nextTick(updatePillPosition)
+  nextTick(syncActiveItem)
 })
 
 watch(tocLinks, () => {
-  nextTick(updatePillPosition)
+  nextTick(syncActiveItem)
 })
 
 onMounted(() => {
-  nextTick(updatePillPosition)
+  nextTick(syncActiveItem)
   window.addEventListener('resize', updatePillPosition)
 })
 
@@ -150,8 +190,6 @@ const pillStyle = computed(() => ({
     inset-inline-start: calc(50% + (var(--content-width) / 2) + var(--space-7));
     z-index: 10;
     width: min(16rem, calc((100vw - var(--content-width)) / 2 - var(--space-8)));
-    max-height: calc(100vh - 6rem);
-    overflow-y: auto;
     margin: 0;
     padding: 0;
     border: 0;
@@ -171,7 +209,30 @@ const pillStyle = computed(() => ({
 
 .article-toc__track {
   position: relative;
+  max-height: calc(100vh - 14rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding-inline-start: var(--space-3);
+  padding-inline-end: var(--space-2);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-text-muted) 45%, transparent) transparent;
+
+  &::-webkit-scrollbar {
+    width: 0.35rem;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+  }
 }
 
 .article-toc__list {
