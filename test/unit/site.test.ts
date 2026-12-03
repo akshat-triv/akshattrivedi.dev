@@ -92,7 +92,7 @@ describe('resolvePublicAssetSrc', () => {
 
 describe('isSocialShareableImage', () => {
   it('accepts common raster formats used by social previews', () => {
-    expect(isSocialShareableImage('/og-image.png')).toBe(true)
+    expect(isSocialShareableImage('/og-image-v1.png')).toBe(true)
     expect(isSocialShareableImage('/images/blog/cover.jpg')).toBe(true)
     expect(isSocialShareableImage('/images/blog/cover.webp?v=1')).toBe(true)
   })

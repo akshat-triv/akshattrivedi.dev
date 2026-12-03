@@ -16,7 +16,7 @@ export const DEFAULT_SITE_DESCRIPTION
   = 'Software engineer and full-stack developer. Portfolio and technical writing on Vue, Nuxt, and building maintainable software.'
 
 /** Default Open Graph / Twitter card image for link previews. */
-export const DEFAULT_OG_IMAGE = '/og-image.png'
+export const DEFAULT_OG_IMAGE = '/og-image-v1.png'
 
 export const DEFAULT_OG_IMAGE_ALT
   = 'Akshat Trivedi — Software Engineer and Full Stack Developer based in Bengaluru, India'
