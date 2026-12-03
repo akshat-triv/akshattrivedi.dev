@@ -7,7 +7,7 @@ tags:
   - Express
   - Backend
   - Getting Started
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/sending-html-file-in-response-serving-static-files-using-express-cover.jpg'
