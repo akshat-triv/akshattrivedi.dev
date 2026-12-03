@@ -1,14 +1,9 @@
 /**
- * Temporary project Pages hosting until akshattrivedi.dev is purchased.
- *
- * When the custom domain is ready, switch to:
- *   SITE_URL = 'https://akshattrivedi.dev'
- *   APP_BASE_URL = '/'
- * then restore `public/CNAME` with `akshattrivedi.dev` and clear any leftover
- * custom-domain setting mismatch in GitHub Pages.
+ * Production hosting on the custom domain via GitHub Pages.
+ * `public/CNAME` must stay in sync with the Pages custom domain setting.
  */
-export const SITE_URL = 'https://akshat-triv.github.io/akshattrivedi.dev'
-export const APP_BASE_URL = '/akshattrivedi.dev/'
+export const SITE_URL = 'https://akshattrivedi.dev'
+export const APP_BASE_URL = '/'
 
 export const SITE_NAME = 'Akshat Trivedi'
 

@@ -19,8 +19,11 @@ describe('generated SEO artifacts', () => {
   })
 
   it.skipIf(!hasGeneratedOutput)('prerenders published articles and omits draft HTML', () => {
-    expect(existsSync(resolve(outputPublic, 'blog/building-reliable-vue-applications/index.html'))).toBe(true)
-    expect(existsSync(resolve(outputPublic, 'blog/static-sites-with-nuxt-content/index.html'))).toBe(true)
+    expect(existsSync(resolve(outputPublic, 'blog/vues-reactivity-is-better-than-i-realized/index.html'))).toBe(true)
+    expect(existsSync(resolve(
+      outputPublic,
+      'blog/creating-a-customized-alert-and-confirm-modal-in-vue-3/index.html',
+    ))).toBe(true)
     expect(existsSync(resolve(outputPublic, 'blog/drafts/notes-on-edge-caching/index.html'))).toBe(false)
   })
 })

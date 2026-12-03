@@ -2,8 +2,7 @@
 
 Personal portfolio and technical blog. Built with Nuxt 4, Nuxt Content, Sass, and static generation for GitHub Pages.
 
-**Current live URL (temporary):** [https://akshat-triv.github.io/akshattrivedi.dev/](https://akshat-triv.github.io/akshattrivedi.dev/)  
-**Planned custom domain:** `https://akshattrivedi.dev`
+**Live site:** [https://akshattrivedi.dev](https://akshattrivedi.dev)
 
 ## Requirements
 
@@ -55,29 +54,17 @@ Output is written to `.output/public` (including prerendered pages, `sitemap.xml
 
 The site deploys from GitHub Actions on pushes to `main` (workflow: `.github/workflows/deploy.yml`). The workflow installs locked dependencies with pnpm, runs lint / typecheck / test, generates the static site, and publishes `.output/public`.
 
-### Current hosting (project Pages)
+### Hosting
 
-Until the custom domain is purchased, the site is configured for the repository subpath:
-
-- `SITE_URL` / `APP_BASE_URL` live in `app/utils/site.ts`
-- Live site: `https://akshat-triv.github.io/akshattrivedi.dev/`
-- No `public/CNAME` (custom domain not attached yet)
-
-Local `pnpm dev` / `pnpm preview` serve under `/akshattrivedi.dev/` to match production.
+- Production URL: `https://akshattrivedi.dev`
+- `SITE_URL` / `APP_BASE_URL` live in `app/utils/site.ts` (`https://akshattrivedi.dev` and `/`)
+- `public/CNAME` contains `akshattrivedi.dev` so Pages keeps the custom domain on each deploy
 
 ### Repository settings
 
 1. **Settings → Pages → Build and deployment → Source:** GitHub Actions.
-2. Leave **Custom domain** empty for now.
-3. After buying `akshattrivedi.dev`, follow the switch checklist below.
-
-### Switching to akshattrivedi.dev later
-
-1. In `app/utils/site.ts`, set `SITE_URL = 'https://akshattrivedi.dev'` and `APP_BASE_URL = '/'`.
-2. Add `public/CNAME` containing `akshattrivedi.dev`.
-3. In GitHub: Settings → Pages → Custom domain → `akshattrivedi.dev`, then enable **Enforce HTTPS** after DNS verifies.
-4. Point DNS (A/AAAA for apex, optional `www` CNAME) per [GitHub’s custom domain docs](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site).
-5. Update any tests that assert the temporary project Pages values.
+2. **Custom domain:** `akshattrivedi.dev` with **Enforce HTTPS** enabled.
+3. DNS should follow [GitHub’s custom domain docs](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site) (A/AAAA for apex, optional `www` CNAME).
 
 Do not commit secrets, `.env` files, or `docs/Profile.pdf` into the public site. The deploy workflow only publishes the generated static output.
 

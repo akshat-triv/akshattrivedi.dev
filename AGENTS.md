@@ -19,7 +19,7 @@ Prioritize simplicity, readability, performance, and long-term maintainability. 
 - GitHub Pages for hosting and GitHub Actions for deployment.
 - Supabase for future comments and newsletter subscriptions; not part of the initial release.
 - Package manager: **pnpm** (respect `pnpm-lock.yaml`; do not switch package managers without a reason).
-- Production site URL (temporary project Pages): **https://akshat-triv.github.io/akshattrivedi.dev/** with `app.baseURL: '/akshattrivedi.dev/'`. Hosting constants live in `app/utils/site.ts` (`SITE_URL`, `APP_BASE_URL`). When the custom domain is ready, switch to **https://akshattrivedi.dev** with `app.baseURL: '/'` and restore `public/CNAME` (see README).
+- Production site URL: **https://akshattrivedi.dev** with `app.baseURL: '/'`. Hosting constants live in `app/utils/site.ts` (`SITE_URL`, `APP_BASE_URL`). Keep `public/CNAME` as `akshattrivedi.dev` in sync with GitHub Pages custom domain settings (see README).
 
 Use current stable, compatible dependencies and official APIs. Do not introduce experimental packages, a UI framework, a state management library, or additional dependencies unless they solve a clear problem. Respect the existing package manager and lockfile; do not change them without a reason.
 
@@ -217,8 +217,8 @@ This website must run entirely on static hosting. Use SSR during the generation 
 - Use `nuxt generate` (via the project's `generate` script) and deploy `.output/public`.
 - Ensure every public page and published Markdown article is prerendered, including articles not linked directly from the homepage. Use route discovery or explicitly register routes during prerendering if needed.
 - Do not rely on runtime Nitro server endpoints, server middleware, server-only database queries, or a persistent Node.js server in production.
-- Configure the deployment base URL for the production target. **Temporary:** `/akshattrivedi.dev/` for project Pages. **After custom domain:** `/` for `https://akshattrivedi.dev`.
-- Use base-aware links and asset URLs; do not assume the site is hosted at the domain root.
+- Configure the deployment base URL for the production target: `/` for `https://akshattrivedi.dev`.
+- Use base-aware links and asset URLs so a non-root `app.baseURL` remains possible if hosting changes.
 - Configure GitHub Actions to install locked dependencies, validate the application, generate the static site, and deploy the generated artifact to GitHub Pages. Use minimal workflow permissions and the supported Pages deployment actions.
 - Verify direct navigation, browser refreshes on article URLs, missing-route behavior, theme persistence, and content availability in the generated site under the configured base URL.
 - Do not commit generated build output unless explicitly required by the deployment strategy. Never expose secrets in static bundles or generated assets.

@@ -71,10 +71,8 @@ describe('resolvePublicAssetSrc', () => {
     expect(resolvePublicAssetSrc('/images/blog/cover.svg', '/')).toBe('/images/blog/cover.svg')
   })
 
-  it('prefixes with the default APP_BASE_URL when no base is passed', () => {
-    expect(resolvePublicAssetSrc('/images/blog/cover.svg')).toBe(
-      '/akshattrivedi.dev/images/blog/cover.svg',
-    )
+  it('leaves root-relative paths unchanged for the default root APP_BASE_URL', () => {
+    expect(resolvePublicAssetSrc('/images/blog/cover.svg')).toBe('/images/blog/cover.svg')
   })
 
   it('prefixes root-relative paths with a non-root baseURL', () => {

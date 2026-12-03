@@ -18,7 +18,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   app: {
-    // See APP_BASE_URL / SITE_URL in app/utils/site.ts (project Pages for now).
+    // See APP_BASE_URL / SITE_URL in app/utils/site.ts (custom domain root).
     baseURL: APP_BASE_URL,
     head: {
       htmlAttrs: {
