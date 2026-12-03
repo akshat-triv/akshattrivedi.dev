@@ -694,4 +694,4 @@ It starts becoming part of your application’s architecture.
 
 ---
 
-This is Part 1 of a two-part series on writing better TypeScript. In Part 2, we’ll look at practical patterns for using TypeScript to make large codebases more maintainable.
+This is Part 1 of a two-part series on writing better TypeScript. In [Part 2](/blog/10-typescript-practices-that-make-your-codebase-better), we look at practical patterns for using TypeScript to make large codebases more maintainable.
