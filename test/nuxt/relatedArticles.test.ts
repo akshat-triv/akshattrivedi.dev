@@ -63,7 +63,7 @@ describe('BlogRelatedArticles', () => {
     expect(section.text()).toContain('Related TypeScript Notes')
     expect(section.text()).not.toContain('Current Article')
     expect(section.text()).not.toContain('Unrelated Backend Post')
-    expect(wrapper.get(`a[href="${withBase('/blog/related-vue-guide')}"]`).exists()).toBe(true)
+    expect(wrapper.find(`a[href="${withBase('/blog/related-vue-guide')}"]`).exists()).toBe(true)
   })
 
   it('hides the section when no related articles match', async () => {
