@@ -210,15 +210,12 @@ usePageSeo({
 }
 
 .article-page__tag {
+  padding: 0.15rem 0.55rem;
   color: var(--color-text-muted);
   font-size: 0.85rem;
   letter-spacing: 0.01em;
-}
-
-.article-page__tag:not(:last-child)::after {
-  content: '·';
-  margin-inline-start: var(--space-2);
-  color: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .article-body {

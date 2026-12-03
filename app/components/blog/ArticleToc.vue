@@ -188,7 +188,7 @@ const pillStyle = computed(() => ({
   inset-inline-start: 0;
   width: 0.25rem;
   height: calc(0.9rem * 1.4);
-  border-radius: 999px;
+  border-radius: var(--raaadius-lg);
   background-color: var(--color-accent);
   pointer-events: none;
   transition:
