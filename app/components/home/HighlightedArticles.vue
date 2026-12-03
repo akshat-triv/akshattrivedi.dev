@@ -46,7 +46,7 @@ const featuredArticles = computed(() => {
     >
       <header class="highlighted__header">
         <h2 id="highlighted-articles-heading">
-          Highlighted Articles
+          Featured Articles
         </h2>
 
         <NuxtLink
