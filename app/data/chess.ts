@@ -16,12 +16,19 @@ export interface ChessSectionCopy {
   presentationDisabledLabel: string
   previewControlsHeading: string
   previewControlsLede: string
+  infoFixturesHeading: string
+  infoFixturesLede: string
   statusHeading: string
   statusPlaceholder: string
   historyHeading: string
   historyPlaceholder: string
+  historyLabel: string
   resultsHeading: string
   resultsPlaceholder: string
+  resultsWhiteLabel: string
+  resultsBlackLabel: string
+  resultsDrawsLabel: string
+  resultsSampleNotice: string
   chessComHeading: string
   chessComLede: string
   chessComLabel: string
@@ -30,7 +37,7 @@ export interface ChessSectionCopy {
 
 /**
  * Homepage “Your Move” section copy and verified Chess.com profile.
- * Gameplay, scores, and live status arrive in later phases.
+ * Live scores and authoritative status arrive with later service integration.
  */
 export const chessSection = {
   heading: 'Your Move.',
@@ -56,14 +63,23 @@ export const chessSection = {
   previewControlsHeading: 'Preview fixtures',
   previewControlsLede:
     'Reset the local board to a deterministic position. White replies are predefined for this preview only.',
+  infoFixturesHeading: 'Info panel fixtures',
+  infoFixturesLede:
+    'Review status, history, and scoreboard states independently. Sample scores are labeled and never live.',
   statusHeading: 'Game status',
   statusPlaceholder: 'Status will appear here once the game is connected.',
   historyHeading: 'Moves',
   historyPlaceholder: 'Move history will appear here.',
+  historyLabel: 'Move history',
   resultsHeading: 'Results',
-  resultsPlaceholder: 'Cumulative results are unavailable in this preview.',
+  resultsPlaceholder: 'Cumulative results are unavailable.',
+  resultsWhiteLabel: 'Owner (White)',
+  resultsBlackLabel: 'Community (Black)',
+  resultsDrawsLabel: 'Draws',
+  resultsSampleNotice: 'Sample preview results — not live.',
   chessComHeading: 'Chess.com',
-  chessComLede: 'Prefer a one-on-one game? Find me on Chess.com.',
+  chessComLede:
+    'Prefer a one-on-one game instead of the community board? Connect with me on Chess.com.',
   chessComLabel: 'akshat_trivedi on Chess.com',
   chessComUrl: 'https://www.chess.com/member/akshat_trivedi',
 } as const satisfies ChessSectionCopy

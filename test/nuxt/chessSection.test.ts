@@ -16,7 +16,7 @@ mockNuxtImport('useRuntimeConfig', () => {
 })
 
 describe('ChessSection', () => {
-  it('renders an interactive local preview board with fixture controls', async () => {
+  it('renders interactive preview with status, history, scoreboard, and Chess.com link', async () => {
     const wrapper = await mountSuspended(ChessSection)
     const text = wrapper.text()
     const link = wrapper.get('[data-testid="chess-chesscom-link"]')
@@ -33,11 +33,13 @@ describe('ChessSection', () => {
     expect(wrapper.find('[data-testid="chess-board-slot"] [data-square="e4"] [data-piece="wp"]').exists())
       .toBe(true)
     expect(wrapper.find('[data-testid="chess-preview-controls"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="chess-info-fixtures"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="chess-status-message"]').text())
       .toContain('Your move')
-    expect(wrapper.get('[data-testid="chess-results-panel"]').text())
-      .toContain(chessSection.resultsPlaceholder)
-    expect(text).not.toMatch(/\b0\s*[-–]\s*0\b/)
+    expect(wrapper.get('[data-testid="chess-scoreboard-sample-notice"]').text())
+      .toBe(chessSection.resultsSampleNotice)
+    expect(wrapper.get('[data-testid="chess-scoreboard-white"]').text()).toBe('3')
+    expect(text).toContain(chessSection.chessComLede)
     expect(link.attributes('href')).toBe(chessSection.chessComUrl)
     expect(link.attributes('target')).toBe('_blank')
     expect(link.attributes('rel')).toBe('noopener noreferrer')
@@ -58,5 +60,26 @@ describe('ChessSection', () => {
     expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('Bc4')
     expect(wrapper.get('[data-testid="chess-status-message"]').text())
       .toContain('Your move')
+  })
+
+  it('can review missing statistics without coercing them to zero', async () => {
+    const wrapper = await mountSuspended(ChessSection)
+
+    await wrapper.get('[data-info-fixture="stats-missing"]').trigger('click')
+    expect(wrapper.get('[data-testid="chess-scoreboard"]').attributes('data-unavailable'))
+      .toBe('true')
+    expect(wrapper.get('[data-testid="chess-scoreboard-unavailable"]').text())
+      .toBe(chessSection.resultsPlaceholder)
+    expect(wrapper.get('[data-testid="chess-scoreboard-white"]').text()).toBe('—')
+    expect(wrapper.get('[data-testid="chess-results-panel"]').text()).not.toMatch(/\b0\b/)
+  })
+
+  it('can override history with the long fixture for overflow review', async () => {
+    const wrapper = await mountSuspended(ChessSection)
+
+    await wrapper.get('[data-info-fixture="history-long"]').trigger('click')
+    const history = wrapper.get('[data-testid="chess-history-list"]')
+    expect(history.findAll('[data-move-number]').length).toBeGreaterThan(20)
+    expect(history.text()).toContain('Bb5')
   })
 })

@@ -1,12 +1,25 @@
 <script setup lang="ts">
 import { chessSection } from '~/data/chess'
 import {
+  chessInfoHistoryFixtures,
+  chessInfoHistoryFixtureList,
+  chessInfoStatsFixtures,
+  chessInfoStatsFixtureList,
+  chessInfoStatusFixtures,
+  chessInfoStatusFixtureList,
+  type ChessInfoHistoryFixture,
+  type ChessInfoHistoryFixtureId,
+  type ChessInfoStatsFixtureId,
+  type ChessInfoStatusFixtureId,
+} from '~/data/chessInfoFixtures'
+import {
   chessPreviewFixtureList,
   chessPreviewFixtures,
   type ChessPreviewFixtureId,
 } from '~/data/chessPreviewFixtures'
 import type { ChessMoveIntent, ChessPiecePromotion } from '~/types/chess'
 import type { ChessSquareId } from '~/utils/chessBoard'
+import { buildChessGameStatusModel } from '~/utils/chessGameInfo'
 import { isChessPreviewMode } from '~/utils/chessMode'
 
 const runtimeConfig = useRuntimeConfig()
@@ -18,6 +31,9 @@ const showPreviewNotice = computed(() =>
 )
 
 const activeFixtureId = ref<ChessPreviewFixtureId>('midgameBlack')
+const statusOverrideId = ref<ChessInfoStatusFixtureId | 'live'>('live')
+const historyOverrideId = ref<ChessInfoHistoryFixtureId | 'live'>('live')
+const statsFixtureId = ref<ChessInfoStatsFixtureId>('sample')
 
 // Section only mounts when chessMode is mock/live; composable must stay unconditional.
 const game = useChessGame({
@@ -50,17 +66,63 @@ const legalCaptureSquares = computed(() =>
     : [],
 )
 
-const historyPreview = computed(() => {
+const liveStatusModel = computed(() =>
+  buildChessGameStatusModel({
+    unavailable: !showPreviewNotice.value,
+    unavailableMessage: chessSection.statusPlaceholder,
+    view: showPreviewNotice.value ? game.view.value : null,
+    message: showPreviewNotice.value ? game.previewMessage.value : null,
+  }),
+)
+
+const statusModel = computed(() => {
+  if (!showPreviewNotice.value || statusOverrideId.value === 'live') {
+    return liveStatusModel.value
+  }
+
+  const fixture = chessInfoStatusFixtures[statusOverrideId.value]
+  return {
+    kind: fixture.kind,
+    turn: fixture.turn,
+    result: fixture.result,
+    message: fixture.message,
+  }
+})
+
+const historyFixture = computed<ChessInfoHistoryFixture | null>(() => {
+  if (historyOverrideId.value === 'live') {
+    return null
+  }
+
+  return chessInfoHistoryFixtures[historyOverrideId.value]
+})
+
+const historyMoves = computed(() => {
   if (!showPreviewNotice.value) {
-    return chessSection.historyPlaceholder
+    return [] as string[]
   }
 
-  const moves = game.view.value.sanHistory
-  if (moves.length === 0) {
-    return chessSection.historyPlaceholder
+  if (!historyFixture.value) {
+    return game.view.value.sanHistory
   }
 
-  return moves.join(' ')
+  return [...historyFixture.value.moves]
+})
+
+const historyStartFullMove = computed(() => historyFixture.value?.startFullMove ?? 1)
+
+const historyFirstMoveBy = computed(() => historyFixture.value?.firstMoveBy ?? 'white')
+
+const historyEmptyMessage = computed(() =>
+  historyFixture.value?.emptyMessage ?? chessSection.historyPlaceholder,
+)
+
+const statsFixture = computed(() => {
+  if (!showPreviewNotice.value) {
+    return chessInfoStatsFixtures.missing
+  }
+
+  return chessInfoStatsFixtures[statsFixtureId.value]
 })
 
 function onActivate(square: ChessSquareId) {
@@ -113,7 +175,21 @@ function loadFixture(id: ChessPreviewFixtureId) {
   }
 
   activeFixtureId.value = id
+  statusOverrideId.value = 'live'
+  historyOverrideId.value = 'live'
   game.resetToOptions(chessPreviewFixtures[id].options)
+}
+
+function setStatusOverride(id: ChessInfoStatusFixtureId | 'live') {
+  statusOverrideId.value = id
+}
+
+function setHistoryOverride(id: ChessInfoHistoryFixtureId | 'live') {
+  historyOverrideId.value = id
+}
+
+function setStatsFixture(id: ChessInfoStatsFixtureId) {
+  statsFixtureId.value = id
 }
 </script>
 
@@ -199,12 +275,13 @@ function loadFixture(id: ChessPreviewFixtureId) {
             <h3 class="chess__panel-heading">
               {{ chessSection.statusHeading }}
             </h3>
-            <p
-              class="chess__panel-copy"
-              data-testid="chess-status-message"
-            >
-              {{ showPreviewNotice ? game.previewMessage.value : chessSection.statusPlaceholder }}
-            </p>
+            <ChessGameStatus
+              :kind="statusModel.kind"
+              :message="statusModel.message"
+              :turn="statusModel.turn"
+              :result="statusModel.result"
+              :announce="!showPreviewNotice || statusOverrideId !== 'live'"
+            />
           </div>
 
           <div
@@ -214,9 +291,13 @@ function loadFixture(id: ChessPreviewFixtureId) {
             <h3 class="chess__panel-heading">
               {{ chessSection.historyHeading }}
             </h3>
-            <p class="chess__panel-copy">
-              {{ historyPreview }}
-            </p>
+            <ChessMoveHistory
+              :moves="historyMoves"
+              :start-full-move="historyStartFullMove"
+              :first-move-by="historyFirstMoveBy"
+              :empty-message="historyEmptyMessage"
+              :label="chessSection.historyLabel"
+            />
           </div>
 
           <div
@@ -226,9 +307,15 @@ function loadFixture(id: ChessPreviewFixtureId) {
             <h3 class="chess__panel-heading">
               {{ chessSection.resultsHeading }}
             </h3>
-            <p class="chess__panel-copy">
-              {{ chessSection.resultsPlaceholder }}
-            </p>
+            <ChessScoreboard
+              :stats="statsFixture.stats"
+              :sample="statsFixture.sample"
+              :white-label="chessSection.resultsWhiteLabel"
+              :black-label="chessSection.resultsBlackLabel"
+              :draws-label="chessSection.resultsDrawsLabel"
+              :unavailable-message="chessSection.resultsPlaceholder"
+              :sample-notice="chessSection.resultsSampleNotice"
+            />
           </div>
 
           <div
@@ -251,6 +338,88 @@ function loadFixture(id: ChessPreviewFixtureId) {
                 :class="{ 'chess__fixture-button--active': activeFixtureId === fixture.id }"
                 :data-fixture-id="fixture.id"
                 @click="loadFixture(fixture.id as ChessPreviewFixtureId)"
+              >
+                {{ fixture.label }}
+              </button>
+            </div>
+          </div>
+
+          <div
+            v-if="showPreviewNotice"
+            class="chess__panel-block"
+            data-testid="chess-info-fixtures"
+          >
+            <h3 class="chess__panel-heading">
+              {{ chessSection.infoFixturesHeading }}
+            </h3>
+            <p class="chess__panel-copy">
+              {{ chessSection.infoFixturesLede }}
+            </p>
+
+            <p class="chess__fixture-group-label">
+              Status
+            </p>
+            <div class="chess__fixture-list chess__fixture-list--compact">
+              <button
+                type="button"
+                class="chess__fixture-button"
+                :class="{ 'chess__fixture-button--active': statusOverrideId === 'live' }"
+                data-info-fixture="status-live"
+                @click="setStatusOverride('live')"
+              >
+                Live from board
+              </button>
+              <button
+                v-for="fixture in chessInfoStatusFixtureList"
+                :key="fixture.key"
+                type="button"
+                class="chess__fixture-button"
+                :class="{ 'chess__fixture-button--active': statusOverrideId === fixture.key }"
+                :data-info-fixture="fixture.id"
+                @click="setStatusOverride(fixture.key)"
+              >
+                {{ fixture.label }}
+              </button>
+            </div>
+
+            <p class="chess__fixture-group-label">
+              History
+            </p>
+            <div class="chess__fixture-list chess__fixture-list--compact">
+              <button
+                type="button"
+                class="chess__fixture-button"
+                :class="{ 'chess__fixture-button--active': historyOverrideId === 'live' }"
+                data-info-fixture="history-live"
+                @click="setHistoryOverride('live')"
+              >
+                Live from board
+              </button>
+              <button
+                v-for="fixture in chessInfoHistoryFixtureList"
+                :key="fixture.key"
+                type="button"
+                class="chess__fixture-button"
+                :class="{ 'chess__fixture-button--active': historyOverrideId === fixture.key }"
+                :data-info-fixture="fixture.id"
+                @click="setHistoryOverride(fixture.key)"
+              >
+                {{ fixture.label }}
+              </button>
+            </div>
+
+            <p class="chess__fixture-group-label">
+              Results
+            </p>
+            <div class="chess__fixture-list chess__fixture-list--compact">
+              <button
+                v-for="fixture in chessInfoStatsFixtureList"
+                :key="fixture.key"
+                type="button"
+                class="chess__fixture-button"
+                :class="{ 'chess__fixture-button--active': statsFixtureId === fixture.key }"
+                :data-info-fixture="fixture.id"
+                @click="setStatsFixture(fixture.key)"
               >
                 {{ fixture.label }}
               </button>
@@ -360,10 +529,21 @@ function loadFixture(id: ChessPreviewFixtureId) {
   margin-block-end: var(--space-3);
 }
 
+.chess__fixture-group-label {
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 .chess__fixture-list {
   display: grid;
   gap: var(--space-2);
   margin-block-start: var(--space-3);
+}
+
+.chess__fixture-list--compact {
+  margin-block-start: 0;
 }
 
 .chess__fixture-button {

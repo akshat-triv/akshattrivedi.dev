@@ -66,3 +66,29 @@ export interface ChessGameView {
 }
 
 export const CHESS_PROMOTIONS = ['q', 'r', 'b', 'n'] as const satisfies readonly ChessPiecePromotion[]
+
+/** Terminal game outcome for status and results UI (Phase 4+). */
+export type ChessGameResult = 'white-win' | 'black-win' | 'draw'
+
+/**
+ * Compact display kind for the game-status panel.
+ * Presentation-only — not a transport DTO.
+ */
+export type ChessGameStatusKind
+  = | 'unavailable'
+    | 'white-turn'
+    | 'black-turn'
+    | 'check'
+    | 'terminal'
+
+export interface ChessCumulativeStats {
+  whiteWins: number
+  blackWins: number
+  draws: number
+}
+
+export interface ChessMoveHistoryRow {
+  number: number
+  white: string | null
+  black: string | null
+}
