@@ -24,6 +24,10 @@ describe('nuxt smoke', () => {
     expect(aboutIndex).toBeGreaterThan(articlesIndex)
     expect(journeyIndex).toBeGreaterThan(aboutIndex)
     expect(contactIndex).toBeGreaterThan(journeyIndex)
+
+    // Chess section is gated off by default (chessMode: disabled).
+    expect(text).not.toContain('Your Move.')
+    expect(wrapper.find('[data-testid="chess-section"]').exists()).toBe(false)
   })
 
   it('renders shared header and footer chrome through the default layout', async () => {

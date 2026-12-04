@@ -31,6 +31,7 @@ describe('package foundation', () => {
     const config = readFileSync(new URL('../../nuxt.config.ts', import.meta.url), 'utf8')
     expect(config).toContain('baseURL: APP_BASE_URL')
     expect(config).toContain('siteUrl: SITE_URL')
+    expect(config).toContain('chessMode: \'disabled\'')
     expect(config).toContain('ssr: true')
 
     const site = readFileSync(new URL('../../app/utils/site.ts', import.meta.url), 'utf8')

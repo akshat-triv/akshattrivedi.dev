@@ -64,7 +64,7 @@ The website and its service providers may process information outside your count
 
 ## 7. Data retention
 
-Analytics records are retained for **[INSERT ACTUAL ANALYTICS RETENTION PERIOD]**, subject to the configured retention settings and any applicable backup or legal retention requirements.
+Analytics records are retained for **6 months**, subject to the configured retention settings and any applicable backup or legal retention requirements.
 
 Information received through correspondence is retained for as long as reasonably necessary to address the enquiry, maintain relevant records, or comply with legal obligations. Infrastructure logs are retained according to the relevant provider's policies.
 

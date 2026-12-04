@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { portfolio } from '~/data/portfolio'
 import { socialLinks } from '~/data/social'
+import { isChessSectionVisible } from '~/utils/chessMode'
 import { DEFAULT_SITE_DESCRIPTION, SITE_NAME, SITE_URL, buildCanonicalUrl } from '~/utils/site'
+
+const runtimeConfig = useRuntimeConfig()
+const showChessSection = computed(() =>
+  isChessSectionVisible(runtimeConfig.public.chessMode),
+)
 
 const description = portfolio.intro || DEFAULT_SITE_DESCRIPTION
 
@@ -54,6 +60,7 @@ useHead({
     <HomeHighlightedArticles />
     <HomeAboutSection />
     <HomeJourneySection />
+    <ChessSection v-if="showChessSection" />
     <HomeContactSection />
   </div>
 </template>

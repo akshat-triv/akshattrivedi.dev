@@ -92,6 +92,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl: SITE_URL,
+      // disabled | mock | live — production stays disabled until release approval.
+      chessMode: 'disabled',
     },
   },
 

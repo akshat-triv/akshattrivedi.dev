@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import ChessSection from '../../app/components/chess/ChessSection.vue'
+import { chessSection } from '../../app/data/chess'
+
+describe('ChessSection', () => {
+  it('renders the section shell with reserved board area and Chess.com link', async () => {
+    const wrapper = await mountSuspended(ChessSection)
+    const text = wrapper.text()
+    const link = wrapper.get('[data-testid="chess-chesscom-link"]')
+
+    expect(wrapper.find('[data-testid="chess-section"]').exists()).toBe(true)
+    expect(wrapper.get('#chess-heading').text()).toBe(chessSection.heading)
+    expect(text).toContain(chessSection.lede)
+    expect(wrapper.get('[data-testid="chess-board-slot"]').attributes('aria-label'))
+      .toBe(chessSection.boardPlaceholderLabel)
+    expect(wrapper.get('[data-testid="chess-status-panel"]').text())
+      .toContain(chessSection.statusPlaceholder)
+    expect(wrapper.get('[data-testid="chess-history-panel"]').text())
+      .toContain(chessSection.historyPlaceholder)
+    expect(wrapper.get('[data-testid="chess-results-panel"]').text())
+      .toContain(chessSection.resultsPlaceholder)
+    expect(text).not.toMatch(/\b0\s*[-–]\s*0\b/)
+    expect(link.attributes('href')).toBe(chessSection.chessComUrl)
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toBe('noopener noreferrer')
+    expect(link.text()).toContain(chessSection.chessComLabel)
+  })
+})

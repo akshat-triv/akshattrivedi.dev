@@ -1,0 +1,39 @@
+export interface ChessSectionCopy {
+  heading: string
+  lede: string
+  previewNotice: string
+  boardPlaceholderLabel: string
+  statusHeading: string
+  statusPlaceholder: string
+  historyHeading: string
+  historyPlaceholder: string
+  resultsHeading: string
+  resultsPlaceholder: string
+  chessComHeading: string
+  chessComLede: string
+  chessComLabel: string
+  chessComUrl: string
+}
+
+/**
+ * Homepage “Your Move” section copy and verified Chess.com profile.
+ * Gameplay, scores, and live status arrive in later phases.
+ */
+export const chessSection = {
+  heading: 'Your Move.',
+  lede:
+    'When I\'m not writing code, you\'ll probably find me at a chessboard. I play White, and the visitors to this website collectively play Black. Make your move and come back to see how I respond.',
+  previewNotice:
+    'Layout preview only. The board is not interactive yet, and results are not live.',
+  boardPlaceholderLabel: 'Chessboard area reserved for the interactive board',
+  statusHeading: 'Game status',
+  statusPlaceholder: 'Status will appear here once the game is connected.',
+  historyHeading: 'Moves',
+  historyPlaceholder: 'Move history will appear here.',
+  resultsHeading: 'Results',
+  resultsPlaceholder: 'Cumulative results are unavailable in this preview.',
+  chessComHeading: 'Chess.com',
+  chessComLede: 'Prefer a one-on-one game? Find me on Chess.com.',
+  chessComLabel: 'akshat_trivedi on Chess.com',
+  chessComUrl: 'https://www.chess.com/member/akshat_trivedi',
+} as const satisfies ChessSectionCopy

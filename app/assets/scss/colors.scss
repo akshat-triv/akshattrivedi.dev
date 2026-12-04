@@ -45,6 +45,12 @@ $themes: (
     success: map.get($palette, green-600),
     warning: map.get($palette, amber-600),
     danger: map.get($palette, red-600),
+    board-square-light: map.get($palette, slate-100),
+    board-square-dark: map.get($palette, slate-400),
+    board-selected: rgba(37, 99, 235, 0.28),
+    board-last-move: rgba(180, 83, 9, 0.22),
+    board-legal: rgba(15, 107, 92, 0.28),
+    board-coordinate: map.get($palette, slate-500),
   ),
   dark: (
     bg: map.get($palette, slate-950),
@@ -61,6 +67,12 @@ $themes: (
     success: map.get($palette, green-400),
     warning: map.get($palette, amber-400),
     danger: map.get($palette, red-400),
+    board-square-light: map.get($palette, slate-700),
+    board-square-dark: map.get($palette, slate-900),
+    board-selected: rgba(96, 165, 250, 0.32),
+    board-last-move: rgba(251, 191, 36, 0.22),
+    board-legal: rgba(94, 207, 186, 0.3),
+    board-coordinate: map.get($palette, slate-400),
   ),
 );
 
@@ -79,6 +91,12 @@ $themes: (
   --color-success: #{map.get($theme-map, success)};
   --color-warning: #{map.get($theme-map, warning)};
   --color-danger: #{map.get($theme-map, danger)};
+  --color-board-square-light: #{map.get($theme-map, board-square-light)};
+  --color-board-square-dark: #{map.get($theme-map, board-square-dark)};
+  --color-board-selected: #{map.get($theme-map, board-selected)};
+  --color-board-last-move: #{map.get($theme-map, board-last-move)};
+  --color-board-legal: #{map.get($theme-map, board-legal)};
+  --color-board-coordinate: #{map.get($theme-map, board-coordinate)};
 }
 
 :root,

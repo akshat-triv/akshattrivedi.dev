@@ -18,6 +18,16 @@ pnpm dev
 
 Open the printed local URL. Theme preference follows the system by default, persists after an explicit toggle, and bootstraps without a flash of the wrong mode.
 
+### Chess section preview
+
+The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`). To preview the layout shell locally:
+
+```bash
+NUXT_PUBLIC_CHESS_MODE=mock pnpm dev
+```
+
+Do not enable `mock` or `live` for production deploys until the feature is approved for release. See `docs/Chess-Feature-PLAN.md`.
+
 ## Scripts
 
 | Script | Purpose |
