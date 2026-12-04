@@ -40,6 +40,9 @@ export interface ChessSectionCopy {
   chessComUrl: string
 }
 
+/** Anchor id for the homepage Your Move section (header Play chess target). */
+export const CHESS_SECTION_ID = 'your-move'
+
 /**
  * Homepage “Your Move” section copy and verified Chess.com profile.
  * Live scores and authoritative status arrive with later service integration.

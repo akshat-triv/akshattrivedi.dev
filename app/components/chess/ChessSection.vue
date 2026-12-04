@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { chessSection } from '~/data/chess'
+import { CHESS_SECTION_ID, chessSection } from '~/data/chess'
 import {
   chessInfoHistoryFixtures,
   chessInfoHistoryFixtureList,
@@ -276,6 +276,7 @@ function queueFailure(failure: MockChessFailure) {
 
 <template>
   <section
+    :id="CHESS_SECTION_ID"
     class="chess"
     aria-labelledby="chess-heading"
     data-testid="chess-section"
@@ -593,6 +594,7 @@ function queueFailure(failure: MockChessFailure) {
 
 <style scoped lang="scss">
 .chess {
+  scroll-margin-block-start: var(--header-offset);
   padding-block: var(--space-6) var(--space-7);
   border-block-start: 1px solid var(--color-border);
 }
