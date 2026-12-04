@@ -50,14 +50,9 @@ const entranceClass = computed(() => {
       <div class="chess__layout">
         <div
           class="chess__board-slot"
-          role="img"
-          :aria-label="chessSection.boardPlaceholderLabel"
           data-testid="chess-board-slot"
         >
-          <div
-            class="chess__board-pattern"
-            aria-hidden="true"
-          />
+          <ChessBoard :label="chessSection.boardPlaceholderLabel" />
         </div>
 
         <div class="chess__panel">
@@ -170,22 +165,6 @@ const entranceClass = computed(() => {
 .chess__board-slot {
   width: min(100%, 28rem);
   margin-inline: auto;
-  aspect-ratio: 1 / 1;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background-color: var(--color-surface);
-}
-
-.chess__board-pattern {
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-board-square-light);
-  background-image: repeating-conic-gradient(
-    var(--color-board-square-dark) 0% 25%,
-    var(--color-board-square-light) 0% 50%
-  );
-  background-size: 25% 25%;
 }
 
 .chess__panel {
