@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { chessSection } from '~/data/chess'
-import { chessFenFixtures } from '~/data/chessFixtures'
+import {
+  chessDisabledPresentationFixture,
+  chessFenFixtures,
+  chessPresentationFixture,
+} from '~/data/chessFixtures'
 </script>
 
 <template>
@@ -9,6 +13,46 @@ import { chessFenFixtures } from '~/data/chessFixtures'
     data-testid="chess-position-fixture"
   >
     <h3 class="chess-position-fixture__heading">
+      {{ chessSection.presentationFixtureHeading }}
+    </h3>
+    <p class="chess-position-fixture__lede">
+      {{ chessSection.presentationFixtureLede }}
+    </p>
+
+    <div class="chess-position-fixture__grid">
+      <figure
+        class="chess-position-fixture__board"
+        data-testid="chess-presentation-active"
+      >
+        <ChessBoard
+          :fen="chessPresentationFixture.fen"
+          :orientation="chessPresentationFixture.orientation"
+          :selected-square="chessPresentationFixture.selectedSquare"
+          :last-move="chessPresentationFixture.lastMove"
+          :legal-targets="chessPresentationFixture.legalTargets"
+          :label="chessSection.presentationActiveLabel"
+        />
+        <figcaption>{{ chessSection.presentationActiveLabel }}</figcaption>
+      </figure>
+
+      <figure
+        class="chess-position-fixture__board"
+        data-testid="chess-presentation-disabled"
+      >
+        <ChessBoard
+          :fen="chessDisabledPresentationFixture.fen"
+          :orientation="chessDisabledPresentationFixture.orientation"
+          :selected-square="chessDisabledPresentationFixture.selectedSquare"
+          :last-move="chessDisabledPresentationFixture.lastMove"
+          :legal-targets="chessDisabledPresentationFixture.legalTargets"
+          :disabled="chessDisabledPresentationFixture.disabled"
+          :label="chessSection.presentationDisabledLabel"
+        />
+        <figcaption>{{ chessSection.presentationDisabledLabel }}</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="chess-position-fixture__heading chess-position-fixture__heading--secondary">
       {{ chessSection.positionFixtureHeading }}
     </h3>
     <p class="chess-position-fixture__lede">
@@ -53,6 +97,10 @@ import { chessFenFixtures } from '~/data/chessFixtures'
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+.chess-position-fixture__heading--secondary {
+  margin-block-start: var(--space-6);
 }
 
 .chess-position-fixture__lede {

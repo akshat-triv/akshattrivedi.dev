@@ -31,7 +31,13 @@ describe('ChessSection', () => {
     expect(mainBoard.attributes('data-fen-valid')).toBe('true')
     expect(wrapper.find('[data-testid="chess-board-slot"] [data-square="e4"] [data-piece="wp"]').exists())
       .toBe(true)
+    expect(wrapper.find('[data-testid="chess-board-slot"] [data-square="c6"]').attributes('data-selected'))
+      .toBe('true')
+    expect(wrapper.find('[data-testid="chess-board-slot"] [data-square="f3"]').attributes('data-last-move'))
+      .toBe('true')
     expect(wrapper.find('[data-testid="chess-position-fixture"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="chess-presentation-disabled"] [data-testid="chess-board"]')
+      .attributes('data-disabled')).toBe('true')
     expect(wrapper.find('[data-testid="chess-position-starting"] [data-piece="wk"]').exists()).toBe(true)
     expect(
       wrapper.find('[data-testid="chess-position-invalid"] [data-testid="chess-piece"]').exists(),

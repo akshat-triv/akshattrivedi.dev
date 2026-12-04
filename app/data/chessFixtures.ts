@@ -1,4 +1,9 @@
 import { DEFAULT_POSITION } from 'chess.js'
+import type {
+  ChessBoardOrientation,
+  ChessLastMove,
+  ChessSquareId,
+} from '~/utils/chessBoard'
 
 /**
  * Deterministic FEN fixtures for board rendering review (no backend).
@@ -11,3 +16,32 @@ export const chessFenFixtures = {
 } as const
 
 export type ChessFenFixtureKey = keyof typeof chessFenFixtures
+
+/**
+ * Read-only presentation cues for Phase 2.4 review (no interaction).
+ * Selected black knight on c6 after White's Nf3; legal targets are a static fixture list.
+ */
+export const chessPresentationFixture = {
+  fen: chessFenFixtures.midgame,
+  orientation: 'black' as ChessBoardOrientation,
+  selectedSquare: 'c6' as ChessSquareId,
+  lastMove: {
+    from: 'g1',
+    to: 'f3',
+  } satisfies ChessLastMove,
+  legalTargets: [
+    'a5',
+    'a7',
+    'b4',
+    'b8',
+    'd4',
+    'd8',
+    'e5',
+    'e7',
+  ] as const satisfies readonly ChessSquareId[],
+}
+
+export const chessDisabledPresentationFixture = {
+  ...chessPresentationFixture,
+  disabled: true as const,
+}

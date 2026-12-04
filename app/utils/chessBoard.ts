@@ -1,10 +1,36 @@
 export const CHESS_FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const
 export const CHESS_RANKS = [1, 2, 3, 4, 5, 6, 7, 8] as const
 
+/** Product decision: visitors always face Black. `white` is typed for API stability only. */
+export const CHESS_BOARD_ORIENTATIONS = ['black', 'white'] as const
+
 export type ChessFile = (typeof CHESS_FILES)[number]
 export type ChessRank = (typeof CHESS_RANKS)[number]
 export type ChessSquareId = `${ChessFile}${ChessRank}`
 export type ChessBoardTone = 'light' | 'dark'
+export type ChessBoardOrientation = (typeof CHESS_BOARD_ORIENTATIONS)[number]
+
+export interface ChessLastMove {
+  from: ChessSquareId
+  to: ChessSquareId
+}
+
+export function isChessSquareId(value: string): value is ChessSquareId {
+  if (value.length !== 2) {
+    return false
+  }
+
+  const file = value[0]
+  const rankChar = value[1]
+  if (!file || !rankChar) {
+    return false
+  }
+
+  const rank = Number(rankChar)
+
+  return (CHESS_FILES as readonly string[]).includes(file)
+    && (CHESS_RANKS as readonly number[]).includes(rank)
+}
 
 export interface ChessBoardSquare {
   id: ChessSquareId

@@ -10,6 +10,10 @@ export interface ChessSectionCopy {
   positionStartingLabel: string
   positionMidgameLabel: string
   positionInvalidLabel: string
+  presentationFixtureHeading: string
+  presentationFixtureLede: string
+  presentationActiveLabel: string
+  presentationDisabledLabel: string
   statusHeading: string
   statusPlaceholder: string
   historyHeading: string
@@ -31,17 +35,22 @@ export const chessSection = {
   lede:
     'When I\'m not writing code, you\'ll probably find me at a chessboard. I play White, and the visitors to this website collectively play Black. Make your move and come back to see how I respond.',
   previewNotice:
-    'Position preview only. Pieces come from chess.js FEN fixtures; the board is not interactive yet, and results are not live.',
+    'Presentation preview only. Selected, last-move, and legal-target cues are fixture-driven; the board is not interactive yet, and results are not live.',
   boardPlaceholderLabel: 'Shared community chessboard',
   pieceFixtureHeading: 'Piece assets',
   pieceFixtureLede:
     'CC0 Sashité Western set — each of the 12 color and role combinations, shown on light and dark board tones.',
   positionFixtureHeading: 'Position fixtures',
   positionFixtureLede:
-    'The main board uses a mid-game chess.js FEN. Additional fixtures show the starting position and an invalid-FEN empty fallback.',
+    'Starting position and invalid-FEN empty fallback, rendered from chess.js.',
   positionStartingLabel: 'Starting position',
   positionMidgameLabel: 'Mid-game fixture',
   positionInvalidLabel: 'Invalid FEN fallback (empty)',
+  presentationFixtureHeading: 'Presentation states',
+  presentationFixtureLede:
+    'Fixture-only cues: selected square outline, last-move hatch, legal-target markers, and a disabled board. No interaction yet.',
+  presentationActiveLabel: 'Selected, last move, and legal targets',
+  presentationDisabledLabel: 'Disabled board',
   statusHeading: 'Game status',
   statusPlaceholder: 'Status will appear here once the game is connected.',
   historyHeading: 'Moves',

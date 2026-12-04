@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { chessSection } from '~/data/chess'
-import { chessFenFixtures } from '~/data/chessFixtures'
+import { chessPresentationFixture } from '~/data/chessFixtures'
 import { isChessPreviewMode } from '~/utils/chessMode'
 
 const runtimeConfig = useRuntimeConfig()
@@ -11,8 +11,8 @@ const showPreviewNotice = computed(() =>
   isChessPreviewMode(runtimeConfig.public.chessMode),
 )
 
-const boardFen = computed(() =>
-  showPreviewNotice.value ? chessFenFixtures.midgame : null,
+const boardPresentation = computed(() =>
+  showPreviewNotice.value ? chessPresentationFixture : null,
 )
 
 const entranceClass = computed(() => {
@@ -59,7 +59,11 @@ const entranceClass = computed(() => {
         >
           <ChessBoard
             :label="chessSection.boardPlaceholderLabel"
-            :fen="boardFen"
+            :fen="boardPresentation?.fen"
+            :orientation="boardPresentation?.orientation"
+            :selected-square="boardPresentation?.selectedSquare"
+            :last-move="boardPresentation?.lastMove"
+            :legal-targets="boardPresentation?.legalTargets"
           />
         </div>
 

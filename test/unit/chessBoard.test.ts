@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createBlackFacingSquares,
+  isChessSquareId,
   isLightSquare,
 } from '../../app/utils/chessBoard'
 
@@ -60,5 +61,14 @@ describe('chessBoard geometry', () => {
         expect(nextInFile.tone).not.toBe(square.tone)
       }
     }
+  })
+
+  it('validates algebraic square ids', () => {
+    expect(isChessSquareId('e4')).toBe(true)
+    expect(isChessSquareId('a1')).toBe(true)
+    expect(isChessSquareId('h8')).toBe(true)
+    expect(isChessSquareId('e9')).toBe(false)
+    expect(isChessSquareId('i4')).toBe(false)
+    expect(isChessSquareId('')).toBe(false)
   })
 })
