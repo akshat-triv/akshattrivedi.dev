@@ -68,4 +68,8 @@ The site deploys from GitHub Actions on pushes to `main` (workflow: `.github/wor
 
 Do not commit secrets, `.env` files, or `docs/Profile.pdf` into the public site. The deploy workflow only publishes the generated static output.
 
+## Analytics
+
+Production builds load Google Tag Manager (`GTM-PF2QNLSW` by default) via `app.head` and `app/plugins/gtm.client.ts`. Local `pnpm dev` does not inject GTM. Override the container ID at generate time with `NUXT_PUBLIC_GTM_ID` if needed. Configure GA4 tags inside the GTM container, including a History Change (or custom `page_view`) trigger for client-side navigations.
+
 See `docs/PLAN.md` for the step-by-step implementation plan and `AGENTS.md` for scope and Definition of Done.

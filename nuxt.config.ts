@@ -1,6 +1,8 @@
 import { APP_BASE_URL, SITE_URL, resolvePublicAssetSrc } from './app/utils/site'
 import { THEME_BOOTSTRAP_SCRIPT } from './app/utils/theme'
 
+const GTM_ID = process.env.NUXT_PUBLIC_GTM_ID || 'GTM-PF2QNLSW'
+
 function publicHref(path: string): string {
   return resolvePublicAssetSrc(path, APP_BASE_URL)
 }
@@ -57,6 +59,21 @@ export default defineNuxtConfig({
           innerHTML: THEME_BOOTSTRAP_SCRIPT,
           tagPosition: 'head',
         },
+        ...(process.env.NODE_ENV === 'production' && GTM_ID
+          ? [
+              {
+                key: 'gtm',
+                src: `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`,
+                async: true,
+                tagPosition: 'head' as const,
+              },
+              {
+                key: 'gtm-datalayer',
+                innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`,
+                tagPosition: 'head' as const,
+              },
+            ]
+          : []),
       ],
     },
   },
@@ -86,6 +103,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl: SITE_URL,
+      gtmId: GTM_ID,
     },
   },
 
