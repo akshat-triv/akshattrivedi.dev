@@ -113,7 +113,7 @@ describe('createHttpChessService', () => {
     }
   })
 
-  it('keeps Phase 7 write path disabled', async () => {
+  it('rejects submitBlackMove locally when allowSubmit is false', async () => {
     const fetchMock = vi.fn()
     const service = createHttpChessService({
       baseUrl: 'https://example.supabase.co/functions/v1/chess-server',
@@ -132,6 +132,87 @@ describe('createHttpChessService', () => {
       message: 'Live move submission is not enabled yet.',
     })
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('POSTs Black moves with revision, squares, and requestId when enabled', async () => {
+    const afterMove = {
+      ...SAMPLE_SNAPSHOT,
+      revision: 4,
+      turn: 'white',
+      fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+      moves: [
+        ...SAMPLE_SNAPSHOT.moves,
+        { ply: 2, san: 'e5', from: 'e7', to: 'e5' },
+      ],
+    }
+    const fetchMock = vi.fn(async () => jsonResponse(afterMove))
+    const service = createHttpChessService({
+      baseUrl: 'https://example.supabase.co/functions/v1/chess-server',
+      anonKey: 'anon-test-key',
+      fetch: fetchMock as typeof fetch,
+      allowSubmit: true,
+    })
+
+    await expect(service.submitBlackMove({
+      gameId: '42',
+      expectedRevision: 3,
+      from: 'e7',
+      to: 'e5',
+      requestId: 'req-live-1',
+    })).resolves.toMatchObject({
+      id: '42',
+      revision: 4,
+      turn: 'white',
+    })
+
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(String(url)).toBe(
+      'https://example.supabase.co/functions/v1/chess-server/api/chess/games/42/moves',
+    )
+    expect(init?.method).toBe('POST')
+    expect(init?.headers).toMatchObject({
+      'Authorization': 'Bearer anon-test-key',
+      'apikey': 'anon-test-key',
+      'Content-Type': 'application/json',
+    })
+    expect(JSON.parse(String(init?.body))).toEqual({
+      expectedRevision: 3,
+      from: 'e7',
+      to: 'e5',
+      requestId: 'req-live-1',
+    })
+  })
+
+  it('maps POST conflict responses and honors Retry-After', async () => {
+    const service = createHttpChessService({
+      baseUrl: 'https://example.supabase.co/functions/v1/chess-server',
+      fetch: vi.fn(async () => jsonResponse(
+        { error: 'rate-limited', message: 'Slow down.' },
+        {
+          status: 429,
+          headers: { 'Retry-After': '3' },
+        },
+      )) as typeof fetch,
+      allowSubmit: true,
+    })
+
+    try {
+      await service.submitBlackMove({
+        gameId: '42',
+        expectedRevision: 3,
+        from: 'e7',
+        to: 'e5',
+        requestId: 'req-rate',
+      })
+      expect.unreachable('expected rate-limited error')
+    }
+    catch (error) {
+      expect(error).toMatchObject({
+        code: 'rate-limited',
+        message: 'Slow down.',
+        retryAfterMs: 3000,
+      })
+    }
   })
 
   it('maps aborted requests to timeout errors', async () => {

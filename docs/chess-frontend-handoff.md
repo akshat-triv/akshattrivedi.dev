@@ -1,6 +1,6 @@
 # Chess feature — frontend handoff
 
-Frontend Phases 0–7 are implemented. Phase 7 wires a **read-only** HTTP adapter to the owner-deployed Supabase Edge Function. Live Black move submission remains Phase 8.
+Frontend Phases 0–8 are implemented. Phase 8 wires live Black move submission through the HTTP adapter to the owner-deployed Supabase Edge Function. Production release remains Phase 9.
 
 ## Modes
 
@@ -8,7 +8,7 @@ Frontend Phases 0–7 are implemented. Phase 7 wires a **read-only** HTTP adapte
 | --- | --- | --- |
 | `disabled` (default) | Hidden | None |
 | `mock` | Shown | Local mock service; preview/fixture controls; sample scores labeled |
-| `live` | Shown | Read-only live game + stats via `httpChessService` (writes disabled) |
+| `live` | Shown | Live game + stats via `httpChessService`; Black moves POST when configured |
 
 Override at build/dev time:
 
@@ -20,7 +20,7 @@ NUXT_PUBLIC_CHESS_MODE=live \
   pnpm dev
 ```
 
-Do **not** ship production with `mock` or `live` until release approval. CI/deploy generate with the default `disabled` value in `nuxt.config.ts`.
+Do **not** ship production with `mock` or `live` until release approval. CI/deploy generate with the default `disabled` value in `nuxt.config.ts`. Use staging test games for Phase 8 verification — not production community games — until the owner authorizes otherwise.
 
 ## Public runtime config (live)
 
@@ -39,24 +39,26 @@ Owner-deployed Supabase Postgres + Edge Function `chess-server` (reference: `doc
 
 | Method | Path (after base URL) | Phase |
 | --- | --- | --- |
-| GET | `/api/chess/game` | 7 — active snapshot or JSON `null` |
-| GET | `/api/chess/stats` | 7 — `{ whiteWins, blackWins, draws }` |
-| POST | `/api/chess/games/:id/moves` | 8 — not called from the public UI yet |
+| GET | `/api/chess/game` | 7+ — active snapshot or JSON `null` |
+| GET | `/api/chess/stats` | 7+ — `{ whiteWins, blackWins, draws }` |
+| POST | `/api/chess/games/:id/moves` | 8 — Black move (`expectedRevision`, `from`, `to`, optional `promotion` / `requestId`) |
 | POST | `/api/chess/game/new` | Owner workflow only — never from the portfolio UI |
+| POST | `/api/chess/game/move` | Owner White reply — never from the portfolio UI |
 
 **Auth / CORS (current deploy):**
 
 - CORS: `origin: true` (reflect request origin); methods `GET`/`POST`/`OPTIONS`; headers include `authorization`, `apikey`, `content-type`.
 - Browser calls send the publishable anon key as `Authorization: Bearer <anon>` and `apikey: <anon>` when configured.
-- Owner White / new-game flow is a separate privileged workflow (`POST .../game/new`); not exposed in the public section.
+- Owner White / new-game flow is a separate privileged workflow; not exposed in the public section.
+- Public Black POST enforces turn=`black`, legal chess.js move, and optimistic `expectedRevision` match (conditional Postgres update).
 
-**Open items for Phase 8–9 (do not block Phase 7 reads):**
+**Open items for Phase 9 (backend-owner):**
 
-- `requestId` idempotency not enforced server-side yet
-- No rate limiting / `Retry-After` yet
-- `/game/new` owner auth hardening
+- `requestId` idempotency accepted in the body but not enforced server-side yet (frontend sends a fresh key per attempt and reconciles via GET on uncertain failures)
+- No rate limiting / `Retry-After` yet (frontend still honors `Retry-After` and applies a local cooldown when 429 is returned)
+- `/game/new` and White `/game/move` owner auth hardening
 - Draw-by-repetition policy confirmation
-- Privacy / logging review before live writes
+- Staging multi-browser / double-click / stale-tab verification with test games
 
 ## Local preview
 
@@ -75,7 +77,7 @@ app/composables/useChessSession.ts
 app/composables/useChessGame.ts
 app/services/chess/chessService.ts       # ChessService interface + errors
 app/services/chess/mockChessService.ts   # Deterministic mock adapter
-app/services/chess/httpChessService.ts   # Live HTTP adapter (Phase 7+)
+app/services/chess/httpChessService.ts   # Live HTTP adapter (GET + POST)
 app/types/chess.ts
 app/utils/chessMode.ts
 app/utils/chessSnapshot.ts               # Runtime sanitize for remote JSON
@@ -90,9 +92,9 @@ docs/chess-server.deploy.ts              # Deployed function reference copy
    - `mock` → `createMockChessService`
    - `live` → `createHttpChessService` when `chessApiBaseUrl` is set; otherwise show an unconfigured status (no invented scores)
    - `disabled` → section not mounted
-3. Phase 7 sets `allowSubmit: false` on the HTTP adapter and session. Do not POST moves from the portfolio yet.
+3. Phase 8 sets `allowSubmit: true` on the HTTP adapter and session when live is configured. The portfolio never calls owner White / new-game endpoints.
 4. Keep mock fixture/service-debug controls behind `isChessPreviewMode` (`mock` only).
-5. Live mode: initial client fetch, manual refresh, and optional polling (paused when the document is hidden or offline).
+5. Live mode: initial client fetch, manual refresh, optional polling (paused when the document is hidden or offline), and Black submission while it is Black to move.
 
 ## Error mapping
 
@@ -106,10 +108,11 @@ docs/chess-server.deploy.ts              # Deployed function reference copy
 | Abort / timeout | `timeout` |
 | 5xx / network / invalid JSON | `unavailable` |
 
+Submission UX: input disabled while `submitting` or rate-limited; only the authoritative returned snapshot is applied; conflicts refresh from the error snapshot or GET; stats refresh after terminal transitions; counters are never incremented client-side.
+
 ## Accessibility and performance notes
 
-- Keyboard, touch, motion, and SR announcer behavior from Phase 6 still apply to mock mode.
-- Live mode is non-interactive on the board; status updates use the polite announcer.
+- Keyboard, touch, motion, and SR announcer behavior from Phase 6 apply to mock and live interactive modes.
 - Bundle: homepage uses `LazyChessSection` so chess code loads only when the section is enabled.
 - Gating: default generate omits the section from prerendered homepage HTML.
 

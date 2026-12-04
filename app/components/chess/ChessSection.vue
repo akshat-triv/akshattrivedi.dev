@@ -63,20 +63,21 @@ const liveService: ChessService | null = isLiveMode.value && liveApiBaseUrl
   ? createHttpChessService({
       baseUrl: liveApiBaseUrl,
       anonKey: liveAnonKey || undefined,
-      allowSubmit: false,
+      allowSubmit: true,
     })
   : null
 
 const sessionService: ChessService | null = mockService ?? liveService
 const hasLiveService = computed(() => isLiveMode.value && liveService !== null)
 const usesSession = computed(() => showPreviewNotice.value || hasLiveService.value)
+const canSubmitMoves = computed(() => showPreviewNotice.value || hasLiveService.value)
 
 const session = useChessSession({
   service: sessionService,
   playableSide: 'black',
   whiteReplyRefreshDelayMs: 80,
   statsAreSample: showPreviewNotice.value,
-  allowSubmit: showPreviewNotice.value,
+  allowSubmit: canSubmitMoves.value,
   pollIntervalMs: hasLiveService.value ? livePollIntervalMs : 0,
 })
 
@@ -95,13 +96,13 @@ const entranceClass = computed(() => {
 })
 
 const legalTargetSquares = computed(() =>
-  showPreviewNotice.value
+  canSubmitMoves.value
     ? session.legalTargets.value.map(target => target.to)
     : [],
 )
 
 const legalCaptureSquares = computed(() =>
-  showPreviewNotice.value
+  canSubmitMoves.value
     ? session.legalTargets.value
         .filter(target => target.isCapture)
         .map(target => target.to)
@@ -191,7 +192,7 @@ const mockFailureOptions: { id: string, label: string, failure: MockChessFailure
 ]
 
 function onActivate(square: ChessSquareId) {
-  if (!showPreviewNotice.value) {
+  if (!canSubmitMoves.value) {
     return
   }
 
@@ -199,7 +200,7 @@ function onActivate(square: ChessSquareId) {
 }
 
 function onMoveIntent(intent: ChessMoveIntent) {
-  if (!showPreviewNotice.value) {
+  if (!canSubmitMoves.value) {
     return
   }
 
@@ -207,7 +208,7 @@ function onMoveIntent(intent: ChessMoveIntent) {
 }
 
 function onCancel() {
-  if (!showPreviewNotice.value) {
+  if (!canSubmitMoves.value) {
     return
   }
 
@@ -221,7 +222,7 @@ function onCancel() {
 }
 
 function onPromote(promotion: ChessPiecePromotion) {
-  if (!showPreviewNotice.value) {
+  if (!canSubmitMoves.value) {
     return
   }
 
@@ -306,7 +307,7 @@ function queueFailure(failure: MockChessFailure) {
         data-testid="chess-live-notice"
         role="status"
       >
-        {{ chessSection.liveReadOnlyNotice }}
+        {{ chessSection.liveNotice }}
       </p>
 
       <div
@@ -325,14 +326,14 @@ function queueFailure(failure: MockChessFailure) {
         >
           <div class="chess__board-frame">
             <ChessBoard
-              v-if="showPreviewNotice"
+              v-if="usesSession"
               ref="interactiveBoard"
               :label="chessSection.boardPlaceholderLabel"
               :fen="session.fen.value"
               orientation="black"
-              interactive
+              :interactive="canSubmitMoves"
               :disabled="session.boardDisabled.value"
-              :selected-square="session.selectedSquare.value"
+              :selected-square="canSubmitMoves ? session.selectedSquare.value : null"
               :last-move="session.lastMove.value"
               :legal-targets="legalTargetSquares"
               :legal-capture-targets="legalCaptureSquares"
@@ -341,20 +342,12 @@ function queueFailure(failure: MockChessFailure) {
               @cancel="onCancel"
             />
             <ChessBoard
-              v-else-if="hasLiveService"
-              :label="chessSection.boardPlaceholderLabel"
-              :fen="session.fen.value"
-              orientation="black"
-              :disabled="true"
-              :last-move="session.lastMove.value"
-            />
-            <ChessBoard
               v-else
               :label="chessSection.boardPlaceholderLabel"
             />
 
             <ChessPromotionDialog
-              v-if="showPreviewNotice"
+              v-if="canSubmitMoves"
               :open="Boolean(session.pendingPromotion.value)"
               :side="session.view.value.turn"
               @select="onPromote"
@@ -423,14 +416,14 @@ function queueFailure(failure: MockChessFailure) {
               Live game
             </h3>
             <p class="chess__panel-copy">
-              Refresh to pull the latest community position and results. The board updates automatically while this section stays visible.
+              Play Black when it is your turn. Refresh to pull the latest community position and results; the board also updates automatically while this section stays visible.
             </p>
             <div class="chess__fixture-list chess__fixture-list--compact">
               <button
                 type="button"
                 class="chess__fixture-button"
                 data-testid="chess-live-refresh"
-                :disabled="session.refreshing.value"
+                :disabled="session.refreshing.value || session.submitting.value"
                 @click="onRefresh"
               >
                 {{ chessSection.refreshLabel }}

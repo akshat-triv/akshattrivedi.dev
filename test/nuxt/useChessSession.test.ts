@@ -171,4 +171,24 @@ describe('useChessSession', () => {
     expect(session.snapshot.value?.id).toBe('game-b')
     expect(session.selectedSquare.value).toBeNull()
   })
+
+  it('blocks interaction during a rate-limit cooldown after a failed submit', async () => {
+    const service = createMockChessService({
+      latencyMs: 0,
+      autoReplyWhite: false,
+      initialFen: MIDGAME,
+    })
+    const { session } = await mountSession(service)
+
+    service.queueFailure({ type: 'rate-limited', retryAfterMs: 2_000 })
+    session.submitMoveIntent({ from: 'g8', to: 'f6' })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await nextTick()
+
+    expect(session.lastError.value ?? '').toMatch(/Too many attempts/i)
+    expect(session.canInteract()).toBe(false)
+    expect(session.boardDisabled.value).toBe(true)
+    session.activateSquare('g8')
+    expect(session.selectedSquare.value).toBeNull()
+  })
 })

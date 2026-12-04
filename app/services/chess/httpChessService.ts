@@ -22,8 +22,8 @@ export interface HttpChessServiceOptions {
   timeoutMs?: number
   fetch?: typeof fetch
   /**
-   * Phase 7 keeps writes off. Set true only when Phase 8 enables live submission.
-   * Defaults to false.
+   * When false, submitBlackMove rejects locally without POSTing.
+   * Live ChessSection enables this in Phase 8+. Defaults to false.
    */
   allowSubmit?: boolean
 }
@@ -38,7 +38,7 @@ interface ErrorBody {
 
 /**
  * HTTP ChessService adapter for the owner-deployed Supabase Edge Function.
- * Phase 7 uses GET game/stats only; submitBlackMove stays disabled until Phase 8.
+ * GET game/stats always; POST Black moves when `allowSubmit` is true.
  */
 export function createHttpChessService(
   options: HttpChessServiceOptions,

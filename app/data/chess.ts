@@ -2,7 +2,7 @@ export interface ChessSectionCopy {
   heading: string
   lede: string
   previewNotice: string
-  liveReadOnlyNotice: string
+  liveNotice: string
   boardPlaceholderLabel: string
   pieceFixtureHeading: string
   pieceFixtureLede: string
@@ -50,8 +50,8 @@ export const chessSection = {
     'When I\'m not writing code, you\'ll probably find me at a chessboard. I play White, and the visitors to this website collectively play Black. Make your move and come back to see how I respond.',
   previewNotice:
     'Mock service preview only. Moves are validated by an in-memory mock, stay on this device, and results are sample data — never live community play.',
-  liveReadOnlyNotice:
-    'Live community game (read-only). Move submission opens in a later release — refresh to see the latest position and results.',
+  liveNotice:
+    'Live community game. Visitors play Black together — the first accepted move becomes the community move. When it is White’s turn, refresh or wait for the board to update.',
   boardPlaceholderLabel: 'Shared community chessboard',
   pieceFixtureHeading: 'Piece assets',
   pieceFixtureLede:

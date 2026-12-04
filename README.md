@@ -30,7 +30,7 @@ NUXT_PUBLIC_CHESS_MODE=mock pnpm dev
 
 In mock mode you can play Black against a deterministic in-memory mock (with predefined White replies). Moves stay in the browser and are never submitted as community play. Use the mock-only controls to refresh / retry, queue simulated failures, reset board fixtures, and override status / history panels.
 
-**Live (Phase 7 read-only Supabase data):**
+**Live (Supabase-backed community game):**
 
 ```bash
 NUXT_PUBLIC_CHESS_MODE=live \
@@ -39,7 +39,7 @@ NUXT_PUBLIC_CHESS_API_ANON_KEY="<publishable-anon-key>" \
 pnpm dev
 ```
 
-Live mode fetches the current game and cumulative stats over HTTP. The board is read-only; Black move submission stays disabled until Phase 8. Optional: `NUXT_PUBLIC_CHESS_POLL_INTERVAL_MS` (default `30000`; set `0` to disable polling).
+Live mode fetches the current game and cumulative stats over HTTP and submits Black moves to the Edge Function when it is Black to move. Use staging test games for write testing. Optional: `NUXT_PUBLIC_CHESS_POLL_INTERVAL_MS` (default `30000`; set `0` to disable polling).
 
 Do not enable `mock` or `live` for production deploys until release approval. Operator notes: `docs/chess-frontend-handoff.md`. Full phased plan: `docs/Chess-Feature-PLAN.md`.
 

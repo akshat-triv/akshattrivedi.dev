@@ -40,7 +40,7 @@ export interface UseChessSessionOptions {
   /** Label sample/mock statistics in the UI. */
   statsAreSample?: boolean
   /**
-   * When false, never submit moves (Phase 7 live read-only).
+   * When false, never submit moves (presentation / unconfigured live).
    * Defaults to true when a service is provided.
    */
   allowSubmit?: boolean
@@ -148,6 +148,7 @@ export function useChessSession(options: UseChessSessionOptions) {
   const statsUnavailable = ref(false)
   const noGame = ref(false)
   const lastError = ref<string | null>(null)
+  const rateLimitedUntilMs = ref(0)
 
   function interactionSide(): ChessSide | null {
     if (!allowSubmit || !view.value.valid || view.value.isGameOver) {
@@ -164,7 +165,7 @@ export function useChessSession(options: UseChessSessionOptions) {
   let fetchGeneration = 0
   let whiteRefreshTimer: ReturnType<typeof setTimeout> | null = null
   let pollTimer: ReturnType<typeof setInterval> | null = null
-  let pendingRequestId: string | null = null
+  let rateLimitTimer: ReturnType<typeof setTimeout> | null = null
   let lastGameId: string | null = null
 
   function clearWhiteRefreshTimer() {
@@ -179,6 +180,31 @@ export function useChessSession(options: UseChessSessionOptions) {
       clearInterval(pollTimer)
       pollTimer = null
     }
+  }
+
+  function clearRateLimitTimer() {
+    if (rateLimitTimer !== null) {
+      clearTimeout(rateLimitTimer)
+      rateLimitTimer = null
+    }
+  }
+
+  function isRateLimitedNow(): boolean {
+    return rateLimitedUntilMs.value > Date.now()
+  }
+
+  function applyRateLimitCooldown(retryAfterMs: number | undefined) {
+    const cooldownMs = Math.max(0, retryAfterMs ?? 5_000)
+    rateLimitedUntilMs.value = Date.now() + cooldownMs
+    clearRateLimitTimer()
+    rateLimitTimer = setTimeout(() => {
+      rateLimitTimer = null
+      rateLimitedUntilMs.value = 0
+      if (lastError.value?.startsWith('Too many attempts')) {
+        lastError.value = null
+      }
+      publish()
+    }, cooldownMs)
   }
 
   function canPollNow(): boolean {
@@ -388,6 +414,7 @@ export function useChessSession(options: UseChessSessionOptions) {
       && Boolean(service.value)
       && !loading.value
       && !submitting.value
+      && !isRateLimitedNow()
       && !noGame.value
       && snapshot.value !== null
       && interactionSide() !== null
@@ -490,8 +517,9 @@ export function useChessSession(options: UseChessSessionOptions) {
     clearSelection()
     publish({ announce: 'Submitting your move…' })
 
-    const requestId = pendingRequestId ?? createRequestId()
-    pendingRequestId = requestId
+    // Backend accepts requestId but does not enforce idempotency yet — send a
+    // fresh key per attempt; reconcile with GET on uncertain failures instead.
+    const requestId = createRequestId()
     const expectedRevision = snapshot.value.revision
     const generation = fetchGeneration
 
@@ -509,7 +537,6 @@ export function useChessSession(options: UseChessSessionOptions) {
         return
       }
 
-      pendingRequestId = null
       applyAuthoritativeSnapshot(next, {
         clearError: true,
         announce: `Move accepted: ${probeResult.move.san}.`,
@@ -529,16 +556,22 @@ export function useChessSession(options: UseChessSessionOptions) {
 
       const message = chessServiceErrorMessage(error)
       lastError.value = message
-      pendingRequestId = null
+
+      if (isChessServiceError(error) && error.code === 'rate-limited') {
+        applyRateLimitCooldown(error.retryAfterMs)
+      }
 
       if (isChessServiceError(error) && error.snapshot) {
         applyAuthoritativeSnapshot(error.snapshot, {
           announce: message,
         })
+        if (error.snapshot.status === 'completed') {
+          await refreshStats(generation)
+        }
       }
       else {
-        // Uncertain or failed submission — refresh before allowing another move.
-        // Keep the error message so the visitor knows why input was blocked.
+        // Uncertain or failed submission — reconcile with GET before another try.
+        // Never silently replay the same move against a newer revision.
         await refreshGame(generation, { announce: message })
         await refreshStats(generation)
         publish({
@@ -635,7 +668,6 @@ export function useChessSession(options: UseChessSessionOptions) {
       mock.reset(engineOptions)
     }
 
-    pendingRequestId = null
     await refreshAll()
   }
 
@@ -669,6 +701,7 @@ export function useChessSession(options: UseChessSessionOptions) {
   onBeforeUnmount(() => {
     clearWhiteRefreshTimer()
     clearPollTimer()
+    clearRateLimitTimer()
     fetchGeneration += 1
 
     if (import.meta.client && pollIntervalMs > 0) {
@@ -705,6 +738,7 @@ export function useChessSession(options: UseChessSessionOptions) {
     boardDisabled: computed(() =>
       submitting.value
       || loading.value
+      || isRateLimitedNow()
       || noGame.value
       || !view.value.valid
       || view.value.isGameOver

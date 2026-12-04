@@ -39,6 +39,12 @@ export function chessServiceErrorMessage(error: unknown): string {
       case 'invalid-move':
         return 'That move was rejected. Refreshing the board…'
       case 'forbidden':
+        if (error.snapshot?.status === 'completed') {
+          return 'This community game is already finished.'
+        }
+        if (error.snapshot?.turn === 'white') {
+          return 'Waiting for my next move.'
+        }
         return 'Only Black moves can be submitted from this board.'
       case 'rate-limited':
         return error.retryAfterMs
