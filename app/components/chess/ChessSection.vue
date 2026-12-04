@@ -3,13 +3,10 @@ import { chessSection } from '~/data/chess'
 import {
   chessInfoHistoryFixtures,
   chessInfoHistoryFixtureList,
-  chessInfoStatsFixtures,
-  chessInfoStatsFixtureList,
   chessInfoStatusFixtures,
   chessInfoStatusFixtureList,
   type ChessInfoHistoryFixture,
   type ChessInfoHistoryFixtureId,
-  type ChessInfoStatsFixtureId,
   type ChessInfoStatusFixtureId,
 } from '~/data/chessInfoFixtures'
 import {
@@ -17,6 +14,11 @@ import {
   chessPreviewFixtures,
   type ChessPreviewFixtureId,
 } from '~/data/chessPreviewFixtures'
+import {
+  createMockChessService,
+  type MockChessFailure,
+  type MockChessService,
+} from '~/services/chess/mockChessService'
 import type { ChessMoveIntent, ChessPiecePromotion } from '~/types/chess'
 import type { ChessSquareId } from '~/utils/chessBoard'
 import { buildChessGameStatusModel } from '~/utils/chessGameInfo'
@@ -30,17 +32,24 @@ const showPreviewNotice = computed(() =>
   isChessPreviewMode(runtimeConfig.public.chessMode),
 )
 
+const mockService: MockChessService | null = showPreviewNotice.value
+  ? createMockChessService({
+      latencyMs: 0,
+      autoReplyDelayMs: 40,
+      autoReplyWhite: true,
+    })
+  : null
+
+const session = useChessSession({
+  service: mockService,
+  playableSide: 'black',
+  whiteReplyRefreshDelayMs: 80,
+  statsAreSample: true,
+})
+
 const activeFixtureId = ref<ChessPreviewFixtureId>('midgameBlack')
 const statusOverrideId = ref<ChessInfoStatusFixtureId | 'live'>('live')
 const historyOverrideId = ref<ChessInfoHistoryFixtureId | 'live'>('live')
-const statsFixtureId = ref<ChessInfoStatsFixtureId>('sample')
-
-// Section only mounts when chessMode is mock/live; composable must stay unconditional.
-const game = useChessGame({
-  ...chessPreviewFixtures.midgameBlack.options,
-  playableSide: 'black',
-  autoReplyWhite: true,
-})
 
 const boardRef = useTemplateRef<{ focusSquare: (square: ChessSquareId) => void }>('interactiveBoard')
 
@@ -54,13 +63,13 @@ const entranceClass = computed(() => {
 
 const legalTargetSquares = computed(() =>
   showPreviewNotice.value
-    ? game.legalTargets.value.map(target => target.to)
+    ? session.legalTargets.value.map(target => target.to)
     : [],
 )
 
 const legalCaptureSquares = computed(() =>
   showPreviewNotice.value
-    ? game.legalTargets.value
+    ? session.legalTargets.value
         .filter(target => target.isCapture)
         .map(target => target.to)
     : [],
@@ -68,10 +77,14 @@ const legalCaptureSquares = computed(() =>
 
 const liveStatusModel = computed(() =>
   buildChessGameStatusModel({
-    unavailable: !showPreviewNotice.value,
-    unavailableMessage: chessSection.statusPlaceholder,
-    view: showPreviewNotice.value ? game.view.value : null,
-    message: showPreviewNotice.value ? game.previewMessage.value : null,
+    unavailable: !showPreviewNotice.value || session.noGame.value,
+    unavailableMessage: session.noGame.value
+      ? session.statusText.value
+      : chessSection.statusPlaceholder,
+    view: showPreviewNotice.value && !session.noGame.value
+      ? session.view.value
+      : null,
+    message: showPreviewNotice.value ? session.statusText.value : null,
   }),
 )
 
@@ -103,34 +116,44 @@ const historyMoves = computed(() => {
   }
 
   if (!historyFixture.value) {
-    return game.view.value.sanHistory
+    return session.sanHistory.value
   }
 
   return [...historyFixture.value.moves]
 })
 
-const historyStartFullMove = computed(() => historyFixture.value?.startFullMove ?? 1)
+const historyStartFullMove = computed(() =>
+  historyFixture.value?.startFullMove ?? session.historyStartFullMove.value,
+)
 
-const historyFirstMoveBy = computed(() => historyFixture.value?.firstMoveBy ?? 'white')
+const historyFirstMoveBy = computed(() =>
+  historyFixture.value?.firstMoveBy ?? session.historyFirstMoveBy.value,
+)
 
 const historyEmptyMessage = computed(() =>
   historyFixture.value?.emptyMessage ?? chessSection.historyPlaceholder,
 )
 
-const statsFixture = computed(() => {
-  if (!showPreviewNotice.value) {
-    return chessInfoStatsFixtures.missing
-  }
+const scoreboardStats = computed(() =>
+  showPreviewNotice.value ? session.displayStats.value : null,
+)
 
-  return chessInfoStatsFixtures[statsFixtureId.value]
-})
+const mockFailureOptions: { id: string, label: string, failure: MockChessFailure }[] = [
+  { id: 'fail-stale', label: 'Next: stale revision', failure: { type: 'stale-revision' } },
+  { id: 'fail-invalid', label: 'Next: reject move', failure: { type: 'invalid-move' } },
+  { id: 'fail-rate', label: 'Next: rate limit', failure: { type: 'rate-limited', retryAfterMs: 2000 } },
+  { id: 'fail-timeout', label: 'Next: timeout', failure: { type: 'timeout' } },
+  { id: 'fail-unavailable', label: 'Next: unavailable', failure: { type: 'unavailable' } },
+  { id: 'fail-stats', label: 'Next: stats unavailable', failure: { type: 'stats-unavailable' } },
+  { id: 'fail-no-game', label: 'Next: no game', failure: { type: 'game-null' } },
+]
 
 function onActivate(square: ChessSquareId) {
   if (!showPreviewNotice.value) {
     return
   }
 
-  game.activateSquare(square)
+  session.activateSquare(square)
 }
 
 function onMoveIntent(intent: ChessMoveIntent) {
@@ -138,7 +161,7 @@ function onMoveIntent(intent: ChessMoveIntent) {
     return
   }
 
-  game.submitMoveIntent(intent)
+  session.submitMoveIntent(intent)
 }
 
 function onCancel() {
@@ -146,8 +169,8 @@ function onCancel() {
     return
   }
 
-  const pending = game.pendingPromotion.value
-  game.cancelSelection()
+  const pending = session.pendingPromotion.value
+  session.cancelSelection()
   if (pending) {
     nextTick(() => {
       boardRef.value?.focusSquare(pending.from)
@@ -160,8 +183,8 @@ function onPromote(promotion: ChessPiecePromotion) {
     return
   }
 
-  const pending = game.pendingPromotion.value
-  game.confirmPromotion(promotion)
+  const pending = session.pendingPromotion.value
+  session.confirmPromotion(promotion)
   if (pending) {
     nextTick(() => {
       boardRef.value?.focusSquare(pending.to)
@@ -169,15 +192,21 @@ function onPromote(promotion: ChessPiecePromotion) {
   }
 }
 
-function loadFixture(id: ChessPreviewFixtureId) {
-  if (!showPreviewNotice.value) {
+async function loadFixture(id: ChessPreviewFixtureId) {
+  if (!showPreviewNotice.value || !mockService) {
     return
   }
 
   activeFixtureId.value = id
   statusOverrideId.value = 'live'
   historyOverrideId.value = 'live'
-  game.resetToOptions(chessPreviewFixtures[id].options)
+  mockService.reset({
+    ...chessPreviewFixtures[id].options,
+    autoReplyWhite: true,
+    autoReplyDelayMs: 40,
+    latencyMs: 0,
+  })
+  await session.refresh()
 }
 
 function setStatusOverride(id: ChessInfoStatusFixtureId | 'live') {
@@ -188,8 +217,16 @@ function setHistoryOverride(id: ChessInfoHistoryFixtureId | 'live') {
   historyOverrideId.value = id
 }
 
-function setStatsFixture(id: ChessInfoStatsFixtureId) {
-  statsFixtureId.value = id
+async function onRefresh() {
+  if (!showPreviewNotice.value) {
+    return
+  }
+
+  await session.refresh()
+}
+
+function queueFailure(failure: MockChessFailure) {
+  mockService?.queueFailure(failure)
 }
 </script>
 
@@ -227,7 +264,7 @@ function setStatsFixture(id: ChessInfoStatsFixtureId) {
         aria-live="polite"
         data-testid="chess-announcer"
       >
-        {{ game.announcement.value }}
+        {{ session.announcement.value }}
       </div>
 
       <div class="chess__layout">
@@ -240,12 +277,12 @@ function setStatsFixture(id: ChessInfoStatsFixtureId) {
               v-if="showPreviewNotice"
               ref="interactiveBoard"
               :label="chessSection.boardPlaceholderLabel"
-              :fen="game.fen.value"
+              :fen="session.fen.value"
               orientation="black"
               interactive
-              :disabled="game.view.value.isGameOver || !game.view.value.valid"
-              :selected-square="game.selectedSquare.value"
-              :last-move="game.lastMove.value"
+              :disabled="session.boardDisabled.value"
+              :selected-square="session.selectedSquare.value"
+              :last-move="session.lastMove.value"
               :legal-targets="legalTargetSquares"
               :legal-capture-targets="legalCaptureSquares"
               @activate="onActivate"
@@ -259,7 +296,7 @@ function setStatsFixture(id: ChessInfoStatsFixtureId) {
 
             <ChessPromotionDialog
               v-if="showPreviewNotice"
-              :open="Boolean(game.pendingPromotion.value)"
+              :open="Boolean(session.pendingPromotion.value)"
               side="black"
               @select="onPromote"
               @cancel="onCancel"
@@ -308,14 +345,57 @@ function setStatsFixture(id: ChessInfoStatsFixtureId) {
               {{ chessSection.resultsHeading }}
             </h3>
             <ChessScoreboard
-              :stats="statsFixture.stats"
-              :sample="statsFixture.sample"
+              :stats="scoreboardStats"
+              :sample="showPreviewNotice && session.statsAreSample && scoreboardStats !== null"
               :white-label="chessSection.resultsWhiteLabel"
               :black-label="chessSection.resultsBlackLabel"
               :draws-label="chessSection.resultsDrawsLabel"
               :unavailable-message="chessSection.resultsPlaceholder"
               :sample-notice="chessSection.resultsSampleNotice"
             />
+          </div>
+
+          <div
+            v-if="showPreviewNotice"
+            class="chess__panel-block"
+            data-testid="chess-service-controls"
+          >
+            <h3 class="chess__panel-heading">
+              {{ chessSection.serviceControlsHeading }}
+            </h3>
+            <p class="chess__panel-copy">
+              {{ chessSection.serviceControlsLede }}
+            </p>
+            <div class="chess__fixture-list chess__fixture-list--compact">
+              <button
+                type="button"
+                class="chess__fixture-button"
+                data-testid="chess-refresh"
+                :disabled="session.refreshing.value || session.submitting.value"
+                @click="onRefresh"
+              >
+                {{ chessSection.refreshLabel }}
+              </button>
+              <button
+                type="button"
+                class="chess__fixture-button"
+                data-testid="chess-retry"
+                :disabled="session.refreshing.value || session.submitting.value"
+                @click="onRefresh"
+              >
+                {{ chessSection.retryLabel }}
+              </button>
+              <button
+                v-for="option in mockFailureOptions"
+                :key="option.id"
+                type="button"
+                class="chess__fixture-button"
+                :data-mock-failure="option.id"
+                @click="queueFailure(option.failure)"
+              >
+                {{ option.label }}
+              </button>
+            </div>
           </div>
 
           <div
@@ -367,7 +447,7 @@ function setStatsFixture(id: ChessInfoStatsFixtureId) {
                 data-info-fixture="status-live"
                 @click="setStatusOverride('live')"
               >
-                Live from board
+                Live from service
               </button>
               <button
                 v-for="fixture in chessInfoStatusFixtureList"
@@ -393,7 +473,7 @@ function setStatsFixture(id: ChessInfoStatsFixtureId) {
                 data-info-fixture="history-live"
                 @click="setHistoryOverride('live')"
               >
-                Live from board
+                Live from service
               </button>
               <button
                 v-for="fixture in chessInfoHistoryFixtureList"
@@ -403,23 +483,6 @@ function setStatsFixture(id: ChessInfoStatsFixtureId) {
                 :class="{ 'chess__fixture-button--active': historyOverrideId === fixture.key }"
                 :data-info-fixture="fixture.id"
                 @click="setHistoryOverride(fixture.key)"
-              >
-                {{ fixture.label }}
-              </button>
-            </div>
-
-            <p class="chess__fixture-group-label">
-              Results
-            </p>
-            <div class="chess__fixture-list chess__fixture-list--compact">
-              <button
-                v-for="fixture in chessInfoStatsFixtureList"
-                :key="fixture.key"
-                type="button"
-                class="chess__fixture-button"
-                :class="{ 'chess__fixture-button--active': statsFixtureId === fixture.key }"
-                :data-info-fixture="fixture.id"
-                @click="setStatsFixture(fixture.key)"
               >
                 {{ fixture.label }}
               </button>
@@ -559,8 +622,13 @@ function setStatsFixture(id: ChessInfoStatsFixtureId) {
   cursor: pointer;
 }
 
-.chess__fixture-button:hover {
+.chess__fixture-button:hover:not(:disabled) {
   border-color: var(--color-accent);
+}
+
+.chess__fixture-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .chess__fixture-button--active {

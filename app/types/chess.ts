@@ -92,3 +92,59 @@ export interface ChessMoveHistoryRow {
   white: string | null
   black: string | null
 }
+
+/** Authoritative shared-game lifecycle status from the service boundary. */
+export type ChessSnapshotStatus = 'active' | 'completed'
+
+export interface ChessMoveRecord {
+  ply: number
+  san: string
+  from: string
+  to: string
+  promotion?: ChessPiecePromotion
+}
+
+/**
+ * Authoritative game snapshot from the chess service.
+ * The client may derive UI hints locally; the server alone accepts moves.
+ */
+export interface ChessGameSnapshot {
+  id: string
+  revision: number
+  initialFen: string
+  fen: string
+  turn: ChessSide
+  status: ChessSnapshotStatus
+  result: ChessGameResult | null
+  moves: ChessMoveRecord[]
+  /** ISO 8601 timestamp */
+  updatedAt: string
+}
+
+export interface SubmitBlackMove {
+  gameId: string
+  expectedRevision: number
+  from: string
+  to: string
+  promotion?: ChessPiecePromotion
+  /** Unique idempotency key when supported by the backend. */
+  requestId: string
+}
+
+export type ChessServiceErrorCode
+  = | 'stale-revision'
+    | 'invalid-move'
+    | 'forbidden'
+    | 'rate-limited'
+    | 'unavailable'
+    | 'timeout'
+    | 'conflict'
+    | 'no-game'
+
+export interface ChessServiceErrorOptions {
+  code: ChessServiceErrorCode
+  message: string
+  retryAfterMs?: number
+  /** Optional newer snapshot returned with conflict/stale responses. */
+  snapshot?: ChessGameSnapshot | null
+}

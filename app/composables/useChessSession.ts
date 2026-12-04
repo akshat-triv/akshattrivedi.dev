@@ -1,0 +1,616 @@
+import { shallowRef } from 'vue'
+import type {
+  ChessCumulativeStats,
+  ChessGameSnapshot,
+  ChessGameView,
+  ChessLegalDestination,
+  ChessMoveIntent,
+  ChessPiecePromotion,
+  ChessSide,
+} from '~/types/chess'
+import {
+  chessServiceErrorMessage,
+  isChessServiceError,
+  type ChessService,
+} from '~/services/chess/chessService'
+import type { ChessLastMove, ChessSquareId } from '~/utils/chessBoard'
+import {
+  createChessGameEngine,
+  type ChessGameEngine,
+  type ChessGameEngineOptions,
+} from '~/utils/chessGameEngine'
+import {
+  snapshotFirstMoveBy,
+  snapshotSanHistory,
+  snapshotStartFullMove,
+} from '~/utils/chessSnapshot'
+
+export interface ChessSessionPendingPromotion {
+  from: ChessSquareId
+  to: ChessSquareId
+  fen: string
+}
+
+export interface UseChessSessionOptions {
+  service: ChessService | null
+  playableSide?: ChessSide
+  /** Delay before auto-refreshing after a Black move while waiting for White. */
+  whiteReplyRefreshDelayMs?: number
+  /** Label sample/mock statistics in the UI. */
+  statsAreSample?: boolean
+}
+
+function createRequestId(): string {
+  if (import.meta.client && typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+
+  return `chess-req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+function statusMessage(
+  view: ChessGameView | null,
+  options: {
+    pendingPromotion: ChessSessionPendingPromotion | null
+    submitting: boolean
+    loading: boolean
+    serviceMessage: string | null
+    noGame: boolean
+  },
+): string {
+  if (options.serviceMessage) {
+    return options.serviceMessage
+  }
+
+  if (options.loading) {
+    return 'Loading the community game…'
+  }
+
+  if (options.noGame || !view) {
+    return 'There is no active community game right now.'
+  }
+
+  if (!view.valid) {
+    return view.error ?? 'This game position is unavailable.'
+  }
+
+  if (options.submitting) {
+    return 'Submitting your move…'
+  }
+
+  if (options.pendingPromotion) {
+    return 'Choose a promotion piece, or cancel.'
+  }
+
+  switch (view.status) {
+    case 'checkmate':
+      return view.turn === 'black'
+        ? 'Checkmate — White wins.'
+        : 'Checkmate — Black wins.'
+    case 'stalemate':
+      return 'Stalemate — draw.'
+    case 'threefold-repetition':
+      return 'Draw by threefold repetition.'
+    case 'insufficient-material':
+      return 'Draw by insufficient material.'
+    case 'fifty-move-rule':
+      return 'Draw by the fifty-move rule.'
+    case 'draw':
+      return 'Draw.'
+    case 'check':
+      return view.turn === 'black'
+        ? 'Black is in check — your move.'
+        : 'White is in check — waiting for my next move.'
+    case 'active':
+    default:
+      return view.turn === 'black'
+        ? 'Your move (Black).'
+        : 'Waiting for my next move.'
+  }
+}
+
+/**
+ * Coordinates board UI with a ChessService. Keeps one authoritative snapshot;
+ * never optimistically applies moves or score changes.
+ */
+export function useChessSession(options: UseChessSessionOptions) {
+  const playableSide: ChessSide = options.playableSide ?? 'black'
+  const whiteReplyRefreshDelayMs = options.whiteReplyRefreshDelayMs ?? 180
+  const statsAreSample = options.statsAreSample ?? true
+
+  const service = shallowRef<ChessService | null>(options.service)
+  const engine = shallowRef<ChessGameEngine>(createChessGameEngine())
+
+  const snapshot = ref<ChessGameSnapshot | null>(null)
+  const stats = ref<ChessCumulativeStats | null>(null)
+  const view = ref<ChessGameView>(engine.value.getView())
+  const selectedSquare = ref<ChessSquareId | null>(null)
+  const legalTargets = ref<ChessLegalDestination[]>([])
+  const pendingPromotion = ref<ChessSessionPendingPromotion | null>(null)
+  const statusText = ref('Loading the community game…')
+  const announcement = ref('')
+  const loading = ref(false)
+  const submitting = ref(false)
+  const refreshing = ref(false)
+  const statsUnavailable = ref(false)
+  const noGame = ref(false)
+  const lastError = ref<string | null>(null)
+
+  let fetchGeneration = 0
+  let whiteRefreshTimer: ReturnType<typeof setTimeout> | null = null
+  let pendingRequestId: string | null = null
+
+  function clearWhiteRefreshTimer() {
+    if (whiteRefreshTimer !== null) {
+      clearTimeout(whiteRefreshTimer)
+      whiteRefreshTimer = null
+    }
+  }
+
+  function clearSelection() {
+    selectedSquare.value = null
+    legalTargets.value = []
+  }
+
+  function dismissPromotion() {
+    pendingPromotion.value = null
+  }
+
+  function syncEngineFromSnapshot(next: ChessGameSnapshot | null) {
+    if (!next) {
+      engine.value = createChessGameEngine()
+      view.value = engine.value.getView()
+      return
+    }
+
+    const history = next.moves.map(move => move.san)
+    engine.value = createChessGameEngine({
+      initialFen: next.initialFen,
+      history,
+    })
+    view.value = engine.value.getView()
+  }
+
+  function publish(options?: { message?: string | null, announce?: string }) {
+    view.value = engine.value.getView()
+    statusText.value = options?.message ?? statusMessage(view.value, {
+      pendingPromotion: pendingPromotion.value,
+      submitting: submitting.value,
+      loading: loading.value,
+      serviceMessage: lastError.value,
+      noGame: noGame.value || snapshot.value === null,
+    })
+    if (options?.announce !== undefined) {
+      announcement.value = options.announce
+    }
+  }
+
+  function applyAuthoritativeSnapshot(next: ChessGameSnapshot | null, meta?: {
+    announce?: string
+    clearError?: boolean
+  }) {
+    snapshot.value = next
+    noGame.value = next === null
+    if (meta?.clearError) {
+      lastError.value = null
+    }
+    syncEngineFromSnapshot(next)
+    clearSelection()
+    dismissPromotion()
+    publish({
+      announce: meta?.announce,
+      message: meta?.clearError ? null : undefined,
+    })
+  }
+
+  function isStaleGeneration(generation: number): boolean {
+    return generation !== fetchGeneration
+  }
+
+  async function refreshStats(generation = fetchGeneration) {
+    if (!service.value) {
+      stats.value = null
+      statsUnavailable.value = true
+      return
+    }
+
+    try {
+      const next = await service.value.getStats()
+      if (isStaleGeneration(generation)) {
+        return
+      }
+      stats.value = next
+      statsUnavailable.value = false
+    }
+    catch (error) {
+      if (isStaleGeneration(generation)) {
+        return
+      }
+      stats.value = null
+      statsUnavailable.value = true
+      if (!isChessServiceError(error) || error.code !== 'unavailable') {
+        lastError.value = chessServiceErrorMessage(error)
+      }
+    }
+  }
+
+  async function refreshGame(
+    generation = fetchGeneration,
+    options: { clearError?: boolean, announce?: string } = {},
+  ) {
+    if (!service.value) {
+      applyAuthoritativeSnapshot(null, { clearError: true })
+      return
+    }
+
+    refreshing.value = true
+    try {
+      const next = await service.value.getCurrentGame()
+      if (isStaleGeneration(generation)) {
+        return
+      }
+      applyAuthoritativeSnapshot(next, {
+        clearError: options.clearError ?? false,
+        announce: options.announce ?? (next ? 'Game updated.' : 'No active game.'),
+      })
+    }
+    catch (error) {
+      if (isStaleGeneration(generation)) {
+        return
+      }
+      lastError.value = chessServiceErrorMessage(error)
+      publish({
+        announce: lastError.value,
+      })
+    }
+    finally {
+      if (!isStaleGeneration(generation)) {
+        refreshing.value = false
+        loading.value = false
+        publish()
+      }
+    }
+  }
+
+  async function refreshAll() {
+    const generation = ++fetchGeneration
+    clearWhiteRefreshTimer()
+    loading.value = snapshot.value === null
+    refreshing.value = true
+    lastError.value = null
+    publish()
+
+    await Promise.all([
+      refreshGame(generation, { clearError: true }),
+      refreshStats(generation),
+    ])
+  }
+
+  function scheduleWhiteReplyRefresh() {
+    clearWhiteRefreshTimer()
+    const generation = fetchGeneration
+    whiteRefreshTimer = setTimeout(() => {
+      whiteRefreshTimer = null
+      if (isStaleGeneration(generation)) {
+        return
+      }
+      if (snapshot.value?.turn === 'white' && snapshot.value.status === 'active') {
+        void refreshGame(generation).then(() => refreshStats(generation))
+      }
+    }, whiteReplyRefreshDelayMs)
+  }
+
+  function canInteract(): boolean {
+    return Boolean(service.value)
+      && !loading.value
+      && !submitting.value
+      && !noGame.value
+      && snapshot.value !== null
+      && view.value.valid
+      && !view.value.isGameOver
+      && view.value.turn === playableSide
+      && pendingPromotion.value === null
+  }
+
+  function selectSquare(square: ChessSquareId) {
+    if (!canInteract()) {
+      return
+    }
+
+    lastError.value = null
+
+    const pieceSide = engine.value.pieceColorOn(square)
+    if (pieceSide !== playableSide) {
+      clearSelection()
+      publish()
+      return
+    }
+
+    selectedSquare.value = square
+    legalTargets.value = engine.value.legalDestinations(square)
+    publish({
+      announce: `Selected ${square}. ${legalTargets.value.length} legal ${legalTargets.value.length === 1 ? 'destination' : 'destinations'}.`,
+    })
+  }
+
+  async function submitToService(intent: ChessMoveIntent) {
+    if (!service.value || !snapshot.value || submitting.value) {
+      return
+    }
+
+    // Client-side legality check against the confirmed position — do not apply yet.
+    const probe = createChessGameEngine({
+      initialFen: snapshot.value.initialFen,
+      history: snapshot.value.moves.map(move => move.san),
+    })
+    const probeResult = probe.applyMove(intent, { onlySide: playableSide })
+
+    if (!probeResult.ok && probeResult.reason === 'promotion-required') {
+      pendingPromotion.value = {
+        from: intent.from,
+        to: intent.to,
+        fen: snapshot.value.fen,
+      }
+      clearSelection()
+      publish({ announce: 'Promotion required. Choose a piece.' })
+      return
+    }
+
+    if (!probeResult.ok) {
+      lastError.value = probeResult.reason === 'wrong-side'
+        ? 'Waiting for my next move.'
+        : probeResult.reason === 'game-over'
+          ? statusMessage(view.value, {
+              pendingPromotion: null,
+              submitting: false,
+              loading: false,
+              serviceMessage: null,
+              noGame: false,
+            })
+          : 'That move is not legal.'
+      publish({ announce: lastError.value })
+      return
+    }
+
+    if (
+      pendingPromotion.value
+      && (
+        pendingPromotion.value.from !== intent.from
+        || pendingPromotion.value.to !== intent.to
+        || !intent.promotion
+      )
+    ) {
+      lastError.value = 'Choose a promotion piece, or cancel.'
+      publish()
+      return
+    }
+
+    if (
+      pendingPromotion.value
+      && pendingPromotion.value.fen !== snapshot.value.fen
+    ) {
+      dismissPromotion()
+      clearSelection()
+      lastError.value = 'Promotion cancelled — the position changed.'
+      publish({ announce: lastError.value })
+      return
+    }
+
+    submitting.value = true
+    lastError.value = null
+    dismissPromotion()
+    clearSelection()
+    publish({ announce: 'Submitting your move…' })
+
+    const requestId = pendingRequestId ?? createRequestId()
+    pendingRequestId = requestId
+    const expectedRevision = snapshot.value.revision
+    const generation = fetchGeneration
+
+    try {
+      const next = await service.value.submitBlackMove({
+        gameId: snapshot.value.id,
+        expectedRevision,
+        from: intent.from,
+        to: intent.to,
+        promotion: intent.promotion,
+        requestId,
+      })
+
+      if (isStaleGeneration(generation)) {
+        return
+      }
+
+      pendingRequestId = null
+      applyAuthoritativeSnapshot(next, {
+        clearError: true,
+        announce: `Move accepted: ${probeResult.move.san}.`,
+      })
+
+      if (next.turn === 'white' && next.status === 'active') {
+        scheduleWhiteReplyRefresh()
+      }
+      else if (next.status === 'completed') {
+        await refreshStats(generation)
+      }
+    }
+    catch (error) {
+      if (isStaleGeneration(generation)) {
+        return
+      }
+
+      const message = chessServiceErrorMessage(error)
+      lastError.value = message
+      pendingRequestId = null
+
+      if (isChessServiceError(error) && error.snapshot) {
+        applyAuthoritativeSnapshot(error.snapshot, {
+          announce: message,
+        })
+      }
+      else {
+        // Uncertain or failed submission — refresh before allowing another move.
+        // Keep the error message so the visitor knows why input was blocked.
+        await refreshGame(generation, { announce: message })
+        await refreshStats(generation)
+        publish({
+          announce: message,
+          message,
+        })
+      }
+    }
+    finally {
+      if (!isStaleGeneration(generation)) {
+        submitting.value = false
+        publish()
+      }
+    }
+  }
+
+  function activateSquare(square: ChessSquareId) {
+    if (pendingPromotion.value || submitting.value) {
+      return
+    }
+
+    if (!view.value.valid || view.value.isGameOver || noGame.value) {
+      publish()
+      return
+    }
+
+    if (view.value.turn !== playableSide) {
+      clearSelection()
+      publish({ message: 'Waiting for my next move.' })
+      return
+    }
+
+    if (selectedSquare.value) {
+      if (selectedSquare.value === square) {
+        clearSelection()
+        publish({ announce: 'Selection cleared.' })
+        return
+      }
+
+      const isTarget = legalTargets.value.some(target => target.to === square)
+      if (isTarget) {
+        void submitToService({ from: selectedSquare.value, to: square })
+        return
+      }
+    }
+
+    selectSquare(square)
+  }
+
+  function cancelSelection() {
+    if (pendingPromotion.value) {
+      dismissPromotion()
+      publish({ announce: 'Promotion cancelled.' })
+      return
+    }
+
+    if (selectedSquare.value) {
+      clearSelection()
+      publish({ announce: 'Selection cleared.' })
+      return
+    }
+
+    publish()
+  }
+
+  function confirmPromotion(promotion: ChessPiecePromotion) {
+    const pending = pendingPromotion.value
+    if (!pending) {
+      return
+    }
+
+    void submitToService({
+      from: pending.from,
+      to: pending.to,
+      promotion,
+    })
+  }
+
+  function submitMoveIntent(intent: ChessMoveIntent) {
+    void submitToService(intent)
+  }
+
+  function setService(next: ChessService | null) {
+    service.value = next
+  }
+
+  async function resetLocalGame(engineOptions: ChessGameEngineOptions = {}) {
+    // Used by mock UI fixtures — resets through the mock service when available.
+    const mock = service.value as ChessService & {
+      reset?: (options?: ChessGameEngineOptions & { stats?: ChessCumulativeStats | null }) => void
+    }
+
+    if (typeof mock.reset === 'function') {
+      mock.reset(engineOptions)
+    }
+
+    pendingRequestId = null
+    await refreshAll()
+  }
+
+  onMounted(() => {
+    if (service.value) {
+      void refreshAll()
+    }
+    else {
+      applyAuthoritativeSnapshot(null, { clearError: true })
+      loading.value = false
+      publish()
+    }
+  })
+
+  onBeforeUnmount(() => {
+    clearWhiteRefreshTimer()
+    fetchGeneration += 1
+  })
+
+  return {
+    playableSide,
+    statsAreSample,
+    snapshot: readonly(snapshot),
+    stats: readonly(stats),
+    view: readonly(view),
+    selectedSquare: readonly(selectedSquare),
+    legalTargets: readonly(legalTargets),
+    pendingPromotion: readonly(pendingPromotion),
+    statusText: readonly(statusText),
+    announcement: readonly(announcement),
+    loading: readonly(loading),
+    submitting: readonly(submitting),
+    refreshing: readonly(refreshing),
+    statsUnavailable: readonly(statsUnavailable),
+    noGame: readonly(noGame),
+    lastError: readonly(lastError),
+    lastMove: computed<ChessLastMove | null>(() => view.value.lastMove),
+    fen: computed(() => snapshot.value?.fen ?? ''),
+    sanHistory: computed(() => snapshotSanHistory(snapshot.value)),
+    historyStartFullMove: computed(() => snapshotStartFullMove(snapshot.value)),
+    historyFirstMoveBy: computed(() => snapshotFirstMoveBy(snapshot.value)),
+    boardDisabled: computed(() =>
+      submitting.value
+      || loading.value
+      || noGame.value
+      || !view.value.valid
+      || view.value.isGameOver
+      || view.value.turn !== playableSide,
+    ),
+    displayStats: computed(() =>
+      statsUnavailable.value ? null : stats.value,
+    ),
+    refresh: refreshAll,
+    retry: refreshAll,
+    activateSquare,
+    selectSquare,
+    cancelSelection,
+    submitMoveIntent,
+    confirmPromotion,
+    setService,
+    resetLocalGame,
+    canInteract,
+  }
+}
+
+export type UseChessSessionReturn = ReturnType<typeof useChessSession>

@@ -16,6 +16,10 @@ export interface ChessSectionCopy {
   presentationDisabledLabel: string
   previewControlsHeading: string
   previewControlsLede: string
+  serviceControlsHeading: string
+  serviceControlsLede: string
+  refreshLabel: string
+  retryLabel: string
   infoFixturesHeading: string
   infoFixturesLede: string
   statusHeading: string
@@ -44,7 +48,7 @@ export const chessSection = {
   lede:
     'When I\'m not writing code, you\'ll probably find me at a chessboard. I play White, and the visitors to this website collectively play Black. Make your move and come back to see how I respond.',
   previewNotice:
-    'Local interactive preview only. Moves stay in this browser, are never submitted as community play, and results are not live.',
+    'Mock service preview only. Moves are validated by an in-memory mock (not Cloudflare), stay on this device, and results are sample data — never live community play.',
   boardPlaceholderLabel: 'Shared community chessboard',
   pieceFixtureHeading: 'Piece assets',
   pieceFixtureLede:
@@ -60,12 +64,17 @@ export const chessSection = {
     'Fixture-only cues: selected square outline, last-move hatch, legal-target markers, and a disabled board.',
   presentationActiveLabel: 'Selected, last move, and legal targets',
   presentationDisabledLabel: 'Disabled board',
-  previewControlsHeading: 'Preview fixtures',
+  previewControlsHeading: 'Mock game fixtures',
   previewControlsLede:
-    'Reset the local board to a deterministic position. White replies are predefined for this preview only.',
+    'Reset the mock service game to a deterministic position. White replies are predefined for this mock only.',
+  serviceControlsHeading: 'Mock service controls',
+  serviceControlsLede:
+    'Refresh the authoritative snapshot, or queue a simulated failure for the next request.',
+  refreshLabel: 'Refresh game',
+  retryLabel: 'Retry / refresh',
   infoFixturesHeading: 'Info panel fixtures',
   infoFixturesLede:
-    'Review status, history, and scoreboard states independently. Sample scores are labeled and never live.',
+    'Optionally override status/history presentation for visual review. Scores still come from the mock service unless marked unavailable.',
   statusHeading: 'Game status',
   statusPlaceholder: 'Status will appear here once the game is connected.',
   historyHeading: 'Moves',

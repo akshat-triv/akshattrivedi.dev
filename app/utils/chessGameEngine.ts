@@ -13,6 +13,7 @@ import type {
   ChessGameView,
   ChessLegalDestination,
   ChessMoveIntent,
+  ChessMoveRecord,
   ChessMoveResult,
   ChessPiecePromotion,
   ChessSide,
@@ -290,6 +291,21 @@ export class ChessGameEngine {
       valid: true,
       error: null,
     }
+  }
+
+  /** Complete SAN move records from the initial FEN — for service snapshots. */
+  getMoveRecords(): ChessMoveRecord[] {
+    if (this.loadError) {
+      return []
+    }
+
+    return this.chess.history({ verbose: true }).map((move, index) => ({
+      ply: index + 1,
+      san: move.san,
+      from: move.from,
+      to: move.to,
+      promotion: move.promotion as ChessPiecePromotion | undefined,
+    }))
   }
 
   legalDestinations(square: ChessSquareId): ChessLegalDestination[] {
