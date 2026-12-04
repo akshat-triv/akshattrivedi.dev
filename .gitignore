@@ -25,9 +25,11 @@ logs
 
 # Dev-only resume reference (do not publish)
 docs/Profile.pdf
+docs/chess-server.deploy.ts
 
 # Local pnpm store
 .pnpm-store
 
 # SEO plan
 docs/SEO-PLAN.md
+docs/Chess-Feature-PLAN.md

@@ -1,10 +1,30 @@
-import { describe, expect, it } from 'vitest'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi } from 'vitest'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import SiteHeader from '../../app/components/layout/SiteHeader.vue'
+import { CHESS_SECTION_ID } from '../../app/data/chess'
 import { withBase } from '../utils/paths'
+
+const runtimeConfigState = vi.hoisted(() => ({
+  chessMode: 'disabled' as 'disabled' | 'mock' | 'live',
+}))
+
+mockNuxtImport('useRuntimeConfig', () => {
+  return () => ({
+    app: {
+      baseURL: '/',
+    },
+    public: {
+      siteUrl: 'https://akshattrivedi.dev',
+      get chessMode() {
+        return runtimeConfigState.chessMode
+      },
+    },
+  })
+})
 
 describe('SiteHeader', () => {
   it('links to home and blog and exposes an accessible theme toggle', async () => {
+    runtimeConfigState.chessMode = 'disabled'
     const wrapper = await mountSuspended(SiteHeader)
 
     const homeLinks = wrapper.findAll('a').filter(link => link.attributes('href') === withBase('/'))
@@ -15,6 +35,46 @@ describe('SiteHeader', () => {
     expect(homeLinks.some(link => /akshat trivedi/i.test(link.attributes('aria-label') ?? ''))).toBe(true)
     expect(blogLinks).toHaveLength(1)
     expect(blogLinks[0]?.text()).toBe('Blog')
+    expect(wrapper.find('[data-testid="play-chess"]').exists()).toBe(false)
     expect(themeToggle.attributes('aria-label')).toMatch(/theme/i)
+  })
+
+  it('shows a Play chess control before the theme toggle when chess is enabled', async () => {
+    runtimeConfigState.chessMode = 'live'
+    const wrapper = await mountSuspended(SiteHeader)
+
+    const playChess = wrapper.get('[data-testid="play-chess"]')
+    const themeToggle = wrapper.get('button')
+
+    expect(playChess.text()).toContain('Play chess')
+    expect(playChess.attributes('href')).toBe(`/#${CHESS_SECTION_ID}`)
+
+    const actions = wrapper.get('.site-header__actions')
+    const playIndex = actions.html().indexOf('data-testid="play-chess"')
+    const themeIndex = actions.html().indexOf('theme-toggle')
+    expect(playIndex).toBeGreaterThan(-1)
+    expect(themeIndex).toBeGreaterThan(playIndex)
+    expect(themeToggle.attributes('aria-label')).toMatch(/theme/i)
+  })
+
+  it('scrolls to the Your Move section when Play chess is activated on the homepage', async () => {
+    runtimeConfigState.chessMode = 'mock'
+    const scrollIntoView = vi.fn()
+    const section = document.createElement('section')
+    section.id = CHESS_SECTION_ID
+    section.scrollIntoView = scrollIntoView
+    document.body.appendChild(section)
+
+    const wrapper = await mountSuspended(SiteHeader)
+    await wrapper.get('[data-testid="play-chess"]').trigger('click')
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(scrollIntoView).toHaveBeenCalledWith(
+      expect.objectContaining({
+        block: 'start',
+      }),
+    )
+
+    section.remove()
   })
 })

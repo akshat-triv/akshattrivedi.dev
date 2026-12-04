@@ -18,6 +18,35 @@ pnpm dev
 
 Open the printed local URL. Theme preference follows the system by default, persists after an explicit toggle, and bootstraps without a flash of the wrong mode.
 
+### Chess section preview
+
+The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`).
+
+**Mock (local interactive preview):**
+
+```bash
+NUXT_PUBLIC_CHESS_MODE=mock pnpm dev
+```
+
+In mock mode you can play Black against a deterministic in-memory mock (with predefined White replies). Moves stay in the browser and are never submitted as community play. Use the mock-only controls to refresh / retry, queue simulated failures, reset board fixtures, and override status / history panels.
+
+**Live (Supabase-backed community game):**
+
+```bash
+NUXT_PUBLIC_CHESS_MODE=live \
+NUXT_PUBLIC_CHESS_API_BASE_URL="https://<project-ref>.supabase.co/functions/v1/chess-server" \
+NUXT_PUBLIC_CHESS_API_ANON_KEY="<publishable-anon-key>" \
+pnpm dev
+```
+
+Live mode fetches the current game and cumulative stats over HTTP and submits Black moves to the Edge Function when it is Black to move. Use staging test games for write testing. Optional: `NUXT_PUBLIC_CHESS_POLL_INTERVAL_MS` (default `30000`; set `0` to disable polling).
+
+Do not enable `mock` or `live` for production deploys until release approval. Operator notes: `docs/chess-frontend-handoff.md`. Production enablement and rollback: `docs/chess-release.md`. Full phased plan: `docs/Chess-Feature-PLAN.md`.
+
+Chess piece SVGs under `public/images/chess/pieces/` are the Sashité Western set (CC0). Provenance is recorded in `docs/chess-pieces-NOTICE.txt` (also shipped at `/notices/chess-pieces-NOTICE.txt`).
+
+`chess.js@1.4.0` (BSD-2-Clause) powers legal moves and position snapshots; retain the notice in `docs/chess-js-NOTICE.txt` (also shipped at `/notices/chess-js-NOTICE.txt`).
+
 ## Scripts
 
 | Script | Purpose |

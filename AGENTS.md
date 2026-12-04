@@ -79,9 +79,10 @@ Build the homepage as a composition of focused feature sections, with a consiste
 2. **Highlighted Articles** — curated articles queried from the blog collection, with title, description, date, and an article link. Include a link to the full blog listing.
 3. **About and Expertise** — full-stack capabilities, areas of interest, and engineering approach.
 4. **Professional Journey** — Maersk roles only (SDE Intern → Associate Software Engineer → Software Engineer). Titles and dates from the resume; copy adapted from the professional summary only—no invented metrics. Omit pre-Maersk roles.
-5. **Contact / Connect** — approved professional profile links only: LinkedIn, Medium, and GitHub. Do not publish email or a resume download.
+5. **Your Move (chess)** — optional gated homepage section (after Journey, before Contact). Disabled by default via `runtimeConfig.public.chessMode`; enable only with an explicit build-time public config (`mock` / `live`). See `docs/Chess-Feature-PLAN.md`.
+6. **Contact / Connect** — approved professional profile links only: LinkedIn, Medium, and GitHub. Do not publish email or a resume download.
 
-**Selected Projects is out of scope for v1** (existing personal projects are outdated). Do not render a projects section or placeholder.
+**Selected Projects is out of scope for v1** (existing personal projects are outdated). Do not render a projects section or placeholder. **Approved exception:** Journey → Your Move → Contact is allowed when the chess section is enabled; Selected Projects remains out of scope.
 
 Preserve the hero-to-highlighted-articles sequence. Use the LinkedIn-generated resume in the root `docs/` directory (`Profile.pdf`) as the primary source for personal and professional information (see Section 6). Do not invent experience, projects, metrics, testimonials, identities, or contact details. Use clearly identified **sample** blog articles for v1 development when real posts are not yet available. Omit unavailable links rather than rendering broken or fake destinations.
 
@@ -264,7 +265,7 @@ Maintain a short README with setup, development, Markdown publishing, generation
 
 ## 13. Definition of Done for v1
 
-- The homepage presents a polished portfolio (Hero → Highlighted Articles → About → Journey → Contact), with highlighted articles immediately following the hero section and no Selected Projects section.
+- The homepage presents a polished portfolio (Hero → Highlighted Articles → About → Journey → Contact; optional gated Your Move between Journey and Contact), with highlighted articles immediately following the hero section and no Selected Projects section.
 - Portfolio information is grounded in the LinkedIn-generated resume and owner-approved details; Professional Journey lists Maersk roles only.
 - The homepage incorporates a tasteful Three.js visual and selective Animate.css animations, with responsive behavior, reduced-motion support, and graceful fallbacks.
 - The blog index and article detail routes render published Markdown content correctly.

@@ -3,7 +3,7 @@ title: Privacy Policy
 description: Learn how this website handles visitor information and uses privacy-focused analytics.
 ---
 
-**Last updated: December 4, 2026**
+**Last updated: December 5, 2026**
 
 I respect your privacy. This website is my personal portfolio and technical blog, operated by Akshat Trivedi in India. Its purpose is to share my work, technical articles, projects, and professional experience.
 
@@ -42,41 +42,51 @@ This website is hosted on GitHub Pages. GitHub may collect technical information
 
 GitHub handles this information in accordance with its own [Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Its [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) also explains its visitor IP logging practices.
 
-## 4. Contact and communications
+## 4. Community chess feature
+
+When the optional **Your Move** section is enabled, your browser may request the current shared game and cumulative results, and may submit Black moves, through a Supabase-hosted API (Edge Function and Postgres database).
+
+That service processes the technical information needed to operate the shared game, such as request metadata and move payloads (for example the selected squares and revision checks). The public site does not create a chess account for you. Infrastructure providers such as [Supabase](https://supabase.com/) may also process IP addresses and request logs for delivery, security, and abuse prevention, according to their own policies. I do not intentionally store visitor IP addresses in the chess game database for profiling.
+
+I do not use chess feature requests to build advertising profiles, track you across unrelated websites, or intentionally collect your name, email address, or other directly identifying information through this feature. No account is required to view the board or attempt a community move.
+
+For further information, see [Supabase's Privacy Policy](https://supabase.com/privacy).
+
+## 5. Contact and communications
 
 If you voluntarily contact me by email or through a linked professional platform, I may receive information you choose to share, such as your name, email address, and message.
 
 I use that information to respond to your enquiry and, where relevant, continue the conversation. I do not intentionally add your contact information to marketing lists without your permission.
 
-## 5. Legal bases for processing
+## 6. Legal bases for processing
 
-Where applicable data protection law requires a legal basis, I rely on legitimate interests for necessary website operation, security, and privacy-conscious audience measurement, where permitted and where those interests are not overridden by your rights. I process correspondence to respond to your requests and may process information to comply with legal obligations.
+Where applicable data protection law requires a legal basis, I rely on legitimate interests for necessary website operation, security, privacy-conscious audience measurement, and operating the optional shared chess feature, where permitted and where those interests are not overridden by your rights. I process correspondence to respond to your requests and may process information to comply with legal obligations.
 
 Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time.
 
-## 6. Sharing and international processing
+## 7. Sharing and international processing
 
 I do not sell or rent visitor information, or share it for targeted advertising.
 
-Information may be processed by hosting and analytics service providers for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
+Information may be processed by hosting, analytics, and chess-feature service providers for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
 
 The website and its service providers may process information outside your country of residence. Where applicable, international transfers of personal information are subject to the safeguards required by relevant data protection law.
 
-## 7. Data retention
+## 8. Data retention
 
-Analytics records are retained for **[INSERT ACTUAL ANALYTICS RETENTION PERIOD]**, subject to the configured retention settings and any applicable backup or legal retention requirements.
+Analytics records are retained for **6 months**, subject to the configured retention settings and any applicable backup or legal retention requirements.
 
-Information received through correspondence is retained for as long as reasonably necessary to address the enquiry, maintain relevant records, or comply with legal obligations. Infrastructure logs are retained according to the relevant provider's policies.
+Information received through correspondence is retained for as long as reasonably necessary to address the enquiry, maintain relevant records, or comply with legal obligations. Infrastructure logs and chess-feature operational data are retained according to the relevant provider's policies and the technical needs of the shared game.
 
-## 8. External links
+## 9. External links
 
-This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), and technical documentation.
+This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), Chess.com, and technical documentation.
 
 Once you follow an external link, the destination website's own privacy practices apply. I do not control the information collected by those websites and encourage you to review their respective privacy policies.
 
-## 9. Your privacy choices and rights
+## 10. Your privacy choices and rights
 
-You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences.
+You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build.
 
 Depending on the laws applicable to you, you may also have the right to request access to, correction of, or deletion of personal information; restrict or object to certain processing; withdraw consent; request portability of eligible data; or raise a complaint with the relevant data protection authority.
 
@@ -84,11 +94,11 @@ Because standard website analytics are not linked to your name or email address,
 
 To exercise your applicable rights or raise a privacy concern, please use the contact details below.
 
-## 10. Changes to this policy
+## 11. Changes to this policy
 
 I may update this Privacy Policy as the website, its features, or applicable privacy requirements change. The latest version will be available on this page, with the date of the most recent update shown at the top.
 
-## 11. Contact
+## 12. Contact
 
 If you have questions about this Privacy Policy, how information is handled, or your privacy rights, please contact:
 

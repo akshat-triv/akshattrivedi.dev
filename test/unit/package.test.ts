@@ -22,6 +22,7 @@ describe('package foundation', () => {
     expect(pkg.dependencies.sass).toBeTruthy()
     expect(pkg.dependencies['animate.css']).toBeTruthy()
     expect(pkg.dependencies['@nuxt/fonts']).toBeTruthy()
+    expect(pkg.dependencies['chess.js']).toBe('1.4.0')
     expect(pkg.devDependencies['@nuxt/eslint']).toBeTruthy()
     expect(pkg.devDependencies['@nuxt/test-utils']).toBeTruthy()
     expect(pkg.devDependencies.vitest).toBeTruthy()
@@ -31,6 +32,10 @@ describe('package foundation', () => {
     const config = readFileSync(new URL('../../nuxt.config.ts', import.meta.url), 'utf8')
     expect(config).toContain('baseURL: APP_BASE_URL')
     expect(config).toContain('siteUrl: SITE_URL')
+    expect(config).toContain('chessMode: \'disabled\'')
+    expect(config).toContain('chessApiBaseUrl:')
+    expect(config).toContain('chessApiAnonKey:')
+    expect(config).toContain('chessPollIntervalMs:')
     expect(config).toContain('ssr: true')
 
     const site = readFileSync(new URL('../../app/utils/site.ts', import.meta.url), 'utf8')
