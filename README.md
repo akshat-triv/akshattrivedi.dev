@@ -20,17 +20,19 @@ Open the printed local URL. Theme preference follows the system by default, pers
 
 ### Chess section preview
 
-The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`). To preview the layout shell locally:
+The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`). To preview the local interactive board:
 
 ```bash
 NUXT_PUBLIC_CHESS_MODE=mock pnpm dev
 ```
 
+In mock mode you can play Black against predefined White replies; moves stay in the browser and are never submitted as community play. Use the preview fixture controls to reset positions (promotion, castling, checkmate, and so on).
+
 Do not enable `mock` or `live` for production deploys until the feature is approved for release. See `docs/Chess-Feature-PLAN.md`.
 
 Chess piece SVGs under `public/images/chess/pieces/` are the Sashité Western set (CC0). Provenance is recorded in `docs/chess-pieces-NOTICE.txt`.
 
-`chess.js@1.4.0` (BSD-2-Clause) powers legal position snapshots for the board; retain the notice in `docs/chess-js-NOTICE.txt`.
+`chess.js@1.4.0` (BSD-2-Clause) powers legal moves and position snapshots; retain the notice in `docs/chess-js-NOTICE.txt`.
 
 ## Scripts
 

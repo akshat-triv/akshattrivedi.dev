@@ -91,7 +91,8 @@ describe('ChessBoard', () => {
         orientation: chessPresentationFixture.orientation,
         selectedSquare: chessPresentationFixture.selectedSquare,
         lastMove: chessPresentationFixture.lastMove,
-        legalTargets: chessPresentationFixture.legalTargets,
+        legalTargets: [...chessPresentationFixture.legalTargets, 'e5'],
+        legalCaptureTargets: ['e5'],
         label: chessSection.presentationActiveLabel,
       },
     })

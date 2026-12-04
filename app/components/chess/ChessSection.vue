@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { chessSection } from '~/data/chess'
-import { chessPresentationFixture } from '~/data/chessFixtures'
+import {
+  chessPreviewFixtureList,
+  chessPreviewFixtures,
+  type ChessPreviewFixtureId,
+} from '~/data/chessPreviewFixtures'
+import type { ChessMoveIntent, ChessPiecePromotion } from '~/types/chess'
+import type { ChessSquareId } from '~/utils/chessBoard'
 import { isChessPreviewMode } from '~/utils/chessMode'
 
 const runtimeConfig = useRuntimeConfig()
@@ -11,9 +17,16 @@ const showPreviewNotice = computed(() =>
   isChessPreviewMode(runtimeConfig.public.chessMode),
 )
 
-const boardPresentation = computed(() =>
-  showPreviewNotice.value ? chessPresentationFixture : null,
-)
+const activeFixtureId = ref<ChessPreviewFixtureId>('midgameBlack')
+
+// Section only mounts when chessMode is mock/live; composable must stay unconditional.
+const game = useChessGame({
+  ...chessPreviewFixtures.midgameBlack.options,
+  playableSide: 'black',
+  autoReplyWhite: true,
+})
+
+const boardRef = useTemplateRef<{ focusSquare: (square: ChessSquareId) => void }>('interactiveBoard')
 
 const entranceClass = computed(() => {
   if (prefersReducedMotion.value) {
@@ -22,6 +35,86 @@ const entranceClass = computed(() => {
 
   return 'animate__animated animate__fadeInUp'
 })
+
+const legalTargetSquares = computed(() =>
+  showPreviewNotice.value
+    ? game.legalTargets.value.map(target => target.to)
+    : [],
+)
+
+const legalCaptureSquares = computed(() =>
+  showPreviewNotice.value
+    ? game.legalTargets.value
+        .filter(target => target.isCapture)
+        .map(target => target.to)
+    : [],
+)
+
+const historyPreview = computed(() => {
+  if (!showPreviewNotice.value) {
+    return chessSection.historyPlaceholder
+  }
+
+  const moves = game.view.value.sanHistory
+  if (moves.length === 0) {
+    return chessSection.historyPlaceholder
+  }
+
+  return moves.join(' ')
+})
+
+function onActivate(square: ChessSquareId) {
+  if (!showPreviewNotice.value) {
+    return
+  }
+
+  game.activateSquare(square)
+}
+
+function onMoveIntent(intent: ChessMoveIntent) {
+  if (!showPreviewNotice.value) {
+    return
+  }
+
+  game.submitMoveIntent(intent)
+}
+
+function onCancel() {
+  if (!showPreviewNotice.value) {
+    return
+  }
+
+  const pending = game.pendingPromotion.value
+  game.cancelSelection()
+  if (pending) {
+    nextTick(() => {
+      boardRef.value?.focusSquare(pending.from)
+    })
+  }
+}
+
+function onPromote(promotion: ChessPiecePromotion) {
+  if (!showPreviewNotice.value) {
+    return
+  }
+
+  const pending = game.pendingPromotion.value
+  game.confirmPromotion(promotion)
+  if (pending) {
+    nextTick(() => {
+      boardRef.value?.focusSquare(pending.to)
+    })
+  }
+}
+
+function loadFixture(id: ChessPreviewFixtureId) {
+  if (!showPreviewNotice.value) {
+    return
+  }
+
+  activeFixtureId.value = id
+  game.resetToOptions(chessPreviewFixtures[id].options)
+}
 </script>
 
 <template>
@@ -52,19 +145,50 @@ const entranceClass = computed(() => {
         {{ chessSection.previewNotice }}
       </p>
 
+      <div
+        v-if="showPreviewNotice"
+        class="sr-only"
+        aria-live="polite"
+        data-testid="chess-announcer"
+      >
+        {{ game.announcement.value }}
+      </div>
+
       <div class="chess__layout">
         <div
           class="chess__board-slot"
           data-testid="chess-board-slot"
         >
-          <ChessBoard
-            :label="chessSection.boardPlaceholderLabel"
-            :fen="boardPresentation?.fen"
-            :orientation="boardPresentation?.orientation"
-            :selected-square="boardPresentation?.selectedSquare"
-            :last-move="boardPresentation?.lastMove"
-            :legal-targets="boardPresentation?.legalTargets"
-          />
+          <div class="chess__board-frame">
+            <ChessBoard
+              v-if="showPreviewNotice"
+              ref="interactiveBoard"
+              :label="chessSection.boardPlaceholderLabel"
+              :fen="game.fen.value"
+              orientation="black"
+              interactive
+              :disabled="game.view.value.isGameOver || !game.view.value.valid"
+              :selected-square="game.selectedSquare.value"
+              :last-move="game.lastMove.value"
+              :legal-targets="legalTargetSquares"
+              :legal-capture-targets="legalCaptureSquares"
+              @activate="onActivate"
+              @move-intent="onMoveIntent"
+              @cancel="onCancel"
+            />
+            <ChessBoard
+              v-else
+              :label="chessSection.boardPlaceholderLabel"
+            />
+
+            <ChessPromotionDialog
+              v-if="showPreviewNotice"
+              :open="Boolean(game.pendingPromotion.value)"
+              side="black"
+              @select="onPromote"
+              @cancel="onCancel"
+            />
+          </div>
         </div>
 
         <div class="chess__panel">
@@ -75,8 +199,11 @@ const entranceClass = computed(() => {
             <h3 class="chess__panel-heading">
               {{ chessSection.statusHeading }}
             </h3>
-            <p class="chess__panel-copy">
-              {{ chessSection.statusPlaceholder }}
+            <p
+              class="chess__panel-copy"
+              data-testid="chess-status-message"
+            >
+              {{ showPreviewNotice ? game.previewMessage.value : chessSection.statusPlaceholder }}
             </p>
           </div>
 
@@ -88,7 +215,7 @@ const entranceClass = computed(() => {
               {{ chessSection.historyHeading }}
             </h3>
             <p class="chess__panel-copy">
-              {{ chessSection.historyPlaceholder }}
+              {{ historyPreview }}
             </p>
           </div>
 
@@ -102,6 +229,32 @@ const entranceClass = computed(() => {
             <p class="chess__panel-copy">
               {{ chessSection.resultsPlaceholder }}
             </p>
+          </div>
+
+          <div
+            v-if="showPreviewNotice"
+            class="chess__panel-block"
+            data-testid="chess-preview-controls"
+          >
+            <h3 class="chess__panel-heading">
+              {{ chessSection.previewControlsHeading }}
+            </h3>
+            <p class="chess__panel-copy">
+              {{ chessSection.previewControlsLede }}
+            </p>
+            <div class="chess__fixture-list">
+              <button
+                v-for="fixture in chessPreviewFixtureList"
+                :key="fixture.id"
+                type="button"
+                class="chess__fixture-button"
+                :class="{ 'chess__fixture-button--active': activeFixtureId === fixture.id }"
+                :data-fixture-id="fixture.id"
+                @click="loadFixture(fixture.id as ChessPreviewFixtureId)"
+              >
+                {{ fixture.label }}
+              </button>
+            </div>
           </div>
 
           <div
@@ -126,8 +279,6 @@ const entranceClass = computed(() => {
           </div>
         </div>
       </div>
-
-      <ChessPositionFixture v-if="showPreviewNotice" />
     </div>
   </section>
 </template>
@@ -181,6 +332,10 @@ const entranceClass = computed(() => {
   margin-inline: auto;
 }
 
+.chess__board-frame {
+  position: relative;
+}
+
 .chess__panel {
   display: grid;
   gap: var(--space-5);
@@ -203,6 +358,39 @@ const entranceClass = computed(() => {
 
 .chess__panel-block--connect .chess__panel-copy {
   margin-block-end: var(--space-3);
+}
+
+.chess__fixture-list {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.chess__fixture-button {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chess__fixture-button:hover {
+  border-color: var(--color-accent);
+}
+
+.chess__fixture-button--active {
+  border-color: var(--color-accent);
+  background-color: var(--color-bg-accent);
+}
+
+.chess__fixture-button:focus-visible {
+  outline: 0.18rem solid var(--color-focus);
+  outline-offset: 0.12rem;
 }
 
 .chess__chesscom-link {

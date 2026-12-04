@@ -1,10 +1,16 @@
 <script setup lang="ts">
+import type { ChessMoveIntent } from '~/types/chess'
 import {
   createBlackFacingSquares,
+  isChessSquareId,
   type ChessBoardOrientation,
   type ChessLastMove,
   type ChessSquareId,
 } from '~/utils/chessBoard'
+import {
+  neighborSquareBlackFacing,
+  type ChessBoardArrowKey,
+} from '~/utils/chessBoardNavigation'
 import { getChessPieceLabel, type ChessPieceCode } from '~/utils/chessPieces'
 import { createPositionSnapshot } from '~/utils/chessPosition'
 
@@ -18,27 +24,71 @@ const props = withDefaults(defineProps<{
    */
   orientation?: ChessBoardOrientation
   disabled?: boolean
+  interactive?: boolean
   selectedSquare?: ChessSquareId | null
   lastMove?: ChessLastMove | null
   legalTargets?: readonly ChessSquareId[]
+  legalCaptureTargets?: readonly ChessSquareId[]
+  /** Square that currently holds keyboard focus (roving tabindex). */
+  focusedSquare?: ChessSquareId | null
 }>(), {
   label: 'Chessboard',
   fen: null,
   orientation: 'black',
   disabled: false,
+  interactive: false,
   selectedSquare: null,
   lastMove: null,
   legalTargets: () => [],
+  legalCaptureTargets: () => [],
+  focusedSquare: null,
 })
+
+const emit = defineEmits<{
+  'activate': [square: ChessSquareId]
+  'move-intent': [intent: ChessMoveIntent]
+  'cancel': []
+  'update:focusedSquare': [square: ChessSquareId]
+}>()
 
 /** Always Black-facing until a flip control is explicitly approved. */
 const effectiveOrientation = computed<ChessBoardOrientation>(() => 'black')
 
+const boardRef = useTemplateRef<HTMLElement>('boardEl')
 const squares = computed(() => createBlackFacingSquares())
-
 const snapshot = computed(() => createPositionSnapshot(props.fen))
-
 const legalTargetSet = computed(() => new Set(props.legalTargets))
+const legalCaptureSet = computed(() => new Set(props.legalCaptureTargets))
+
+const internalFocus = ref<ChessSquareId>('e8')
+const dragState = ref<{
+  from: ChessSquareId
+  pointerId: number
+  originX: number
+  originY: number
+  active: boolean
+  piece: ChessPieceCode
+} | null>(null)
+const dragPosition = ref<{ x: number, y: number } | null>(null)
+const suppressClickUntil = ref(0)
+
+const DRAG_THRESHOLD_PX = 6
+
+const focusSquare = computed({
+  get: () => props.focusedSquare ?? internalFocus.value,
+  set: (square: ChessSquareId) => {
+    internalFocus.value = square
+    emit('update:focusedSquare', square)
+  },
+})
+
+const prefersReducedMotion = computed(() => {
+  if (!import.meta.client) {
+    return true
+  }
+
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+})
 
 function pieceOn(squareId: ChessSquareId): ChessPieceCode | undefined {
   return snapshot.value.pieces[squareId]
@@ -57,6 +107,10 @@ function isLegalTarget(squareId: ChessSquareId): boolean {
 }
 
 function isLegalCapture(squareId: ChessSquareId): boolean {
+  if (legalCaptureSet.value.size > 0) {
+    return legalCaptureSet.value.has(squareId)
+  }
+
   return isLegalTarget(squareId) && Boolean(pieceOn(squareId))
 }
 
@@ -86,19 +140,225 @@ function squareLabel(squareId: ChessSquareId, piece: ChessPieceCode | undefined)
 }
 
 function squareTabIndex(squareId: ChessSquareId): number | undefined {
-  if (props.disabled || !isSelected(squareId)) {
+  if (props.disabled) {
     return undefined
   }
 
-  // Presentation focus target for review; full keyboard model arrives in Phase 3.6.
-  return 0
+  if (props.interactive) {
+    return focusSquare.value === squareId ? 0 : -1
+  }
+
+  if (isSelected(squareId)) {
+    return 0
+  }
+
+  return undefined
 }
+
+function squareAtPoint(clientX: number, clientY: number): ChessSquareId | null {
+  const board = boardRef.value
+  if (!board) {
+    return null
+  }
+
+  const rect = board.getBoundingClientRect()
+  if (
+    clientX < rect.left
+    || clientX > rect.right
+    || clientY < rect.top
+    || clientY > rect.bottom
+  ) {
+    return null
+  }
+
+  const col = Math.min(7, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * 8)))
+  const row = Math.min(7, Math.max(0, Math.floor(((clientY - rect.top) / rect.height) * 8)))
+  // Black-facing visual order matches createBlackFacingSquares.
+  const index = row * 8 + col
+  return squares.value[index]?.id ?? null
+}
+
+function onSquareClick(squareId: ChessSquareId, event: MouseEvent) {
+  if (!props.interactive || props.disabled) {
+    return
+  }
+
+  if (Date.now() < suppressClickUntil.value) {
+    event.preventDefault()
+    return
+  }
+
+  focusSquare.value = squareId
+  emit('activate', squareId)
+}
+
+function onSquareKeydown(squareId: ChessSquareId, event: KeyboardEvent) {
+  if (!props.interactive || props.disabled) {
+    return
+  }
+
+  const arrowKeys: ChessBoardArrowKey[] = [
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+  ]
+
+  if (arrowKeys.includes(event.key as ChessBoardArrowKey)) {
+    event.preventDefault()
+    const next = neighborSquareBlackFacing(squareId, event.key as ChessBoardArrowKey)
+    if (next) {
+      focusSquare.value = next
+      nextTick(() => {
+        const el = boardRef.value?.querySelector<HTMLElement>(`[data-square="${next}"]`)
+        el?.focus()
+      })
+    }
+    return
+  }
+
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    emit('activate', squareId)
+    return
+  }
+
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    emit('cancel')
+  }
+}
+
+function onPointerDown(squareId: ChessSquareId, event: PointerEvent) {
+  if (!props.interactive || props.disabled || event.button !== 0) {
+    return
+  }
+
+  const piece = pieceOn(squareId)
+  if (!piece) {
+    return
+  }
+
+  // Only start a drag gesture from a piece square; click handling covers empty targets.
+  dragState.value = {
+    from: squareId,
+    pointerId: event.pointerId,
+    originX: event.clientX,
+    originY: event.clientY,
+    active: false,
+    piece,
+  }
+  dragPosition.value = { x: event.clientX, y: event.clientY }
+
+  const target = event.currentTarget as HTMLElement | null
+  target?.setPointerCapture?.(event.pointerId)
+}
+
+function onPointerMove(event: PointerEvent) {
+  const drag = dragState.value
+  if (!drag || drag.pointerId !== event.pointerId) {
+    return
+  }
+
+  dragPosition.value = { x: event.clientX, y: event.clientY }
+
+  if (!drag.active) {
+    const dx = event.clientX - drag.originX
+    const dy = event.clientY - drag.originY
+    if (Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
+      drag.active = true
+      focusSquare.value = drag.from
+      if (props.selectedSquare !== drag.from) {
+        emit('activate', drag.from)
+      }
+    }
+  }
+}
+
+function clearDrag() {
+  dragState.value = null
+  dragPosition.value = null
+}
+
+function onPointerUp(event: PointerEvent) {
+  const drag = dragState.value
+  if (!drag || drag.pointerId !== event.pointerId) {
+    return
+  }
+
+  const wasActiveDrag = drag.active
+  const from = drag.from
+  clearDrag()
+
+  if (!wasActiveDrag) {
+    return
+  }
+
+  suppressClickUntil.value = Date.now() + 250
+  const to = squareAtPoint(event.clientX, event.clientY)
+  if (!to || to === from) {
+    return
+  }
+
+  emit('move-intent', { from, to } satisfies ChessMoveIntent)
+}
+
+function onPointerCancel(event: PointerEvent) {
+  const drag = dragState.value
+  if (!drag || drag.pointerId !== event.pointerId) {
+    return
+  }
+
+  if (drag.active) {
+    suppressClickUntil.value = Date.now() + 250
+  }
+
+  clearDrag()
+}
+
+function onLostPointerCapture(event: PointerEvent) {
+  const drag = dragState.value
+  if (!drag || drag.pointerId !== event.pointerId) {
+    return
+  }
+
+  clearDrag()
+}
+
+watch(() => props.fen, () => {
+  clearDrag()
+})
+
+onUnmounted(() => {
+  clearDrag()
+})
+
+watch(() => props.selectedSquare, (square) => {
+  if (square && isChessSquareId(square)) {
+    focusSquare.value = square
+  }
+})
+
+defineExpose({
+  focusSquare: (square: ChessSquareId) => {
+    focusSquare.value = square
+    nextTick(() => {
+      boardRef.value?.querySelector<HTMLElement>(`[data-square="${square}"]`)?.focus()
+    })
+  },
+})
 </script>
 
 <template>
   <div
+    ref="boardEl"
     class="chess-board"
-    :class="{ 'chess-board--disabled': disabled }"
+    :class="{
+      'chess-board--disabled': disabled,
+      'chess-board--interactive': interactive,
+      'chess-board--dragging': dragState?.active,
+      'chess-board--reduced-motion': prefersReducedMotion,
+    }"
     role="grid"
     :aria-label="label"
     :aria-disabled="disabled ? 'true' : undefined"
@@ -107,6 +367,7 @@ function squareTabIndex(squareId: ChessSquareId): number | undefined {
     :data-orientation="effectiveOrientation"
     :data-orientation-requested="orientation"
     :data-disabled="disabled ? 'true' : 'false'"
+    :data-interactive="interactive ? 'true' : 'false'"
   >
     <div
       v-for="square in squares"
@@ -131,6 +392,13 @@ function squareTabIndex(squareId: ChessSquareId): number | undefined {
       :aria-label="squareLabel(square.id, pieceOn(square.id))"
       :aria-selected="isSelected(square.id) ? 'true' : undefined"
       :aria-disabled="disabled ? 'true' : undefined"
+      @click="onSquareClick(square.id, $event)"
+      @keydown="onSquareKeydown(square.id, $event)"
+      @pointerdown="onPointerDown(square.id, $event)"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerCancel"
+      @lostpointercapture="onLostPointerCapture"
     >
       <span
         v-if="square.rankLabel !== null"
@@ -150,8 +418,9 @@ function squareTabIndex(squareId: ChessSquareId): number | undefined {
       />
 
       <div
-        v-if="pieceOn(square.id)"
+        v-if="pieceOn(square.id) && !(dragState?.active && dragState.from === square.id)"
         class="chess-board__piece"
+        :data-piece-square="square.id"
       >
         <ChessPiece
           :code="pieceOn(square.id)!"
@@ -159,11 +428,27 @@ function squareTabIndex(squareId: ChessSquareId): number | undefined {
         />
       </div>
     </div>
+
+    <div
+      v-if="dragState?.active && dragPosition"
+      class="chess-board__drag-ghost"
+      aria-hidden="true"
+      :style="{
+        left: `${dragPosition.x}px`,
+        top: `${dragPosition.y}px`,
+      }"
+    >
+      <ChessPiece
+        :code="dragState.piece"
+        decorative
+      />
+    </div>
   </div>
 </template>
 
 <style scoped lang="scss">
 .chess-board {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(8, minmax(0, 1fr));
@@ -175,6 +460,16 @@ function squareTabIndex(squareId: ChessSquareId): number | undefined {
   background-color: var(--color-surface);
   container-type: size;
   container-name: chess-board;
+  touch-action: pan-y;
+}
+
+.chess-board--interactive {
+  user-select: none;
+}
+
+.chess-board--dragging {
+  touch-action: none;
+  cursor: grabbing;
 }
 
 .chess-board--disabled {
@@ -186,6 +481,11 @@ function squareTabIndex(squareId: ChessSquareId): number | undefined {
   position: relative;
   min-width: 0;
   min-height: 0;
+}
+
+.chess-board--interactive .chess-board__square {
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .chess-board__square--light {
@@ -288,9 +588,34 @@ function squareTabIndex(squareId: ChessSquareId): number | undefined {
   display: grid;
   place-items: center;
   pointer-events: none;
+  transform: translate3d(0, 0, 0);
+}
+
+.chess-board:not(.chess-board--reduced-motion) .chess-board__piece {
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.chess-board__drag-ghost {
+  position: fixed;
+  z-index: 20;
+  width: min(12cqi, 3.5rem);
+  height: min(12cqi, 3.5rem);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0.35rem 0.55rem color-mix(in srgb, var(--color-text) 28%, transparent));
 }
 
 .chess-board--disabled .chess-board__square {
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chess-board__piece {
+    transition: none !important;
+  }
+
+  .chess-board__drag-ghost {
+    filter: none;
+  }
 }
 </style>

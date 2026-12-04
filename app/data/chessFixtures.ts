@@ -29,14 +29,12 @@ export const chessPresentationFixture = {
     from: 'g1',
     to: 'f3',
   } satisfies ChessLastMove,
+  // Actual legal knight destinations from c6 in this mid-game (own pieces block a7/d8/e5).
   legalTargets: [
     'a5',
-    'a7',
     'b4',
     'b8',
     'd4',
-    'd8',
-    'e5',
     'e7',
   ] as const satisfies readonly ChessSquareId[],
 }

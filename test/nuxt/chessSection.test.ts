@@ -16,7 +16,7 @@ mockNuxtImport('useRuntimeConfig', () => {
 })
 
 describe('ChessSection', () => {
-  it('renders the section shell with a FEN-backed board and Chess.com link', async () => {
+  it('renders an interactive local preview board with fixture controls', async () => {
     const wrapper = await mountSuspended(ChessSection)
     const text = wrapper.text()
     const link = wrapper.get('[data-testid="chess-chesscom-link"]')
@@ -29,23 +29,12 @@ describe('ChessSection', () => {
       .toContain(chessSection.previewNotice)
     expect(mainBoard.attributes('aria-label')).toBe(chessSection.boardPlaceholderLabel)
     expect(mainBoard.attributes('data-fen-valid')).toBe('true')
+    expect(mainBoard.attributes('data-interactive')).toBe('true')
     expect(wrapper.find('[data-testid="chess-board-slot"] [data-square="e4"] [data-piece="wp"]').exists())
       .toBe(true)
-    expect(wrapper.find('[data-testid="chess-board-slot"] [data-square="c6"]').attributes('data-selected'))
-      .toBe('true')
-    expect(wrapper.find('[data-testid="chess-board-slot"] [data-square="f3"]').attributes('data-last-move'))
-      .toBe('true')
-    expect(wrapper.find('[data-testid="chess-position-fixture"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="chess-presentation-disabled"] [data-testid="chess-board"]')
-      .attributes('data-disabled')).toBe('true')
-    expect(wrapper.find('[data-testid="chess-position-starting"] [data-piece="wk"]').exists()).toBe(true)
-    expect(
-      wrapper.find('[data-testid="chess-position-invalid"] [data-testid="chess-piece"]').exists(),
-    ).toBe(false)
-    expect(wrapper.get('[data-testid="chess-status-panel"]').text())
-      .toContain(chessSection.statusPlaceholder)
-    expect(wrapper.get('[data-testid="chess-history-panel"]').text())
-      .toContain(chessSection.historyPlaceholder)
+    expect(wrapper.find('[data-testid="chess-preview-controls"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="chess-status-message"]').text())
+      .toContain('Your move')
     expect(wrapper.get('[data-testid="chess-results-panel"]').text())
       .toContain(chessSection.resultsPlaceholder)
     expect(text).not.toMatch(/\b0\s*[-–]\s*0\b/)
@@ -53,5 +42,21 @@ describe('ChessSection', () => {
     expect(link.attributes('target')).toBe('_blank')
     expect(link.attributes('rel')).toBe('noopener noreferrer')
     expect(link.text()).toContain(chessSection.chessComLabel)
+  })
+
+  it('selects a Black piece and applies a local preview move', async () => {
+    const wrapper = await mountSuspended(ChessSection)
+
+    await wrapper.get('[data-square="g8"]').trigger('click')
+    expect(wrapper.get('[data-square="g8"]').attributes('data-selected')).toBe('true')
+    expect(wrapper.get('[data-square="f6"]').attributes('data-legal')).toBe('true')
+
+    await wrapper.get('[data-square="f6"]').trigger('click')
+    expect(wrapper.find('[data-square="f6"] [data-piece="bn"]').exists()).toBe(true)
+    // Predefined White reply (Bc4) returns the turn to Black in this fixture.
+    expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('Nf6')
+    expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('Bc4')
+    expect(wrapper.get('[data-testid="chess-status-message"]').text())
+      .toContain('Your move')
   })
 })
