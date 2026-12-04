@@ -1,6 +1,6 @@
 # Chess feature — frontend handoff (Phase 6)
 
-Frontend mock integration is complete. Real Cloudflare HTTP work starts only after Phase 7 is explicitly approved and staging details are supplied.
+Frontend mock integration is complete. Real Supabase HTTP work (Postgres-backed Edge Functions) starts only after Phase 7 is explicitly approved and staging details are supplied.
 
 ## Modes
 
@@ -81,6 +81,8 @@ This mirrors Section 6 of `docs/Chess-Feature-PLAN.md`. Treat it as a coordinati
 
 ### Suggested HTTP surface
 
+Illustrative paths; Supabase will typically expose these as Edge Function URLs under `https://<project-ref>.supabase.co/functions/v1/...`.
+
 | Method | Example endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/api/chess/game` | Current authoritative game (`null`/empty per agreement) |
@@ -101,13 +103,14 @@ This mirrors Section 6 of `docs/Chess-Feature-PLAN.md`. Treat it as a coordinati
 
 Record answers here before implementing `httpChessService`:
 
-1. Exact base URL(s), path prefixes, and CORS allowed origins (local + production).
+1. Exact Supabase project URL(s), Edge Function path prefixes, publishable anon-key usage, and CORS allowed origins (local + production).
 2. Empty/no-active-game response shape (`null`, 404, or explicit payload).
 3. Revision semantics and whether conflict responses include a newer snapshot.
 4. Idempotency: is `requestId` supported; reuse rules on retry.
 5. Draw / repetition policy and whether full move history (or PGN) is always returned.
-6. Rate-limit headers and public vs owner authentication for White moves.
+6. Rate-limit headers and public vs owner authentication for White moves (Edge Function / trusted workflow only).
 7. Whether visitor request metadata (IP, logs) is retained — drives privacy-policy updates before live writes.
+8. Whether public reads go through Edge Functions only, or also via RLS-backed PostgREST.
 
 **Status:** Frontend proposal ready. No agreed contract changes recorded yet. Phase 7 must not start until the owner confirms the contract and authorizes integration.
 
