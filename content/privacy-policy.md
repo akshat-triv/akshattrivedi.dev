@@ -46,7 +46,7 @@ GitHub handles this information in accordance with its own [Privacy Statement](h
 
 When the optional **Your Move** section is enabled, your browser may request the current shared game and cumulative results, and may submit Black moves, through a Supabase-hosted API (Edge Function and Postgres database).
 
-That service processes the technical information needed to operate the shared game, such as request metadata and move payloads (for example the selected squares and revision checks). Infrastructure providers such as [Supabase](https://supabase.com/) may also process IP addresses and request logs for delivery, security, and abuse prevention, according to their own policies.
+That service processes the technical information needed to operate the shared game, such as request metadata and move payloads (for example the selected squares and revision checks). The public site does not create a chess account for you. Infrastructure providers such as [Supabase](https://supabase.com/) may also process IP addresses and request logs for delivery, security, and abuse prevention, according to their own policies. I do not intentionally store visitor IP addresses in the chess game database for profiling.
 
 I do not use chess feature requests to build advertising profiles, track you across unrelated websites, or intentionally collect your name, email address, or other directly identifying information through this feature. No account is required to view the board or attempt a community move.
 

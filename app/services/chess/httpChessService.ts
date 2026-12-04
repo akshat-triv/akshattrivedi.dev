@@ -80,6 +80,8 @@ export function createHttpChessService(
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: controller.signal,
+        // Avoid stale game/stats from browser or intermediary HTTP caches.
+        cache: 'no-store',
       })
 
       const text = await response.text()

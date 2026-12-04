@@ -1,6 +1,6 @@
 # Chess feature — frontend handoff
 
-Frontend Phases 0–8 are implemented. Phase 8 wires live Black move submission through the HTTP adapter to the owner-deployed Supabase Edge Function. Production release remains Phase 9.
+Frontend Phases 0–8 are implemented. Phase 8 wires live Black move submission through the HTTP adapter to the owner-deployed Supabase Edge Function. Phase 9 production readiness docs and deploy wiring are in `docs/chess-release.md`. Production stays **disabled** until the owner sets repository vars/secrets and redeploys.
 
 ## Modes
 
@@ -20,7 +20,7 @@ NUXT_PUBLIC_CHESS_MODE=live \
   pnpm dev
 ```
 
-Do **not** ship production with `mock` or `live` until release approval. CI/deploy generate with the default `disabled` value in `nuxt.config.ts`. Use staging test games for Phase 8 verification — not production community games — until the owner authorizes otherwise.
+Do **not** ship production with `mock` or `live` until release approval. CI/deploy defaults to `disabled` (`nuxt.config.ts` + workflow fallback). Optional Actions vars/secrets can enable `live` after approval — see `docs/chess-release.md`. Use staging test games for write testing — not production community games — until the owner authorizes otherwise.
 
 ## Public runtime config (live)
 
@@ -52,13 +52,15 @@ Owner-deployed Supabase Postgres + Edge Function `chess-server` (reference: `doc
 - Owner White / new-game flow is a separate privileged workflow; not exposed in the public section.
 - Public Black POST enforces turn=`black`, legal chess.js move, and optimistic `expectedRevision` match (conditional Postgres update).
 
-**Open items for Phase 9 (backend-owner):**
+**Known limitations (accept or harden before/after release):**
 
 - `requestId` idempotency accepted in the body but not enforced server-side yet (frontend sends a fresh key per attempt and reconciles via GET on uncertain failures)
 - No rate limiting / `Retry-After` yet (frontend still honors `Retry-After` and applies a local cooldown when 429 is returned)
 - `/game/new` and White `/game/move` owner auth hardening
 - Draw-by-repetition policy confirmation
-- Staging multi-browser / double-click / stale-tab verification with test games
+- Staging multi-browser / double-click / stale-tab verification with test games (owner)
+
+**Release / rollback:** `docs/chess-release.md`
 
 ## Local preview
 
@@ -82,7 +84,9 @@ app/types/chess.ts
 app/utils/chessMode.ts
 app/utils/chessSnapshot.ts               # Runtime sanitize for remote JSON
 docs/Chess-Feature-PLAN.md
+docs/chess-release.md                    # Phase 9 enablement / rollback
 docs/chess-server.deploy.ts              # Deployed function reference copy
+public/notices/                          # chess.js + piece license notices (static)
 ```
 
 ## Adapter selection

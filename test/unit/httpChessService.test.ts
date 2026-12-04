@@ -69,6 +69,7 @@ describe('createHttpChessService', () => {
       apikey: 'anon-test-key',
       Accept: 'application/json',
     })
+    expect(gameInit?.cache).toBe('no-store')
   })
 
   it('treats a JSON null game body as no active game', async () => {

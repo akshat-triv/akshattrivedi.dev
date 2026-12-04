@@ -29,6 +29,12 @@ describe('GitHub Pages deploy workflow', () => {
     expect(workflow).toContain('pnpm typecheck')
     expect(workflow).toContain('pnpm test')
     expect(workflow).toContain('pnpm generate')
+    expect(workflow).toContain('NUXT_PUBLIC_CHESS_MODE:')
+    expect(workflow).toContain('vars.NUXT_PUBLIC_CHESS_MODE || \'disabled\'')
+    expect(workflow).toContain('NUXT_PUBLIC_CHESS_API_BASE_URL:')
+    expect(workflow).toContain('NUXT_PUBLIC_CHESS_API_ANON_KEY:')
+    expect(workflow).toContain('secrets.NUXT_PUBLIC_CHESS_API_ANON_KEY')
+    expect(workflow).not.toMatch(/SERVICE_ROLE/)
 
     expect(workflow).toContain('actions/upload-pages-artifact@v3')
     expect(workflow).toContain('path: .output/public')
