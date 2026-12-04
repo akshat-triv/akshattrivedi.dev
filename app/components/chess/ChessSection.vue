@@ -32,17 +32,21 @@ const showPreviewNotice = computed(() =>
   isChessPreviewMode(runtimeConfig.public.chessMode),
 )
 
+// TEMP: local board testing — play both sides; set false before committing/shipping.
+const TEMP_FREE_PLAY_BOTH_SIDES = true
+
 const mockService: MockChessService | null = showPreviewNotice.value
   ? createMockChessService({
       latencyMs: 0,
       autoReplyDelayMs: 40,
-      autoReplyWhite: true,
+      autoReplyWhite: !TEMP_FREE_PLAY_BOTH_SIDES,
+      allowEitherSide: TEMP_FREE_PLAY_BOTH_SIDES,
     })
   : null
 
 const session = useChessSession({
   service: mockService,
-  playableSide: 'black',
+  playableSide: TEMP_FREE_PLAY_BOTH_SIDES ? 'both' : 'black',
   whiteReplyRefreshDelayMs: 80,
   statsAreSample: true,
 })
@@ -204,7 +208,8 @@ async function loadFixture(id: ChessPreviewFixtureId) {
   historyOverrideId.value = 'live'
   mockService.reset({
     ...chessPreviewFixtures[id].options,
-    autoReplyWhite: true,
+    autoReplyWhite: !TEMP_FREE_PLAY_BOTH_SIDES,
+    allowEitherSide: TEMP_FREE_PLAY_BOTH_SIDES,
     autoReplyDelayMs: 40,
     latencyMs: 0,
   })
@@ -299,7 +304,7 @@ function queueFailure(failure: MockChessFailure) {
             <ChessPromotionDialog
               v-if="showPreviewNotice"
               :open="Boolean(session.pendingPromotion.value)"
-              side="black"
+              :side="session.view.value.turn"
               @select="onPromote"
               @cancel="onCancel"
             />

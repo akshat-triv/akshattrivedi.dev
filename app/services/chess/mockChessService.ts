@@ -41,6 +41,8 @@ export interface MockChessServiceOptions {
   autoReplyWhite?: boolean
   autoReplyDelayMs?: number
   whiteReplies?: Record<string, string>
+  /** When true, accept moves for whichever side is to play (local free-play testing). */
+  allowEitherSide?: boolean
   /** When false, getCurrentGame returns null until reset with a game. */
   hasGame?: boolean
 }
@@ -93,6 +95,7 @@ export function createMockChessService(
   let autoReplyWhite = options.autoReplyWhite ?? true
   let autoReplyDelayMs = options.autoReplyDelayMs ?? 120
   let whiteReplies = options.whiteReplies ?? chessPreviewWhiteReplies
+  let allowEitherSide = options.allowEitherSide ?? false
   let hasGame = options.hasGame ?? true
   let stats: ChessCumulativeStats | null = options.stats === undefined
     ? cloneStats(DEFAULT_STATS)
@@ -333,6 +336,7 @@ export function createMockChessService(
       autoReplyWhite = next.autoReplyWhite ?? autoReplyWhite
       autoReplyDelayMs = next.autoReplyDelayMs ?? autoReplyDelayMs
       whiteReplies = next.whiteReplies ?? whiteReplies
+      allowEitherSide = next.allowEitherSide ?? allowEitherSide
       hasGame = next.hasGame ?? true
       if (next.stats !== undefined) {
         stats = next.stats === null ? null : cloneStats(next.stats)
@@ -457,10 +461,16 @@ export function createMockChessService(
         })
       }
 
-      if (view.isGameOver || view.status === 'checkmate' || view.turn !== 'black') {
+      if (
+        view.isGameOver
+        || view.status === 'checkmate'
+        || (!allowEitherSide && view.turn !== 'black')
+      ) {
         throw new ChessServiceError({
           code: 'forbidden',
-          message: 'Black cannot move now.',
+          message: allowEitherSide
+            ? 'No legal side can move now.'
+            : 'Black cannot move now.',
           snapshot: currentSnapshot(),
         })
       }
@@ -478,7 +488,10 @@ export function createMockChessService(
         promotion: move.promotion as ChessPiecePromotion | undefined,
       }
 
-      const applied = engine.applyMove(intent, { onlySide: 'black' })
+      const applied = engine.applyMove(
+        intent,
+        allowEitherSide ? { onlySide: view.turn } : { onlySide: 'black' },
+      )
       if (!applied.ok) {
         throw new ChessServiceError({
           code: applied.reason === 'wrong-side' || applied.reason === 'game-over'

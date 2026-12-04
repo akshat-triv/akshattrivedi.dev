@@ -85,10 +85,11 @@ describe('ChessSection', () => {
 
     expect(wrapper.find('[data-square="f6"] [data-piece="bn"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('Nf6')
-    // After mock White reply + refresh, Black can move again.
-    expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('d3')
+    // TEMP free-play: White auto-reply is off; after Black moves it is White's turn.
     expect(wrapper.get('[data-testid="chess-status-message"]').text())
-      .toContain('Your move')
+      .toContain('Waiting for my next move')
+    expect(wrapper.get('[data-testid="chess-board-slot"] [data-testid="chess-board"]')
+      .attributes('data-disabled')).not.toBe('true')
   })
 
   it('can override history with the long fixture for overflow review', async () => {

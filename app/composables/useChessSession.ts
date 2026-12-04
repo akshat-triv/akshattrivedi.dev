@@ -33,7 +33,8 @@ export interface ChessSessionPendingPromotion {
 
 export interface UseChessSessionOptions {
   service: ChessService | null
-  playableSide?: ChessSide
+  /** Restrict interaction to one side, or `'both'` for local free play. */
+  playableSide?: ChessSide | 'both'
   /** Delay before auto-refreshing after a Black move while waiting for White. */
   whiteReplyRefreshDelayMs?: number
   /** Label sample/mock statistics in the UI. */
@@ -114,7 +115,7 @@ function statusMessage(
  * never optimistically applies moves or score changes.
  */
 export function useChessSession(options: UseChessSessionOptions) {
-  const playableSide: ChessSide = options.playableSide ?? 'black'
+  const playableSide: ChessSide | 'both' = options.playableSide ?? 'black'
   const whiteReplyRefreshDelayMs = options.whiteReplyRefreshDelayMs ?? 180
   const statsAreSample = options.statsAreSample ?? true
 
@@ -135,6 +136,18 @@ export function useChessSession(options: UseChessSessionOptions) {
   const statsUnavailable = ref(false)
   const noGame = ref(false)
   const lastError = ref<string | null>(null)
+
+  function interactionSide(): ChessSide | null {
+    if (!view.value.valid || view.value.isGameOver) {
+      return null
+    }
+
+    if (playableSide === 'both') {
+      return view.value.turn
+    }
+
+    return view.value.turn === playableSide ? playableSide : null
+  }
 
   let fetchGeneration = 0
   let whiteRefreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -306,9 +319,7 @@ export function useChessSession(options: UseChessSessionOptions) {
       && !submitting.value
       && !noGame.value
       && snapshot.value !== null
-      && view.value.valid
-      && !view.value.isGameOver
-      && view.value.turn === playableSide
+      && interactionSide() !== null
       && pendingPromotion.value === null
   }
 
@@ -319,8 +330,9 @@ export function useChessSession(options: UseChessSessionOptions) {
 
     lastError.value = null
 
+    const side = interactionSide()
     const pieceSide = engine.value.pieceColorOn(square)
-    if (pieceSide !== playableSide) {
+    if (!side || pieceSide !== side) {
       clearSelection()
       publish()
       return
@@ -338,12 +350,17 @@ export function useChessSession(options: UseChessSessionOptions) {
       return
     }
 
+    const side = interactionSide()
+    if (!side) {
+      return
+    }
+
     // Client-side legality check against the confirmed position — do not apply yet.
     const probe = createChessGameEngine({
       initialFen: snapshot.value.initialFen,
       history: snapshot.value.moves.map(move => move.san),
     })
-    const probeResult = probe.applyMove(intent, { onlySide: playableSide })
+    const probeResult = probe.applyMove(intent, { onlySide: side })
 
     if (!probeResult.ok && probeResult.reason === 'promotion-required') {
       pendingPromotion.value = {
@@ -477,7 +494,7 @@ export function useChessSession(options: UseChessSessionOptions) {
       return
     }
 
-    if (view.value.turn !== playableSide) {
+    if (interactionSide() === null) {
       clearSelection()
       publish({ message: 'Waiting for my next move.' })
       return
@@ -595,7 +612,7 @@ export function useChessSession(options: UseChessSessionOptions) {
       || noGame.value
       || !view.value.valid
       || view.value.isGameOver
-      || view.value.turn !== playableSide,
+      || interactionSide() === null,
     ),
     displayStats: computed(() =>
       statsUnavailable.value ? null : stats.value,
