@@ -20,15 +20,22 @@ Open the printed local URL. Theme preference follows the system by default, pers
 
 ### Chess section preview
 
-The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`). To preview the local interactive board:
+The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`). To preview the local interactive board and mock service:
 
 ```bash
 NUXT_PUBLIC_CHESS_MODE=mock pnpm dev
 ```
 
-In mock mode you can play Black against predefined White replies; moves stay in the browser and are never submitted as community play. Use the preview fixture controls to reset positions (promotion, castling, checkmate, and so on).
+In mock mode you can play Black against a deterministic in-memory mock (with predefined White replies). Moves stay in the browser and are never submitted as community play. Use the mock-only controls to:
 
-Do not enable `mock` or `live` for production deploys until the feature is approved for release. See `docs/Chess-Feature-PLAN.md`.
+- Refresh / retry after simulated failures
+- Queue stale, invalid, rate-limit, timeout, unavailable, and no-game responses
+- Reset board fixtures (promotion, castling, checkmate, and so on)
+- Override status / history panels for UI review
+
+`live` shows the section shell only; HTTP integration is deferred until Phase 7. Do not enable `mock` or `live` for production deploys until release approval.
+
+Operator notes, fixture map, mock→HTTP replacement steps, and the proposed API contract for backend review: `docs/chess-frontend-handoff.md`. Full phased plan: `docs/Chess-Feature-PLAN.md`.
 
 Chess piece SVGs under `public/images/chess/pieces/` are the Sashité Western set (CC0). Provenance is recorded in `docs/chess-pieces-NOTICE.txt`.
 

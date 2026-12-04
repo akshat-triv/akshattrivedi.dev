@@ -78,9 +78,11 @@ const legalCaptureSquares = computed(() =>
 const liveStatusModel = computed(() =>
   buildChessGameStatusModel({
     unavailable: !showPreviewNotice.value || session.noGame.value,
-    unavailableMessage: session.noGame.value
-      ? session.statusText.value
-      : chessSection.statusPlaceholder,
+    unavailableMessage: !showPreviewNotice.value
+      ? chessSection.statusPlaceholder
+      : session.noGame.value
+        ? session.statusText.value
+        : chessSection.statusPlaceholder,
     view: showPreviewNotice.value && !session.noGame.value
       ? session.view.value
       : null,
@@ -560,6 +562,7 @@ function queueFailure(failure: MockChessFailure) {
 }
 
 .chess__board-slot {
+  /* Width clamp + board aspect-ratio reserve space and limit layout shift. */
   width: min(100%, 28rem);
   margin-inline: auto;
 }
@@ -611,6 +614,7 @@ function queueFailure(failure: MockChessFailure) {
 
 .chess__fixture-button {
   margin: 0;
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -643,11 +647,18 @@ function queueFailure(failure: MockChessFailure) {
 
 .chess__chesscom-link {
   display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
+}
+
+.chess__chesscom-link:focus-visible {
+  outline: 0.18rem solid var(--color-focus);
+  outline-offset: 0.12rem;
 }
 
 .chess__chesscom-link:hover {

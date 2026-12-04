@@ -83,4 +83,13 @@ describe('ChessSection', () => {
     expect(history.findAll('[data-move-number]').length).toBeGreaterThan(20)
     expect(history.text()).toContain('Bb5')
   })
+
+  it('exposes a polite screen-reader announcer for mock session updates', async () => {
+    const wrapper = await mountSuspended(ChessSection)
+    await settleMockSession()
+
+    const announcer = wrapper.get('[data-testid="chess-announcer"]')
+    expect(announcer.attributes('aria-live')).toBe('polite')
+    expect(announcer.classes()).toContain('sr-only')
+  })
 })

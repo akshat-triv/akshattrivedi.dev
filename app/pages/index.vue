@@ -60,7 +60,7 @@ useHead({
     <HomeHighlightedArticles />
     <HomeAboutSection />
     <HomeJourneySection />
-    <ChessSection v-if="showChessSection" />
+    <LazyChessSection v-if="showChessSection" />
     <HomeContactSection />
   </div>
 </template>

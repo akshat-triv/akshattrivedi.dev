@@ -30,17 +30,28 @@ const options = computed(() =>
   }),
 )
 
-watch(() => props.open, (open) => {
-  if (!open || !import.meta.client) {
+function focusableControls(): HTMLButtonElement[] {
+  if (!dialogRef.value) {
+    return []
+  }
+
+  return Array.from(
+    dialogRef.value.querySelectorAll<HTMLButtonElement>('button:not([disabled])'),
+  )
+}
+
+function focusFirstControl() {
+  focusableControls()[0]?.focus()
+}
+
+watch(() => props.open, async (open) => {
+  if (!open || typeof document === 'undefined') {
     return
   }
 
-  nextTick(() => {
-    dialogRef.value
-      ?.querySelector<HTMLButtonElement>('[data-promotion]')
-      ?.focus()
-  })
-})
+  await nextTick()
+  focusFirstControl()
+}, { immediate: true })
 
 function onKeydown(event: KeyboardEvent) {
   if (!props.open) {
@@ -50,6 +61,33 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     event.preventDefault()
     emit('cancel')
+    return
+  }
+
+  if (event.key !== 'Tab') {
+    return
+  }
+
+  const focusables = focusableControls()
+  if (focusables.length === 0) {
+    return
+  }
+
+  const first = focusables[0]!
+  const last = focusables[focusables.length - 1]!
+  const active = document.activeElement
+
+  if (event.shiftKey) {
+    if (active === first || !dialogRef.value?.contains(active)) {
+      event.preventDefault()
+      last.focus()
+    }
+    return
+  }
+
+  if (active === last) {
+    event.preventDefault()
+    first.focus()
   }
 }
 </script>
@@ -149,6 +187,7 @@ function onKeydown(event: KeyboardEvent) {
   justify-items: center;
   gap: var(--space-2);
   margin: 0;
+  min-height: 2.75rem;
   padding: var(--space-3) var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -178,8 +217,10 @@ function onKeydown(event: KeyboardEvent) {
 
 .chess-promotion__cancel {
   display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   margin: 0;
-  padding: 0;
+  padding: var(--space-2) 0;
   border: 0;
   background: transparent;
   color: var(--color-link);
@@ -191,5 +232,11 @@ function onKeydown(event: KeyboardEvent) {
 .chess-promotion__cancel:focus-visible {
   outline: 0.18rem solid var(--color-focus);
   outline-offset: 0.12rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chess-promotion {
+    backdrop-filter: none;
+  }
 }
 </style>
