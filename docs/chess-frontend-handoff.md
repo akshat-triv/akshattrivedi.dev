@@ -1,6 +1,6 @@
 # Chess feature — frontend handoff
 
-Frontend Phases 0–8 are implemented. Phase 8 wires live Black move submission through the HTTP adapter to the owner-deployed Supabase Edge Function. Phase 9 production readiness docs and deploy wiring are in `docs/chess-release.md`. Production stays **disabled** until the owner sets repository vars/secrets and redeploys.
+Frontend Phases 0–9 are complete. Phase 8 wires live Black move submission through the HTTP adapter to the owner-deployed Supabase Edge Function. Phase 9 production readiness, rollback, and enablement notes are in `docs/chess-release.md`. Owner release gate confirmed 2026-12-05; production `live` is controlled by repository Actions vars/secrets at generate time.
 
 ## Modes
 
@@ -20,7 +20,7 @@ NUXT_PUBLIC_CHESS_MODE=live \
   pnpm dev
 ```
 
-Do **not** ship production with `mock` or `live` until release approval. CI/deploy defaults to `disabled` (`nuxt.config.ts` + workflow fallback). Optional Actions vars/secrets can enable `live` after approval — see `docs/chess-release.md`. Use staging test games for write testing — not production community games — until the owner authorizes otherwise.
+CI/deploy defaults to `disabled` when Actions vars are unset (`nuxt.config.ts` + workflow fallback). Owner-approved production enablement uses Actions vars/secrets for `live` — see `docs/chess-release.md`. Never set production mode to `mock`.
 
 ## Public runtime config (live)
 

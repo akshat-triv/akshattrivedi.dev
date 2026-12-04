@@ -1,18 +1,18 @@
 # Chess feature — production release and rollback
 
-Phase 9 controlled-release notes for **Your Move**. Frontend Phases 0–8 are implemented; production remains **disabled** until the owner explicitly enables it.
+Phase 9 controlled-release notes for **Your Move**. Frontend Phases 0–9 are complete. **Owner release gate confirmed 2026-12-05.**
 
-## Release gate (required)
+## Release gate
 
-Do **not** enable the public section until all of the following are true:
+| Requirement | Status |
+| --- | --- |
+| Staging multi-browser / concurrent-move checks with test games | Confirmed by owner 2026-12-05 |
+| Owner White replies, finish/archive, and new-game workflow | Confirmed by owner 2026-12-05 |
+| Privacy Policy chess / Supabase wording accepted (`content/privacy-policy.md` §4 and §8) | Confirmed by owner 2026-12-05 |
+| Backend open items accepted as known limitations or hardened (`requestId`, server rate limits, owner auth on `/game/new` and White `/game/move`) | Accepted as known limitations at release |
+| Explicit approval to set production `NUXT_PUBLIC_CHESS_MODE=live` and redeploy | Confirmed by owner 2026-12-05 |
 
-1. Staging multi-browser / concurrent-move checks are done with **test** games (not a live community game).
-2. Owner confirms White replies, game completion/archive, and new-game creation via the separate owner workflow.
-3. Privacy Policy wording for chess / Supabase is accepted (see `content/privacy-policy.md` §4 and §8).
-4. Backend open items are accepted as known limitations or hardened: `requestId` enforcement, server rate limits, owner auth on `/game/new` and White `/game/move`.
-5. Owner gives explicit approval to set production `NUXT_PUBLIC_CHESS_MODE=live` and redeploy.
-
-Do **not** submit test moves against a real community game without permission.
+Production enablement uses repository Actions variables/secrets (below). Prefer not to submit casual test moves against a live community game.
 
 ## Production configuration
 
@@ -100,11 +100,7 @@ The portfolio repository remains private / without an open-source LICENSE change
 
 `content/privacy-policy.md` already describes the optional chess feature: Supabase Edge Function + Postgres, move payloads and request metadata, infrastructure IP/logging for delivery and abuse prevention, no advertising profiles or accounts, and retention tied to provider policy plus operational need.
 
-Confirm before release:
-
-- Whether Edge Function / gateway logs retain anything beyond standard Supabase infrastructure logging.
-- That no additional anti-abuse stores (custom IP tables, etc.) were added without updating the policy.
-- That retention wording remains accurate (do not invent fixed chess retention periods).
+Owner confirmed the published privacy wording on 2026-12-05. Revisit this section if Edge Function logging, custom anti-abuse stores, or retention practices change.
 
 ## Post-release smoke checklist
 
