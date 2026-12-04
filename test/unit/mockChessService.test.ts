@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { CHESS_PREVIEW_MIDGAME_BLACK_FEN } from '../../app/data/chessPreviewFixtures'
 import { ChessServiceError } from '../../app/services/chess/chessService'
 import { createMockChessService } from '../../app/services/chess/mockChessService'
 
-const MIDGAME
-  = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3'
+const MIDGAME = CHESS_PREVIEW_MIDGAME_BLACK_FEN
 
 describe('createMockChessService', () => {
   it('returns an authoritative midgame snapshot and sample stats', async () => {
@@ -140,6 +140,6 @@ describe('createMockChessService', () => {
 
     const afterWhite = await service.flushWhiteReply()
     expect(afterWhite?.turn).toBe('black')
-    expect(afterWhite?.moves.map(move => move.san)).toContain('Bc4')
+    expect(afterWhite?.moves.map(move => move.san)).toContain('d3')
   })
 })

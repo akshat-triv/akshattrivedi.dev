@@ -5,7 +5,10 @@ import type {
   ChessPiecePromotion,
   SubmitBlackMove,
 } from '../../types/chess'
-import { chessPreviewWhiteReplies } from '../../data/chessPreviewFixtures'
+import {
+  CHESS_PREVIEW_MIDGAME_BLACK_FEN,
+  chessPreviewWhiteReplies,
+} from '../../data/chessPreviewFixtures'
 import {
   ChessServiceError,
   type ChessService,
@@ -53,9 +56,6 @@ export interface MockChessService extends ChessService {
   flushWhiteReply(): Promise<ChessGameSnapshot | null>
 }
 
-const DEFAULT_MIDGAME
-  = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3'
-
 const DEFAULT_STATS: ChessCumulativeStats = {
   whiteWins: 3,
   blackWins: 1,
@@ -102,7 +102,7 @@ export function createMockChessService(
   let statsRecordedForGame = false
 
   let engine: ChessGameEngine = createChessGameEngine({
-    initialFen: options.initialFen ?? DEFAULT_MIDGAME,
+    initialFen: options.initialFen ?? CHESS_PREVIEW_MIDGAME_BLACK_FEN,
     history: options.history,
   })
 
@@ -344,7 +344,7 @@ export function createMockChessService(
       revision = 1
 
       engine = createChessGameEngine({
-        initialFen: next.initialFen ?? DEFAULT_MIDGAME,
+        initialFen: next.initialFen ?? CHESS_PREVIEW_MIDGAME_BLACK_FEN,
         history: next.history,
       })
     },

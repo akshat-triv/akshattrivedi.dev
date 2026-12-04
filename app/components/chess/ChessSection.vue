@@ -414,12 +414,12 @@ function queueFailure(failure: MockChessFailure) {
             <div class="chess__fixture-list">
               <button
                 v-for="fixture in chessPreviewFixtureList"
-                :key="fixture.id"
+                :key="fixture.key"
                 type="button"
                 class="chess__fixture-button"
-                :class="{ 'chess__fixture-button--active': activeFixtureId === fixture.id }"
+                :class="{ 'chess__fixture-button--active': activeFixtureId === fixture.key }"
                 :data-fixture-id="fixture.id"
-                @click="loadFixture(fixture.id as ChessPreviewFixtureId)"
+                @click="loadFixture(fixture.key)"
               >
                 {{ fixture.label }}
               </button>

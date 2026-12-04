@@ -55,6 +55,23 @@ describe('ChessSection', () => {
     expect(link.text()).toContain(chessSection.chessComLabel)
   })
 
+  it('loads the starting preview fixture by object key without throwing', async () => {
+    const wrapper = await mountSuspended(ChessSection)
+    await settleMockSession()
+
+    await wrapper.get('[data-fixture-id="starting-black"]').trigger('click')
+    await settleMockSession()
+
+    const board = wrapper.get('[data-testid="chess-board-slot"] [data-testid="chess-board"]')
+    expect(board.attributes('data-fen-valid')).toBe('true')
+    expect(wrapper.find('[data-testid="chess-board-slot"] [data-square="e4"] [data-piece="wp"]').exists())
+      .toBe(true)
+    expect(wrapper.get('[data-testid="chess-status-message"]').text())
+      .toContain('Your move')
+    expect(wrapper.get('[data-fixture-id="starting-black"]').classes())
+      .toContain('chess__fixture-button--active')
+  })
+
   it('submits a Black move through the mock service and waits for White', async () => {
     const wrapper = await mountSuspended(ChessSection)
     await settleMockSession()
@@ -69,7 +86,7 @@ describe('ChessSection', () => {
     expect(wrapper.find('[data-square="f6"] [data-piece="bn"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('Nf6')
     // After mock White reply + refresh, Black can move again.
-    expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('Bc4')
+    expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('d3')
     expect(wrapper.get('[data-testid="chess-status-message"]').text())
       .toContain('Your move')
   })

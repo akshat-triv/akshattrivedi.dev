@@ -5,10 +5,12 @@ import {
   useChessGame,
   type UseChessGameReturn,
 } from '../../app/composables/useChessGame'
-import { chessPreviewFixtures } from '../../app/data/chessPreviewFixtures'
+import {
+  CHESS_PREVIEW_MIDGAME_BLACK_FEN,
+  chessPreviewFixtures,
+} from '../../app/data/chessPreviewFixtures'
 
-const MIDGAME_BLACK
-  = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3'
+const MIDGAME_BLACK = CHESS_PREVIEW_MIDGAME_BLACK_FEN
 
 async function mountGame(
   options: Parameters<typeof useChessGame>[0] = {},

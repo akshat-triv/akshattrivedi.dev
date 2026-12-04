@@ -6,9 +6,10 @@ import {
 } from '../../app/utils/chessGameEngine'
 import { chessFenFixtures } from '../../app/data/chessFixtures'
 
-/** Mid-game Italian after 1.e4 e5 2.Nf3 Nc6 — Black to move. */
-const MIDGAME_BLACK_TO_MOVE
-  = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3'
+import { CHESS_PREVIEW_MIDGAME_BLACK_FEN } from '../../app/data/chessPreviewFixtures'
+
+/** Italian after 1.e4 e5 2.Nf3 Nc6 3.Bc4 — Black to move. */
+const MIDGAME_BLACK_TO_MOVE = CHESS_PREVIEW_MIDGAME_BLACK_FEN
 
 describe('legalDestinationsFromMoves', () => {
   it('deduplicates promotion destinations and lists all promotion pieces', () => {

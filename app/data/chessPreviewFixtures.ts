@@ -11,6 +11,10 @@ export interface ChessPreviewFixture {
   options: ChessGameEngineOptions
 }
 
+/** Italian Game after 1.e4 e5 2.Nf3 Nc6 3.Bc4 — Black to move. */
+export const CHESS_PREVIEW_MIDGAME_BLACK_FEN
+  = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'
+
 export const chessPreviewFixtures = {
   startingBlack: {
     id: 'starting-black',
@@ -22,9 +26,9 @@ export const chessPreviewFixtures = {
   },
   midgameBlack: {
     id: 'midgame-black',
-    label: 'Italian — Black to move',
+    label: 'Italian — after 3.Bc4 (your move)',
     options: {
-      initialFen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3',
+      initialFen: CHESS_PREVIEW_MIDGAME_BLACK_FEN,
     },
   },
   promotion: {
@@ -73,9 +77,9 @@ export const chessPreviewFixtures = {
 
 export type ChessPreviewFixtureId = keyof typeof chessPreviewFixtures
 
-export const chessPreviewFixtureList: ChessPreviewFixture[] = Object.values(
-  chessPreviewFixtures,
-)
+export const chessPreviewFixtureList = (
+  Object.entries(chessPreviewFixtures) as [ChessPreviewFixtureId, ChessPreviewFixture][]
+).map(([key, fixture]) => ({ key, ...fixture }))
 
 /**
  * Preferred White SAN replies keyed by FEN after a Black move.
@@ -86,10 +90,10 @@ export const chessPreviewWhiteReplies: Record<string, string> = {
   'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2': 'Nf3',
   // After 1.e4 c5 → Nf3
   'rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2': 'Nf3',
-  // Italian: after …Nf6 → Bc4
-  'r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 3 4': 'Bc4',
-  // Italian: after …a6 → Bc4
-  'r1bqkbnr/1ppp1ppp/p1n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 4': 'Bc4',
+  // Italian after 3.Bc4 …Nf6 → d3
+  'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4': 'd3',
+  // Italian after 3.Bc4 …a6 → d3
+  'r1bqkbnr/1ppp1ppp/p1n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4': 'd3',
   // After Black O-O from castling fixture → O-O
   'r4rk1/8/8/8/8/8/8/R3K2R w KQ - 1 2': 'O-O',
   // After Black O-O-O → O-O

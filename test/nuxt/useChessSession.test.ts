@@ -5,10 +5,10 @@ import {
   useChessSession,
   type UseChessSessionReturn,
 } from '../../app/composables/useChessSession'
+import { CHESS_PREVIEW_MIDGAME_BLACK_FEN } from '../../app/data/chessPreviewFixtures'
 import { createMockChessService } from '../../app/services/chess/mockChessService'
 
-const MIDGAME
-  = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3'
+const MIDGAME = CHESS_PREVIEW_MIDGAME_BLACK_FEN
 
 async function mountSession(
   service = createMockChessService({
