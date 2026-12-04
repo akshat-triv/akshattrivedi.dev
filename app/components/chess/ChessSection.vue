@@ -114,6 +114,8 @@ const entranceClass = computed(() => {
           </div>
         </div>
       </div>
+
+      <ChessPieceFixture v-if="showPreviewNotice" />
     </div>
   </section>
 </template>

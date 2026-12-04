@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import ChessSection from '../../app/components/chess/ChessSection.vue'
 import { chessSection } from '../../app/data/chess'
+
+mockNuxtImport('useRuntimeConfig', () => {
+  return () => ({
+    app: {
+      baseURL: '/',
+    },
+    public: {
+      siteUrl: 'https://akshattrivedi.dev',
+      chessMode: 'mock',
+    },
+  })
+})
 
 describe('ChessSection', () => {
   it('renders the section shell with reserved board area and Chess.com link', async () => {
@@ -12,9 +24,13 @@ describe('ChessSection', () => {
     expect(wrapper.find('[data-testid="chess-section"]').exists()).toBe(true)
     expect(wrapper.get('#chess-heading').text()).toBe(chessSection.heading)
     expect(text).toContain(chessSection.lede)
+    expect(wrapper.get('[data-testid="chess-preview-notice"]').text())
+      .toContain(chessSection.previewNotice)
     expect(wrapper.get('[data-testid="chess-board"]').attributes('aria-label'))
       .toBe(chessSection.boardPlaceholderLabel)
     expect(wrapper.findAll('[data-square]')).toHaveLength(64)
+    expect(wrapper.find('[data-testid="chess-piece-fixture"]').exists()).toBe(true)
+    expect(wrapper.findAll('[data-testid="chess-piece"]')).toHaveLength(12)
     expect(wrapper.get('[data-testid="chess-status-panel"]').text())
       .toContain(chessSection.statusPlaceholder)
     expect(wrapper.get('[data-testid="chess-history-panel"]').text())

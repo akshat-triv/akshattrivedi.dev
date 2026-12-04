@@ -3,6 +3,8 @@ export interface ChessSectionCopy {
   lede: string
   previewNotice: string
   boardPlaceholderLabel: string
+  pieceFixtureHeading: string
+  pieceFixtureLede: string
   statusHeading: string
   statusPlaceholder: string
   historyHeading: string
@@ -24,8 +26,11 @@ export const chessSection = {
   lede:
     'When I\'m not writing code, you\'ll probably find me at a chessboard. I play White, and the visitors to this website collectively play Black. Make your move and come back to see how I respond.',
   previewNotice:
-    'Layout preview only. The board is not interactive yet, and results are not live.',
+    'Layout and piece-asset preview only. The board is not interactive yet, and results are not live.',
   boardPlaceholderLabel: 'Chessboard area reserved for the interactive board',
+  pieceFixtureHeading: 'Piece assets',
+  pieceFixtureLede:
+    'CC0 Sashité Western set — each of the 12 color and role combinations, shown on light and dark board tones.',
   statusHeading: 'Game status',
   statusPlaceholder: 'Status will appear here once the game is connected.',
   historyHeading: 'Moves',

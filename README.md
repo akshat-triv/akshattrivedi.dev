@@ -28,6 +28,8 @@ NUXT_PUBLIC_CHESS_MODE=mock pnpm dev
 
 Do not enable `mock` or `live` for production deploys until the feature is approved for release. See `docs/Chess-Feature-PLAN.md`.
 
+Chess piece SVGs under `public/images/chess/pieces/` are the Sashité Western set (CC0). Provenance is recorded in `docs/chess-pieces-NOTICE.txt`.
+
 ## Scripts
 
 | Script | Purpose |
