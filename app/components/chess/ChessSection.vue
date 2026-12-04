@@ -639,7 +639,7 @@ function queueFailure(failure: MockChessFailure) {
 
 .chess__board-slot {
   /* Width clamp + board aspect-ratio reserve space and limit layout shift. */
-  width: min(100%, 28rem);
+  width: min(100%, 32rem);
   margin-inline: auto;
 }
 
@@ -743,7 +743,7 @@ function queueFailure(failure: MockChessFailure) {
 
 @media (min-width: 48rem) {
   .chess__layout {
-    grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 32rem) minmax(0, 1fr);
     gap: var(--space-7);
   }
 

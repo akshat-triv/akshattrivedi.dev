@@ -600,7 +600,7 @@ defineExpose({
 
 .chess-board__piece {
   position: absolute;
-  inset: 6%;
+  inset: 3%;
   z-index: 0;
   display: grid;
   place-items: center;
@@ -615,8 +615,8 @@ defineExpose({
 .chess-board__drag-ghost {
   position: absolute;
   z-index: 20;
-  width: min(12cqi, 3.5rem);
-  height: min(12cqi, 3.5rem);
+  width: 11.75cqi;
+  height: 11.75cqi;
   pointer-events: none;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 0.35rem 0.55rem color-mix(in srgb, var(--color-text) 28%, transparent));
