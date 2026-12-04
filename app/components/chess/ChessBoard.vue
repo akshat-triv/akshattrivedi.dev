@@ -155,13 +155,29 @@ function squareTabIndex(squareId: ChessSquareId): number | undefined {
   return undefined
 }
 
-function squareAtPoint(clientX: number, clientY: number): ChessSquareId | null {
-  const board = boardRef.value
-  if (!board) {
+function boardRect(): DOMRect | null {
+  return boardRef.value?.getBoundingClientRect() ?? null
+}
+
+/** Convert viewport pointer coords to the board's local box for the drag ghost. */
+function pointerToBoardLocal(clientX: number, clientY: number): { x: number, y: number } | null {
+  const rect = boardRect()
+  if (!rect) {
     return null
   }
 
-  const rect = board.getBoundingClientRect()
+  return {
+    x: clientX - rect.left,
+    y: clientY - rect.top,
+  }
+}
+
+function squareAtPoint(clientX: number, clientY: number): ChessSquareId | null {
+  const rect = boardRect()
+  if (!rect) {
+    return null
+  }
+
   if (
     clientX < rect.left
     || clientX > rect.right
@@ -248,7 +264,7 @@ function onPointerDown(squareId: ChessSquareId, event: PointerEvent) {
     active: false,
     piece,
   }
-  dragPosition.value = { x: event.clientX, y: event.clientY }
+  dragPosition.value = pointerToBoardLocal(event.clientX, event.clientY)
 
   const target = event.currentTarget as HTMLElement | null
   target?.setPointerCapture?.(event.pointerId)
@@ -260,7 +276,7 @@ function onPointerMove(event: PointerEvent) {
     return
   }
 
-  dragPosition.value = { x: event.clientX, y: event.clientY }
+  dragPosition.value = pointerToBoardLocal(event.clientX, event.clientY)
 
   if (!drag.active) {
     const dx = event.clientX - drag.originX
@@ -468,6 +484,7 @@ defineExpose({
 }
 
 .chess-board--dragging {
+  overflow: visible;
   touch-action: none;
   cursor: grabbing;
 }
@@ -596,7 +613,7 @@ defineExpose({
 }
 
 .chess-board__drag-ghost {
-  position: fixed;
+  position: absolute;
   z-index: 20;
   width: min(12cqi, 3.5rem);
   height: min(12cqi, 3.5rem);
