@@ -37,6 +37,7 @@ describe('nuxt smoke', () => {
     expect(wrapper.text()).toContain('Blog')
     expect(wrapper.text()).toContain('Page content')
     expect(wrapper.text()).toMatch(/© \d{4} Akshat Trivedi/)
-    expect(wrapper.get('button').attributes('aria-label')).toMatch(/theme/i)
+    expect(wrapper.text()).toContain('Privacy Policy')
+    expect(wrapper.get('button[aria-label]').attributes('aria-label')).toMatch(/theme/i)
   })
 })

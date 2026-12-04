@@ -58,9 +58,9 @@ export default defineNuxtConfig({
           tagPosition: 'head',
         },
         {
-          key: 'umami',
-          src: 'https://cloud.umami.is/script.js',
-          defer: true,
+          'key': 'umami',
+          'src': 'https://cloud.umami.is/script.js',
+          'defer': true,
           'data-website-id': '90c820af-4b0e-40fc-868b-e36cb838cfd6',
         },
       ],
