@@ -30,6 +30,8 @@ Do not enable `mock` or `live` for production deploys until the feature is appro
 
 Chess piece SVGs under `public/images/chess/pieces/` are the Sashité Western set (CC0). Provenance is recorded in `docs/chess-pieces-NOTICE.txt`.
 
+`chess.js@1.4.0` (BSD-2-Clause) powers legal position snapshots for the board; retain the notice in `docs/chess-js-NOTICE.txt`.
+
 ## Scripts
 
 | Script | Purpose |

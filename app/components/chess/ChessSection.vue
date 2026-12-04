@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { chessSection } from '~/data/chess'
+import { chessFenFixtures } from '~/data/chessFixtures'
 import { isChessPreviewMode } from '~/utils/chessMode'
 
 const runtimeConfig = useRuntimeConfig()
@@ -8,6 +9,10 @@ const { prefersReducedMotion } = useReducedMotion()
 
 const showPreviewNotice = computed(() =>
   isChessPreviewMode(runtimeConfig.public.chessMode),
+)
+
+const boardFen = computed(() =>
+  showPreviewNotice.value ? chessFenFixtures.midgame : null,
 )
 
 const entranceClass = computed(() => {
@@ -52,7 +57,10 @@ const entranceClass = computed(() => {
           class="chess__board-slot"
           data-testid="chess-board-slot"
         >
-          <ChessBoard :label="chessSection.boardPlaceholderLabel" />
+          <ChessBoard
+            :label="chessSection.boardPlaceholderLabel"
+            :fen="boardFen"
+          />
         </div>
 
         <div class="chess__panel">
@@ -115,7 +123,7 @@ const entranceClass = computed(() => {
         </div>
       </div>
 
-      <ChessPieceFixture v-if="showPreviewNotice" />
+      <ChessPositionFixture v-if="showPreviewNotice" />
     </div>
   </section>
 </template>

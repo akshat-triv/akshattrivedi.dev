@@ -22,6 +22,7 @@ describe('package foundation', () => {
     expect(pkg.dependencies.sass).toBeTruthy()
     expect(pkg.dependencies['animate.css']).toBeTruthy()
     expect(pkg.dependencies['@nuxt/fonts']).toBeTruthy()
+    expect(pkg.dependencies['chess.js']).toBe('1.4.0')
     expect(pkg.devDependencies['@nuxt/eslint']).toBeTruthy()
     expect(pkg.devDependencies['@nuxt/test-utils']).toBeTruthy()
     expect(pkg.devDependencies.vitest).toBeTruthy()

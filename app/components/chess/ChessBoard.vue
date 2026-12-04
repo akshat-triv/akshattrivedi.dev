@@ -1,13 +1,32 @@
 <script setup lang="ts">
-import { createBlackFacingSquares } from '~/utils/chessBoard'
+import { createBlackFacingSquares, type ChessSquareId } from '~/utils/chessBoard'
+import { getChessPieceLabel, type ChessPieceCode } from '~/utils/chessPieces'
+import { createPositionSnapshot } from '~/utils/chessPosition'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   label?: string
+  /** FEN to render via chess.js. Invalid values fall back to an empty board. */
+  fen?: string | null
 }>(), {
   label: 'Chessboard',
+  fen: null,
 })
 
 const squares = createBlackFacingSquares()
+
+const snapshot = computed(() => createPositionSnapshot(props.fen))
+
+function pieceOn(squareId: ChessSquareId): ChessPieceCode | undefined {
+  return snapshot.value.pieces[squareId]
+}
+
+function squareLabel(squareId: ChessSquareId, piece: ChessPieceCode | undefined): string {
+  if (!piece) {
+    return squareId
+  }
+
+  return `${squareId} ${getChessPieceLabel(piece)}`
+}
 </script>
 
 <template>
@@ -16,6 +35,7 @@ const squares = createBlackFacingSquares()
     role="grid"
     :aria-label="label"
     data-testid="chess-board"
+    :data-fen-valid="snapshot.valid ? 'true' : 'false'"
   >
     <div
       v-for="square in squares"
@@ -25,7 +45,7 @@ const squares = createBlackFacingSquares()
       role="gridcell"
       :data-square="square.id"
       :data-tone="square.tone"
-      :aria-label="square.id"
+      :aria-label="squareLabel(square.id, pieceOn(square.id))"
     >
       <span
         v-if="square.rankLabel !== null"
@@ -37,6 +57,16 @@ const squares = createBlackFacingSquares()
         class="chess-board__coord chess-board__coord--file"
         aria-hidden="true"
       >{{ square.fileLabel }}</span>
+
+      <div
+        v-if="pieceOn(square.id)"
+        class="chess-board__piece"
+      >
+        <ChessPiece
+          :code="pieceOn(square.id)!"
+          decorative
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -72,6 +102,7 @@ const squares = createBlackFacingSquares()
 
 .chess-board__coord {
   position: absolute;
+  z-index: 1;
   font-size: clamp(0.5rem, 8cqi, 0.75rem);
   font-weight: 600;
   line-height: 1;
@@ -88,5 +119,14 @@ const squares = createBlackFacingSquares()
 .chess-board__coord--file {
   inset-block-end: 0.15em;
   inset-inline-end: 0.25em;
+}
+
+.chess-board__piece {
+  position: absolute;
+  inset: 6%;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
 </style>
