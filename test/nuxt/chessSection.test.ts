@@ -85,9 +85,9 @@ describe('ChessSection', () => {
 
     expect(wrapper.find('[data-square="f6"] [data-piece="bn"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="chess-history-panel"]').text()).toContain('Nf6')
-    // TEMP free-play: White auto-reply is off; after Black moves it is White's turn.
+    // Mock auto White reply + refresh leaves Black to move again.
     expect(wrapper.get('[data-testid="chess-status-message"]').text())
-      .toContain('Waiting for my next move')
+      .toContain('Your move')
     expect(wrapper.get('[data-testid="chess-board-slot"] [data-testid="chess-board"]')
       .attributes('data-disabled')).not.toBe('true')
   })

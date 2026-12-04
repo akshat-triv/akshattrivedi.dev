@@ -94,6 +94,13 @@ export default defineNuxtConfig({
       siteUrl: SITE_URL,
       // disabled | mock | live — production stays disabled until release approval.
       chessMode: 'disabled',
+      // Live HTTP adapter (Phase 7+). Example:
+      // https://<project-ref>.supabase.co/functions/v1/chess-server
+      chessApiBaseUrl: '',
+      // Publishable anon key only — never a service-role key.
+      chessApiAnonKey: '',
+      // Client polling while the live section is visible (0 disables).
+      chessPollIntervalMs: 30_000,
     },
   },
 

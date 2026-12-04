@@ -111,4 +111,64 @@ describe('useChessSession', () => {
     session.activateSquare('b1')
     expect(session.selectedSquare.value).toBeNull()
   })
+
+  it('keeps submissions disabled in read-only mode', async () => {
+    const service = createMockChessService({
+      latencyMs: 0,
+      autoReplyWhite: false,
+      initialFen: MIDGAME,
+    })
+
+    const state: { api?: UseChessSessionReturn } = {}
+    const Wrapper = defineComponent({
+      setup() {
+        state.api = useChessSession({
+          service,
+          playableSide: 'black',
+          allowSubmit: false,
+          statsAreSample: false,
+        })
+        return () => null
+      },
+    })
+
+    await mountSuspended(Wrapper)
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await nextTick()
+
+    const session = state.api!
+    expect(session.allowSubmit).toBe(false)
+    expect(session.canInteract()).toBe(false)
+    session.activateSquare('g8')
+    expect(session.selectedSquare.value).toBeNull()
+    session.submitMoveIntent({ from: 'g8', to: 'f6' })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(session.fen.value).toBe(MIDGAME)
+  })
+
+  it('clears selection when the authoritative game id changes', async () => {
+    const service = createMockChessService({
+      latencyMs: 0,
+      autoReplyWhite: false,
+      initialFen: MIDGAME,
+      gameId: 'game-a',
+    })
+    const { session } = await mountSession(service)
+
+    session.activateSquare('g8')
+    expect(session.selectedSquare.value).toBe('g8')
+
+    service.reset({
+      gameId: 'game-b',
+      initialFen: MIDGAME,
+      autoReplyWhite: false,
+      latencyMs: 0,
+    })
+    await session.refresh()
+    await nextTick()
+
+    expect(session.snapshot.value?.id).toBe('game-b')
+    expect(session.selectedSquare.value).toBeNull()
+  })
 })

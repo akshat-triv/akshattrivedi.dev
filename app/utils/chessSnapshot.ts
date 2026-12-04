@@ -1,10 +1,13 @@
 import type {
+  ChessCumulativeStats,
   ChessGameResult,
   ChessGameSnapshot,
   ChessMoveRecord,
+  ChessPiecePromotion,
   ChessSide,
   ChessSnapshotStatus,
 } from '../types/chess'
+import { CHESS_PROMOTIONS } from '../types/chess'
 import { chessGameResultFromStatus } from './chessGameInfo'
 import type { ChessGameEngine } from './chessGameEngine'
 
@@ -72,12 +75,23 @@ export function sanitizeChessGameSnapshot(value: unknown): ChessGameSnapshot | n
       return null
     }
 
+    const promotion = normalizePromotion(
+      'promotion' in entry ? entry.promotion : undefined,
+    )
+    if (
+      'promotion' in entry
+      && entry.promotion !== undefined
+      && promotion === undefined
+    ) {
+      return null
+    }
+
     moves.push({
       ply: entry.ply,
       san: entry.san,
       from: entry.from,
       to: entry.to,
-      promotion: entry.promotion,
+      ...(promotion ? { promotion } : {}),
     })
   }
 
@@ -92,6 +106,41 @@ export function sanitizeChessGameSnapshot(value: unknown): ChessGameSnapshot | n
     moves,
     updatedAt: raw.updatedAt,
   }
+}
+
+export function sanitizeChessStats(value: unknown): ChessCumulativeStats | null {
+  if (!value || typeof value !== 'object') {
+    return null
+  }
+
+  const raw = value as Partial<ChessCumulativeStats>
+  if (
+    !isNonNegativeInt(raw.whiteWins)
+    || !isNonNegativeInt(raw.blackWins)
+    || !isNonNegativeInt(raw.draws)
+  ) {
+    return null
+  }
+
+  return {
+    whiteWins: raw.whiteWins,
+    blackWins: raw.blackWins,
+    draws: raw.draws,
+  }
+}
+
+function isNonNegativeInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && Number.isInteger(value)
+}
+
+function normalizePromotion(value: unknown): ChessPiecePromotion | undefined {
+  if (typeof value !== 'string') {
+    return undefined
+  }
+
+  return (CHESS_PROMOTIONS as readonly string[]).includes(value)
+    ? value as ChessPiecePromotion
+    : undefined
 }
 
 function normalizeResult(value: unknown): ChessGameResult | null {

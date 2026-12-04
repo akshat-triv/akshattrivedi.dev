@@ -15,40 +15,69 @@ import {
   type ChessPreviewFixtureId,
 } from '~/data/chessPreviewFixtures'
 import {
+  createHttpChessService,
+  normalizeChessApiBaseUrl,
+} from '~/services/chess/httpChessService'
+import {
   createMockChessService,
   type MockChessFailure,
   type MockChessService,
 } from '~/services/chess/mockChessService'
+import type { ChessService } from '~/services/chess/chessService'
 import type { ChessMoveIntent, ChessPiecePromotion } from '~/types/chess'
 import type { ChessSquareId } from '~/utils/chessBoard'
 import { buildChessGameStatusModel } from '~/utils/chessGameInfo'
-import { isChessPreviewMode } from '~/utils/chessMode'
+import {
+  isChessLiveMode,
+  isChessPreviewMode,
+  parseChessMode,
+} from '~/utils/chessMode'
 
 const runtimeConfig = useRuntimeConfig()
 
 const { prefersReducedMotion } = useReducedMotion()
 
-const showPreviewNotice = computed(() =>
-  isChessPreviewMode(runtimeConfig.public.chessMode),
-)
+const chessMode = computed(() => parseChessMode(runtimeConfig.public.chessMode))
+const showPreviewNotice = computed(() => isChessPreviewMode(chessMode.value))
+const isLiveMode = computed(() => isChessLiveMode(chessMode.value))
 
-// TEMP: local board testing — play both sides; set false before committing/shipping.
-const TEMP_FREE_PLAY_BOTH_SIDES = true
+const liveApiBaseUrl = normalizeChessApiBaseUrl(runtimeConfig.public.chessApiBaseUrl)
+const liveAnonKey = typeof runtimeConfig.public.chessApiAnonKey === 'string'
+  ? runtimeConfig.public.chessApiAnonKey.trim()
+  : ''
+const configuredPollIntervalMs = Number(runtimeConfig.public.chessPollIntervalMs)
+const livePollIntervalMs = Number.isFinite(configuredPollIntervalMs) && configuredPollIntervalMs > 0
+  ? configuredPollIntervalMs
+  : 30_000
 
 const mockService: MockChessService | null = showPreviewNotice.value
   ? createMockChessService({
       latencyMs: 0,
       autoReplyDelayMs: 40,
-      autoReplyWhite: !TEMP_FREE_PLAY_BOTH_SIDES,
-      allowEitherSide: TEMP_FREE_PLAY_BOTH_SIDES,
+      autoReplyWhite: true,
+      allowEitherSide: false,
     })
   : null
 
+const liveService: ChessService | null = isLiveMode.value && liveApiBaseUrl
+  ? createHttpChessService({
+      baseUrl: liveApiBaseUrl,
+      anonKey: liveAnonKey || undefined,
+      allowSubmit: false,
+    })
+  : null
+
+const sessionService: ChessService | null = mockService ?? liveService
+const hasLiveService = computed(() => isLiveMode.value && liveService !== null)
+const usesSession = computed(() => showPreviewNotice.value || hasLiveService.value)
+
 const session = useChessSession({
-  service: mockService,
-  playableSide: TEMP_FREE_PLAY_BOTH_SIDES ? 'both' : 'black',
+  service: sessionService,
+  playableSide: 'black',
   whiteReplyRefreshDelayMs: 80,
-  statsAreSample: true,
+  statsAreSample: showPreviewNotice.value,
+  allowSubmit: showPreviewNotice.value,
+  pollIntervalMs: hasLiveService.value ? livePollIntervalMs : 0,
 })
 
 const activeFixtureId = ref<ChessPreviewFixtureId>('midgameBlack')
@@ -79,20 +108,27 @@ const legalCaptureSquares = computed(() =>
     : [],
 )
 
-const liveStatusModel = computed(() =>
-  buildChessGameStatusModel({
-    unavailable: !showPreviewNotice.value || session.noGame.value,
-    unavailableMessage: !showPreviewNotice.value
-      ? chessSection.statusPlaceholder
-      : session.noGame.value
-        ? session.statusText.value
+const liveStatusModel = computed(() => {
+  if (!usesSession.value) {
+    return buildChessGameStatusModel({
+      unavailable: true,
+      unavailableMessage: isLiveMode.value
+        ? 'Live chess API is not configured for this build.'
         : chessSection.statusPlaceholder,
-    view: showPreviewNotice.value && !session.noGame.value
-      ? session.view.value
-      : null,
-    message: showPreviewNotice.value ? session.statusText.value : null,
-  }),
-)
+      view: null,
+      message: null,
+    })
+  }
+
+  return buildChessGameStatusModel({
+    unavailable: session.noGame.value && !session.loading.value,
+    unavailableMessage: session.noGame.value
+      ? session.statusText.value
+      : chessSection.statusPlaceholder,
+    view: !session.noGame.value ? session.view.value : null,
+    message: session.statusText.value,
+  })
+})
 
 const statusModel = computed(() => {
   if (!showPreviewNotice.value || statusOverrideId.value === 'live') {
@@ -109,7 +145,7 @@ const statusModel = computed(() => {
 })
 
 const historyFixture = computed<ChessInfoHistoryFixture | null>(() => {
-  if (historyOverrideId.value === 'live') {
+  if (!showPreviewNotice.value || historyOverrideId.value === 'live') {
     return null
   }
 
@@ -117,7 +153,7 @@ const historyFixture = computed<ChessInfoHistoryFixture | null>(() => {
 })
 
 const historyMoves = computed(() => {
-  if (!showPreviewNotice.value) {
+  if (!usesSession.value) {
     return [] as string[]
   }
 
@@ -141,7 +177,7 @@ const historyEmptyMessage = computed(() =>
 )
 
 const scoreboardStats = computed(() =>
-  showPreviewNotice.value ? session.displayStats.value : null,
+  usesSession.value ? session.displayStats.value : null,
 )
 
 const mockFailureOptions: { id: string, label: string, failure: MockChessFailure }[] = [
@@ -208,8 +244,8 @@ async function loadFixture(id: ChessPreviewFixtureId) {
   historyOverrideId.value = 'live'
   mockService.reset({
     ...chessPreviewFixtures[id].options,
-    autoReplyWhite: !TEMP_FREE_PLAY_BOTH_SIDES,
-    allowEitherSide: TEMP_FREE_PLAY_BOTH_SIDES,
+    autoReplyWhite: true,
+    allowEitherSide: false,
     autoReplyDelayMs: 40,
     latencyMs: 0,
   })
@@ -225,7 +261,7 @@ function setHistoryOverride(id: ChessInfoHistoryFixtureId | 'live') {
 }
 
 async function onRefresh() {
-  if (!showPreviewNotice.value) {
+  if (!usesSession.value) {
     return
   }
 
@@ -264,9 +300,17 @@ function queueFailure(failure: MockChessFailure) {
       >
         {{ chessSection.previewNotice }}
       </p>
+      <p
+        v-else-if="isLiveMode"
+        class="chess__preview-notice"
+        data-testid="chess-live-notice"
+        role="status"
+      >
+        {{ chessSection.liveReadOnlyNotice }}
+      </p>
 
       <div
-        v-if="showPreviewNotice"
+        v-if="usesSession"
         class="sr-only"
         aria-live="polite"
         data-testid="chess-announcer"
@@ -297,6 +341,14 @@ function queueFailure(failure: MockChessFailure) {
               @cancel="onCancel"
             />
             <ChessBoard
+              v-else-if="hasLiveService"
+              :label="chessSection.boardPlaceholderLabel"
+              :fen="session.fen.value"
+              orientation="black"
+              :disabled="true"
+              :last-move="session.lastMove.value"
+            />
+            <ChessBoard
               v-else
               :label="chessSection.boardPlaceholderLabel"
             />
@@ -324,7 +376,7 @@ function queueFailure(failure: MockChessFailure) {
               :message="statusModel.message"
               :turn="statusModel.turn"
               :result="statusModel.result"
-              :announce="!showPreviewNotice || statusOverrideId !== 'live'"
+              :announce="!usesSession || (showPreviewNotice && statusOverrideId !== 'live')"
             />
           </div>
 
@@ -360,6 +412,30 @@ function queueFailure(failure: MockChessFailure) {
               :unavailable-message="chessSection.resultsPlaceholder"
               :sample-notice="chessSection.resultsSampleNotice"
             />
+          </div>
+
+          <div
+            v-if="hasLiveService"
+            class="chess__panel-block"
+            data-testid="chess-live-controls"
+          >
+            <h3 class="chess__panel-heading">
+              Live game
+            </h3>
+            <p class="chess__panel-copy">
+              Refresh to pull the latest community position and results. The board updates automatically while this section stays visible.
+            </p>
+            <div class="chess__fixture-list chess__fixture-list--compact">
+              <button
+                type="button"
+                class="chess__fixture-button"
+                data-testid="chess-live-refresh"
+                :disabled="session.refreshing.value"
+                @click="onRefresh"
+              >
+                {{ chessSection.refreshLabel }}
+              </button>
+            </div>
           </div>
 
           <div

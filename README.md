@@ -20,22 +20,28 @@ Open the printed local URL. Theme preference follows the system by default, pers
 
 ### Chess section preview
 
-The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`). To preview the local interactive board and mock service:
+The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`).
+
+**Mock (local interactive preview):**
 
 ```bash
 NUXT_PUBLIC_CHESS_MODE=mock pnpm dev
 ```
 
-In mock mode you can play Black against a deterministic in-memory mock (with predefined White replies). Moves stay in the browser and are never submitted as community play. Use the mock-only controls to:
+In mock mode you can play Black against a deterministic in-memory mock (with predefined White replies). Moves stay in the browser and are never submitted as community play. Use the mock-only controls to refresh / retry, queue simulated failures, reset board fixtures, and override status / history panels.
 
-- Refresh / retry after simulated failures
-- Queue stale, invalid, rate-limit, timeout, unavailable, and no-game responses
-- Reset board fixtures (promotion, castling, checkmate, and so on)
-- Override status / history panels for UI review
+**Live (Phase 7 read-only Supabase data):**
 
-`live` shows the section shell only; HTTP integration is deferred until Phase 7. Do not enable `mock` or `live` for production deploys until release approval.
+```bash
+NUXT_PUBLIC_CHESS_MODE=live \
+NUXT_PUBLIC_CHESS_API_BASE_URL="https://<project-ref>.supabase.co/functions/v1/chess-server" \
+NUXT_PUBLIC_CHESS_API_ANON_KEY="<publishable-anon-key>" \
+pnpm dev
+```
 
-Operator notes, fixture map, mock→HTTP replacement steps, and the proposed API contract for backend review: `docs/chess-frontend-handoff.md`. Full phased plan: `docs/Chess-Feature-PLAN.md`.
+Live mode fetches the current game and cumulative stats over HTTP. The board is read-only; Black move submission stays disabled until Phase 8. Optional: `NUXT_PUBLIC_CHESS_POLL_INTERVAL_MS` (default `30000`; set `0` to disable polling).
+
+Do not enable `mock` or `live` for production deploys until release approval. Operator notes: `docs/chess-frontend-handoff.md`. Full phased plan: `docs/Chess-Feature-PLAN.md`.
 
 Chess piece SVGs under `public/images/chess/pieces/` are the Sashité Western set (CC0). Provenance is recorded in `docs/chess-pieces-NOTICE.txt`.
 

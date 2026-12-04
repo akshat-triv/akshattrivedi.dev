@@ -39,6 +39,16 @@ export interface UseChessSessionOptions {
   whiteReplyRefreshDelayMs?: number
   /** Label sample/mock statistics in the UI. */
   statsAreSample?: boolean
+  /**
+   * When false, never submit moves (Phase 7 live read-only).
+   * Defaults to true when a service is provided.
+   */
+  allowSubmit?: boolean
+  /**
+   * Poll interval for live game/stats refresh while the section is visible.
+   * `0` or omitted disables polling.
+   */
+  pollIntervalMs?: number
 }
 
 function createRequestId(): string {
@@ -118,6 +128,8 @@ export function useChessSession(options: UseChessSessionOptions) {
   const playableSide: ChessSide | 'both' = options.playableSide ?? 'black'
   const whiteReplyRefreshDelayMs = options.whiteReplyRefreshDelayMs ?? 180
   const statsAreSample = options.statsAreSample ?? true
+  const allowSubmit = options.allowSubmit ?? true
+  const pollIntervalMs = Math.max(0, options.pollIntervalMs ?? 0)
 
   const service = shallowRef<ChessService | null>(options.service)
   const engine = shallowRef<ChessGameEngine>(createChessGameEngine())
@@ -138,7 +150,7 @@ export function useChessSession(options: UseChessSessionOptions) {
   const lastError = ref<string | null>(null)
 
   function interactionSide(): ChessSide | null {
-    if (!view.value.valid || view.value.isGameOver) {
+    if (!allowSubmit || !view.value.valid || view.value.isGameOver) {
       return null
     }
 
@@ -151,13 +163,52 @@ export function useChessSession(options: UseChessSessionOptions) {
 
   let fetchGeneration = 0
   let whiteRefreshTimer: ReturnType<typeof setTimeout> | null = null
+  let pollTimer: ReturnType<typeof setInterval> | null = null
   let pendingRequestId: string | null = null
+  let lastGameId: string | null = null
 
   function clearWhiteRefreshTimer() {
     if (whiteRefreshTimer !== null) {
       clearTimeout(whiteRefreshTimer)
       whiteRefreshTimer = null
     }
+  }
+
+  function clearPollTimer() {
+    if (pollTimer !== null) {
+      clearInterval(pollTimer)
+      pollTimer = null
+    }
+  }
+
+  function canPollNow(): boolean {
+    if (pollIntervalMs <= 0 || !service.value || !import.meta.client) {
+      return false
+    }
+
+    if (typeof document !== 'undefined' && document.hidden) {
+      return false
+    }
+
+    if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) {
+      return false
+    }
+
+    return true
+  }
+
+  function startPolling() {
+    clearPollTimer()
+    if (pollIntervalMs <= 0 || !service.value || !import.meta.client) {
+      return
+    }
+
+    pollTimer = setInterval(() => {
+      if (!canPollNow() || submitting.value) {
+        return
+      }
+      void refreshAll({ quiet: true })
+    }, pollIntervalMs)
   }
 
   function clearSelection() {
@@ -202,16 +253,24 @@ export function useChessSession(options: UseChessSessionOptions) {
     announce?: string
     clearError?: boolean
   }) {
+    const nextId = next?.id ?? null
+    const gameChanged = nextId !== lastGameId
+    lastGameId = nextId
+
     snapshot.value = next
     noGame.value = next === null
     if (meta?.clearError) {
       lastError.value = null
     }
     syncEngineFromSnapshot(next)
+    // Always clear selection/promotion on authoritative updates so a new game ID
+    // cannot keep stale history-derived UI or selected squares.
     clearSelection()
     dismissPromotion()
     publish({
-      announce: meta?.announce,
+      announce: meta?.announce ?? (gameChanged && next
+        ? 'A new community game is available.'
+        : undefined),
       message: meta?.clearError ? null : undefined,
     })
   }
@@ -249,7 +308,7 @@ export function useChessSession(options: UseChessSessionOptions) {
 
   async function refreshGame(
     generation = fetchGeneration,
-    options: { clearError?: boolean, announce?: string } = {},
+    options: { clearError?: boolean, announce?: string | false } = {},
   ) {
     if (!service.value) {
       applyAuthoritativeSnapshot(null, { clearError: true })
@@ -262,19 +321,24 @@ export function useChessSession(options: UseChessSessionOptions) {
       if (isStaleGeneration(generation)) {
         return
       }
+      const announce = options.announce === false
+        ? undefined
+        : options.announce ?? (next ? 'Game updated.' : 'No active game.')
       applyAuthoritativeSnapshot(next, {
         clearError: options.clearError ?? false,
-        announce: options.announce ?? (next ? 'Game updated.' : 'No active game.'),
+        announce,
       })
     }
     catch (error) {
       if (isStaleGeneration(generation)) {
         return
       }
-      lastError.value = chessServiceErrorMessage(error)
-      publish({
-        announce: lastError.value,
-      })
+      if (options.announce !== false) {
+        lastError.value = chessServiceErrorMessage(error)
+        publish({
+          announce: lastError.value,
+        })
+      }
     }
     finally {
       if (!isStaleGeneration(generation)) {
@@ -285,16 +349,22 @@ export function useChessSession(options: UseChessSessionOptions) {
     }
   }
 
-  async function refreshAll() {
+  async function refreshAll(options: { quiet?: boolean } = {}) {
     const generation = ++fetchGeneration
     clearWhiteRefreshTimer()
-    loading.value = snapshot.value === null
+    const quiet = options.quiet === true
+    if (!quiet) {
+      loading.value = snapshot.value === null
+      lastError.value = null
+    }
     refreshing.value = true
-    lastError.value = null
     publish()
 
     await Promise.all([
-      refreshGame(generation, { clearError: true }),
+      refreshGame(generation, {
+        clearError: !quiet,
+        announce: quiet ? false : undefined,
+      }),
       refreshStats(generation),
     ])
   }
@@ -314,7 +384,8 @@ export function useChessSession(options: UseChessSessionOptions) {
   }
 
   function canInteract(): boolean {
-    return Boolean(service.value)
+    return allowSubmit
+      && Boolean(service.value)
       && !loading.value
       && !submitting.value
       && !noGame.value
@@ -346,7 +417,7 @@ export function useChessSession(options: UseChessSessionOptions) {
   }
 
   async function submitToService(intent: ChessMoveIntent) {
-    if (!service.value || !snapshot.value || submitting.value) {
+    if (!allowSubmit || !service.value || !snapshot.value || submitting.value) {
       return
     }
 
@@ -568,25 +639,50 @@ export function useChessSession(options: UseChessSessionOptions) {
     await refreshAll()
   }
 
+  function onVisibilityOrNetworkChange() {
+    if (canPollNow()) {
+      startPolling()
+      return
+    }
+    clearPollTimer()
+  }
+
   onMounted(() => {
     if (service.value) {
-      void refreshAll()
+      void refreshAll().then(() => {
+        startPolling()
+      })
     }
     else {
       applyAuthoritativeSnapshot(null, { clearError: true })
       loading.value = false
       publish()
     }
+
+    if (import.meta.client && pollIntervalMs > 0) {
+      document.addEventListener('visibilitychange', onVisibilityOrNetworkChange)
+      window.addEventListener('online', onVisibilityOrNetworkChange)
+      window.addEventListener('offline', onVisibilityOrNetworkChange)
+    }
   })
 
   onBeforeUnmount(() => {
     clearWhiteRefreshTimer()
+    clearPollTimer()
     fetchGeneration += 1
+
+    if (import.meta.client && pollIntervalMs > 0) {
+      document.removeEventListener('visibilitychange', onVisibilityOrNetworkChange)
+      window.removeEventListener('online', onVisibilityOrNetworkChange)
+      window.removeEventListener('offline', onVisibilityOrNetworkChange)
+    }
   })
 
   return {
     playableSide,
     statsAreSample,
+    allowSubmit,
+    pollIntervalMs,
     snapshot: readonly(snapshot),
     stats: readonly(stats),
     view: readonly(view),

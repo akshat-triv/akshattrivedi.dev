@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_CHESS_MODE,
+  isChessLiveMode,
   isChessPreviewMode,
   isChessSectionVisible,
   parseChessMode,
@@ -31,5 +32,11 @@ describe('chessMode', () => {
     expect(isChessPreviewMode('mock')).toBe(true)
     expect(isChessPreviewMode('live')).toBe(false)
     expect(isChessPreviewMode('disabled')).toBe(false)
+  })
+
+  it('treats only live as live mode', () => {
+    expect(isChessLiveMode('live')).toBe(true)
+    expect(isChessLiveMode('mock')).toBe(false)
+    expect(isChessLiveMode('disabled')).toBe(false)
   })
 })

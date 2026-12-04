@@ -33,6 +33,9 @@ describe('package foundation', () => {
     expect(config).toContain('baseURL: APP_BASE_URL')
     expect(config).toContain('siteUrl: SITE_URL')
     expect(config).toContain('chessMode: \'disabled\'')
+    expect(config).toContain('chessApiBaseUrl:')
+    expect(config).toContain('chessApiAnonKey:')
+    expect(config).toContain('chessPollIntervalMs:')
     expect(config).toContain('ssr: true')
 
     const site = readFileSync(new URL('../../app/utils/site.ts', import.meta.url), 'utf8')

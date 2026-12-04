@@ -20,3 +20,7 @@ export function isChessSectionVisible(mode: unknown): boolean {
 export function isChessPreviewMode(mode: unknown): boolean {
   return parseChessMode(mode) === 'mock'
 }
+
+export function isChessLiveMode(mode: unknown): boolean {
+  return parseChessMode(mode) === 'live'
+}
