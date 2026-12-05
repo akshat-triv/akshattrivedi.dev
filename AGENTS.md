@@ -17,7 +17,7 @@ Prioritize simplicity, readability, performance, and long-term maintainability. 
 - Animate.css (`animate.css`) for purposeful CSS-based UI animations.
 - Static Site Generation (SSG) with Nuxt/Nitro.
 - GitHub Pages for hosting and GitHub Actions for deployment.
-- Supabase for future comments and newsletter subscriptions; not part of the initial release.
+- Supabase for live optional features (chess Edge Function today; Google auth, article claps and comments as a post-v1 feature). Newsletter subscriptions remain future work.
 - Package manager: **pnpm** (respect `pnpm-lock.yaml`; do not switch package managers without a reason).
 - Production site URL: **https://akshattrivedi.dev** with `app.baseURL: '/'`. Hosting constants live in `app/utils/site.ts` (`SITE_URL`, `APP_BASE_URL`). Keep `public/CNAME` as `akshattrivedi.dev` in sync with GitHub Pages custom domain settings (see README).
 
@@ -101,7 +101,7 @@ Use Nuxt Content to render each Markdown article at a stable URL, such as `/blog
 - Provide a table of contents for longer articles where appropriate, using content headings rather than duplicating them manually.
 - Handle long code blocks, tables, and images without causing horizontal page overflow.
 - Provide navigation back to the blog and a meaningful 404 for missing articles.
-- Do not include comments, comment placeholders, or other unfinished future features in v1.
+- Post-v1: article detail pages may include authenticated claps and comments per `docs/OAuth-Feature-Plan.md`. Do not leave unfinished placeholders; ship engagement UI only when wired to the agreed auth and API contracts.
 
 ## 6. Content Management
 
@@ -236,21 +236,27 @@ This website must run entirely on static hosting. Use SSR during the generation 
 - Check keyboard navigation, contrast, and responsive behavior in both color modes.
 - Verify that Three.js and Animate.css enhancements do not compromise static HTML, layout stability, interaction responsiveness, or accessibility. Test the homepage with reduced motion, WebGL unavailable, and on a representative mobile device.
 
-## 11. Future Release — Supabase Integration (Out of Scope for v1)
+## 11. Release status and follow-on features
 
-The following features are planned but must not be implemented in the initial release. Do not install the Supabase SDK, create database schemas, add environment variables, render placeholders, or add speculative abstraction layers for these features in v1.
+**v1 is live** on GitHub Pages at https://akshattrivedi.dev (static portfolio, blog, theme system, SEO, and the gated chess feature). New work builds on that baseline; do not regress SSG, themes, accessibility, or chess behavior.
 
-### Article Comments
+### Post-v1 — Google auth, article claps and comments (in progress)
 
-In a future release, integrate Supabase for storing, retrieving, and managing comments associated with individual blog articles. Use a stable article identifier, and address validation, moderation, spam prevention, and access controls when implementing the feature.
+See `docs/OAuth-Feature-Plan.md` (local/gitignored planning doc). Scope summary:
 
-### Newsletter Subscriptions
+- Google OAuth via Supabase Auth (provider-extensible foundation; Google only initially).
+- Authenticated article claps (one per user) and plain-text comments; articles remain publicly readable without an account.
+- Client-side Supabase JS + owner-deployed Deno/Express Edge Function; no Nuxt server runtime for engagement.
+- Shared publishable Supabase key with chess; service-role keys stay server-only.
+- Keep implementation on a local branch until the owner explicitly releases to production.
 
-In a future release, add a dedicated newsletter subscription feature section to the homepage. Integrate Supabase for storing and managing subscriptions. Design for consent, validation, duplicate handling, unsubscribe support, and abuse prevention. Email delivery, if needed, may require a separate service.
+### Newsletter Subscriptions (still future)
 
-### Future Architecture Constraints
+Do not implement newsletter subscription UI, schemas, or Supabase wiring until explicitly requested. Design later for consent, validation, duplicate handling, unsubscribe support, and abuse prevention. Email delivery, if needed, may require a separate service.
 
-Preserve static hosting where practical. Browser-side integration must use only public/publishable credentials and appropriately restrictive Row Level Security policies. Never expose privileged keys or administrative operations in the frontend. Use a trusted backend or Supabase Edge Functions for privileged operations when required. Keep dynamic comments and subscriptions independent of the static portfolio and Markdown publishing workflow.
+### Architecture constraints for dynamic features
+
+Preserve static hosting where practical. Browser-side integration must use only public/publishable credentials and appropriately restrictive Row Level Security policies. Never expose privileged keys or administrative operations in the frontend. Use a trusted backend or Supabase Edge Functions for privileged operations when required. Keep dynamic engagement and any future subscriptions independent of the static portfolio and Markdown publishing workflow.
 
 ## 12. Agent Workflow
 
@@ -263,7 +269,9 @@ Preserve static hosting where practical. Browser-side integration must use only 
 
 Maintain a short README with setup, development, Markdown publishing, generation, and deployment instructions. Update this file when agreed architectural decisions or scope change. Do not silently expand the release scope.
 
-## 13. Definition of Done for v1
+## 13. Definition of Done
+
+### v1 (shipped)
 
 - The homepage presents a polished portfolio (Hero → Highlighted Articles → About → Journey → Contact; optional gated Your Move between Journey and Contact), with highlighted articles immediately following the hero section and no Selected Projects section.
 - Portfolio information is grounded in the LinkedIn-generated resume and owner-approved details; Professional Journey lists Maersk roles only.
@@ -273,9 +281,16 @@ Maintain a short README with setup, development, Markdown publishing, generation
 - The website is responsive, keyboard-accessible, and usable on common modern browsers.
 - Public pages have appropriate SEO metadata, and all published article routes are statically generated.
 - Linting, type checking, relevant tests, and static generation pass; verify production output rather than relying only on the development server.
-- The generated site works on GitHub Pages, including direct links and repository base paths when applicable.
-- The code is straightforward, typed, maintainable, and free of unnecessary dependencies, comments, and unfinished future features.
-- Comments and newsletter subscriptions remain explicitly out of scope.
+- The generated site works on GitHub Pages at https://akshattrivedi.dev.
+- Newsletter subscriptions remain explicitly out of scope until requested.
+
+### Post-v1 auth and engagement (current)
+
+- Google sign-in, header auth controls, contextual auth modal, article claps and comments meet the acceptance gates in `docs/OAuth-Feature-Plan.md`.
+- Public articles remain readable without an account; chess behavior remains unchanged.
+- Static generation, themes, responsive layout, lint, typecheck and tests continue to pass.
+- No secrets in the client bundle; Edge Function source stays owner-deployed and gitignored as specified.
+- Do not push this feature to production until the owner explicitly approves release.
 
 ## 14. Reference Documentation
 

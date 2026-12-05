@@ -30,6 +30,9 @@ docs/chess-server.deploy.ts
 # Local pnpm store
 .pnpm-store
 
-# SEO plan
+# Local planning / owner-deployed sources (not required in git)
 docs/SEO-PLAN.md
 docs/Chess-Feature-PLAN.md
+docs/OAuth-Feature-Plan.md
+docs/OAuth-Feature-PLAN.md
+docs/article-engagement-edge-function.ts
