@@ -113,6 +113,7 @@ function onBackdropClick(event: MouseEvent) {
   background-color: var(--color-surface);
   color: var(--color-text);
   box-shadow: 0 1.25rem 3rem color-mix(in srgb, var(--color-text) 18%, transparent);
+  overflow: hidden;
 }
 
 .privacy-modal::backdrop {
