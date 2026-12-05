@@ -92,12 +92,19 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl: SITE_URL,
+      // Shared Supabase project URL (auth + Edge Functions host).
+      supabaseUrl: '',
+      // Shared publishable anon key — never a service-role key.
+      supabaseAnonKey: '',
+      // Article engagement Edge Function base, e.g.
+      // https://<project-ref>.supabase.co/functions/v1/article-engagement
+      engagementApiBaseUrl: '',
       // disabled | mock | live — production stays disabled until release approval.
       chessMode: 'disabled',
-      // Live HTTP adapter (Phase 7+). Example:
+      // Live HTTP adapter. Example:
       // https://<project-ref>.supabase.co/functions/v1/chess-server
       chessApiBaseUrl: '',
-      // Publishable anon key only — never a service-role key.
+      // Legacy chess-only publishable key; prefer supabaseAnonKey when set.
       chessApiAnonKey: '',
       // Client polling while the live section is visible (0 disables).
       chessPollIntervalMs: 30_000,
@@ -112,6 +119,7 @@ export default defineNuxtConfig({
       routes: [
         '/',
         '/blog',
+        '/auth/callback',
         '/sitemap.xml',
         '/robots.txt',
         '/rss.xml',

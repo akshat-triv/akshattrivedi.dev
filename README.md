@@ -18,6 +18,17 @@ pnpm dev
 
 Open the printed local URL. Theme preference follows the system by default, persists after an explicit toggle, and bootstraps without a flash of the wrong mode.
 
+### Google auth (local)
+
+Auth is inactive unless Supabase public values are set. Copy `.env.example` to `.env` and set:
+
+```bash
+NUXT_PUBLIC_SUPABASE_URL="https://<project-ref>.supabase.co"
+NUXT_PUBLIC_SUPABASE_ANON_KEY="<publishable-anon-key>"
+```
+
+Use the same publishable anon key as chess when both features are enabled. Register `http://localhost:3000/auth/callback` (and production `https://akshattrivedi.dev/auth/callback`) in the Supabase Auth redirect allowlist. Google OAuth remains in Testing with an allowlisted user list until publishing status changes. Header UI ships in a later phase; the callback route is `/auth/callback`.
+
 ### Chess section preview
 
 The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`).
@@ -34,12 +45,13 @@ In mock mode you can play Black against a deterministic in-memory mock (with pre
 
 ```bash
 NUXT_PUBLIC_CHESS_MODE=live \
+NUXT_PUBLIC_SUPABASE_URL="https://<project-ref>.supabase.co" \
+NUXT_PUBLIC_SUPABASE_ANON_KEY="<publishable-anon-key>" \
 NUXT_PUBLIC_CHESS_API_BASE_URL="https://<project-ref>.supabase.co/functions/v1/chess-server" \
-NUXT_PUBLIC_CHESS_API_ANON_KEY="<publishable-anon-key>" \
 pnpm dev
 ```
 
-Live mode fetches the current game and cumulative stats over HTTP and submits Black moves to the Edge Function when it is Black to move. Use staging test games for write testing. Optional: `NUXT_PUBLIC_CHESS_POLL_INTERVAL_MS` (default `30000`; set `0` to disable polling).
+Live mode fetches the current game and cumulative stats over HTTP and submits Black moves to the Edge Function when it is Black to move. Prefer `NUXT_PUBLIC_SUPABASE_ANON_KEY`; `NUXT_PUBLIC_CHESS_API_ANON_KEY` remains a fallback. Use staging test games for write testing. Optional: `NUXT_PUBLIC_CHESS_POLL_INTERVAL_MS` (default `30000`; set `0` to disable polling).
 
 Do not enable `mock` or `live` for production deploys until release approval. Operator notes: `docs/chess-frontend-handoff.md`. Production enablement and rollback: `docs/chess-release.md`. Full phased plan: `docs/Chess-Feature-PLAN.md`.
 
