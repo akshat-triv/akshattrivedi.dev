@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AuthIntentKind } from '~/utils/authIntent'
+import { PRIVACY_POLICY_PATH } from '~/utils/legalDocuments'
 
 const {
   authModalOpen,
@@ -12,8 +13,6 @@ const {
   closeAuthModal,
   clearError,
 } = useAuth()
-
-const { open: openPrivacyPolicy } = usePrivacyPolicy()
 
 const dialogRef = useTemplateRef<HTMLDialogElement>('dialogRef')
 const titleId = useId()
@@ -91,9 +90,13 @@ async function onProviderClick(providerId: string) {
   })
 }
 
-function onPrivacyClick() {
+function onPrivacyClick(event: MouseEvent) {
+  if (signingIn.value) {
+    event.preventDefault()
+    return
+  }
+
   close()
-  openPrivacyPolicy()
 }
 </script>
 
@@ -193,15 +196,16 @@ function onPrivacyClick() {
         </div>
 
         <p class="auth-modal__privacy">
-          <button
-            type="button"
+          <NuxtLink
+            :to="PRIVACY_POLICY_PATH"
             class="auth-modal__privacy-link"
             data-testid="auth-modal-privacy"
-            :disabled="signingIn"
+            :aria-disabled="signingIn || undefined"
+            :tabindex="signingIn ? -1 : undefined"
             @click="onPrivacyClick"
           >
             Privacy Policy
-          </button>
+          </NuxtLink>
         </p>
       </div>
     </div>
@@ -351,7 +355,12 @@ function onPrivacyClick() {
   text-underline-offset: 0.18em;
 }
 
-.auth-modal__privacy-link:hover:not(:disabled) {
+.auth-modal__privacy-link:hover:not([aria-disabled='true']) {
   color: var(--color-link);
+}
+
+.auth-modal__privacy-link[aria-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.7;
 }
 </style>

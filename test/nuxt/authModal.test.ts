@@ -1,7 +1,8 @@
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import AuthModal from '../../app/components/auth/Modal.vue'
+import { PRIVACY_POLICY_PATH } from '../../app/utils/legalDocuments'
 
 const authState = vi.hoisted(() => ({
   open: false,
@@ -13,7 +14,6 @@ const authState = vi.hoisted(() => ({
   beginSignIn: vi.fn(async () => true),
   closeAuthModal: vi.fn(),
   clearError: vi.fn(),
-  openPrivacy: vi.fn(),
 }))
 
 mockNuxtImport('useAuth', () => {
@@ -42,14 +42,6 @@ mockNuxtImport('useAuth', () => {
   }
 })
 
-mockNuxtImport('usePrivacyPolicy', () => {
-  return () => ({
-    open: authState.openPrivacy,
-    close: vi.fn(),
-    isOpen: ref(false),
-  })
-})
-
 describe('AuthModal', () => {
   it('shows contextual copy and starts Google sign-in from the provider button', async () => {
     authState.open = true
@@ -76,16 +68,18 @@ describe('AuthModal', () => {
     })
   })
 
-  it('opens the privacy policy and closes the auth modal', async () => {
+  it('links to the privacy policy page and closes the auth modal', async () => {
     authState.open = true
     authState.context = { kind: 'signup' }
-    authState.openPrivacy.mockClear()
+    authState.signingIn = false
     authState.closeAuthModal.mockClear()
 
     const wrapper = await mountSuspended(AuthModal)
-    await wrapper.get('[data-testid="auth-modal-privacy"]').trigger('click')
+    const privacyLink = wrapper.get('[data-testid="auth-modal-privacy"]')
 
+    expect(privacyLink.attributes('href')).toBe(PRIVACY_POLICY_PATH)
+
+    await privacyLink.trigger('click')
     expect(authState.closeAuthModal).toHaveBeenCalled()
-    expect(authState.openPrivacy).toHaveBeenCalled()
   })
 })

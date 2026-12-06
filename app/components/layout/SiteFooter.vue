@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import {
-  PRIVACY_POLICY_HASH_TARGET,
-  TERMS_OF_USE_HASH_TARGET,
+  PRIVACY_POLICY_PATH,
+  TERMS_OF_USE_PATH,
 } from '~/utils/legalDocuments'
 
 const year = new Date().getFullYear()
-const { open: openLegalDocument } = useLegalDocument()
 </script>
 
 <template>
@@ -19,22 +18,20 @@ const { open: openLegalDocument } = useLegalDocument()
         class="site-footer__legal"
         aria-label="Legal"
       >
-        <a
-          :href="PRIVACY_POLICY_HASH_TARGET"
+        <NuxtLink
+          :to="PRIVACY_POLICY_PATH"
           class="site-footer__legal-link"
           data-testid="privacy-policy-trigger"
-          @click="openLegalDocument('privacy-policy')"
         >
           Privacy Policy
-        </a>
-        <a
-          :href="TERMS_OF_USE_HASH_TARGET"
+        </NuxtLink>
+        <NuxtLink
+          :to="TERMS_OF_USE_PATH"
           class="site-footer__legal-link"
           data-testid="terms-of-use-trigger"
-          @click="openLegalDocument('terms-of-use')"
         >
           Terms of Use
-        </a>
+        </NuxtLink>
       </nav>
     </div>
   </footer>

@@ -13,6 +13,8 @@ describe('buildSitemapEntries', () => {
     expect(entries.map(entry => entry.loc)).toEqual([
       `${SITE_URL}/`,
       `${SITE_URL}/blog`,
+      `${SITE_URL}/privacy-policy`,
+      `${SITE_URL}/terms-of-use`,
       `${SITE_URL}/blog/building-reliable-vue-applications`,
       `${SITE_URL}/blog/static-sites-with-nuxt-content`,
     ])

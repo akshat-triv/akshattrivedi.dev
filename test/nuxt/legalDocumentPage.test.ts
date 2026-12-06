@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { LegalDocument } from '../../app/utils/legalDocuments'
-import LegalDocumentModal from '../../app/components/layout/LegalDocumentModal.vue'
+import LegalDocumentPage from '../../app/components/layout/LegalDocumentPage.vue'
 
 const fixturePrivacy: LegalDocument = {
   title: 'Privacy Policy',
@@ -27,34 +27,28 @@ const fixtureTerms: LegalDocument = {
   },
 }
 
-describe('LegalDocumentModal', () => {
-  it('renders privacy policy content when opened', async () => {
-    const wrapper = await mountSuspended(LegalDocumentModal, {
+describe('LegalDocumentPage', () => {
+  it('renders privacy policy content', async () => {
+    const wrapper = await mountSuspended(LegalDocumentPage, {
       props: {
-        open: true,
         documentId: 'privacy-policy',
         document: fixturePrivacy,
       },
     })
-    await nextTick()
 
-    const dialog = wrapper.get('[data-testid="legal-document-modal"]')
-    expect((dialog.element as HTMLDialogElement).open).toBe(true)
     expect(wrapper.get('[data-testid="legal-document-title"]').text()).toBe('Privacy Policy')
-    expect(dialog.text()).toMatch(/Umami/i)
+    expect(wrapper.get('[data-testid="legal-document-body"]').text()).toMatch(/Umami/i)
   })
 
-  it('renders terms of use content when selected', async () => {
-    const wrapper = await mountSuspended(LegalDocumentModal, {
+  it('renders terms of use content', async () => {
+    const wrapper = await mountSuspended(LegalDocumentPage, {
       props: {
-        open: true,
         documentId: 'terms-of-use',
         document: fixtureTerms,
       },
     })
-    await nextTick()
 
     expect(wrapper.get('[data-testid="legal-document-title"]').text()).toBe('Terms of Use')
-    expect(wrapper.get('[data-testid="legal-document-modal"]').text()).toMatch(/agree to these Terms/i)
+    expect(wrapper.get('[data-testid="legal-document-body"]').text()).toMatch(/agree to these Terms/i)
   })
 })

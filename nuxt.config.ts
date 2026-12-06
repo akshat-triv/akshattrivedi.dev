@@ -119,6 +119,8 @@ export default defineNuxtConfig({
       routes: [
         '/',
         '/blog',
+        '/privacy-policy',
+        '/terms-of-use',
         '/auth/callback',
         '/sitemap.xml',
         '/robots.txt',

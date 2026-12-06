@@ -5,9 +5,8 @@ import {
   getUserInitials,
 } from '~/utils/userDisplay'
 import {
-  PRIVACY_POLICY_HASH_TARGET,
-  TERMS_OF_USE_HASH_TARGET,
-  type LegalDocumentId,
+  PRIVACY_POLICY_PATH,
+  TERMS_OF_USE_PATH,
 } from '~/utils/legalDocuments'
 
 const {
@@ -18,7 +17,6 @@ const {
   signOut,
   signingIn,
 } = useAuth()
-const { open: openLegalDocument } = useLegalDocument()
 
 const displayName = computed(() => getUserDisplayName(user.value))
 const avatarUrl = computed(() => getUserAvatarUrl(user.value))
@@ -54,11 +52,6 @@ function closeMenu() {
 async function onSignOut() {
   closeMenu()
   await signOut()
-}
-
-function onLegalLinkClick(id: LegalDocumentId) {
-  closeMenu()
-  openLegalDocument(id)
 }
 
 function onAvatarError() {
@@ -217,24 +210,24 @@ onUnmounted(() => {
           aria-label="Legal"
           role="none"
         >
-          <a
-            :href="PRIVACY_POLICY_HASH_TARGET"
+          <NuxtLink
+            :to="PRIVACY_POLICY_PATH"
             class="auth-header__menu-legal-link"
             data-testid="auth-menu-privacy"
             role="menuitem"
-            @click="onLegalLinkClick('privacy-policy')"
+            @click="closeMenu"
           >
             Privacy Policy
-          </a>
-          <a
-            :href="TERMS_OF_USE_HASH_TARGET"
+          </NuxtLink>
+          <NuxtLink
+            :to="TERMS_OF_USE_PATH"
             class="auth-header__menu-legal-link"
             data-testid="auth-menu-terms"
             role="menuitem"
-            @click="onLegalLinkClick('terms-of-use')"
+            @click="closeMenu"
           >
             Terms of Use
-          </a>
+          </NuxtLink>
         </nav>
       </div>
     </div>

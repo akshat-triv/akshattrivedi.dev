@@ -21,7 +21,7 @@ export const DEFAULT_OG_IMAGE_HEIGHT = 1024
 
 export const SITE_LOCALE = 'en_IN'
 
-export const STATIC_PUBLIC_PATHS = ['/', '/blog'] as const
+export const STATIC_PUBLIC_PATHS = ['/', '/blog', '/privacy-policy', '/terms-of-use'] as const
 
 const SOCIAL_SHAREABLE_IMAGE_EXTENSION = /\.(avif|gif|jpe?g|png|webp)$/i
 

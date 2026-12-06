@@ -1,13 +1,3 @@
-<script setup lang="ts">
-const { activeId, isOpen: isLegalOpen, close: closeLegalDocument } = useLegalDocument()
-
-function onLegalOpenUpdate(isOpen: boolean) {
-  if (!isOpen) {
-    closeLegalDocument()
-  }
-}
-</script>
-
 <template>
   <div class="layout">
     <a
@@ -30,11 +20,6 @@ function onLegalOpenUpdate(isOpen: boolean) {
     <LayoutSiteFooter />
 
     <AuthModal />
-    <LayoutLegalDocumentModal
-      :open="isLegalOpen"
-      :document-id="activeId"
-      @update:open="onLegalOpenUpdate"
-    />
   </div>
 </template>
 
