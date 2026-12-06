@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const { isOpen: isPrivacyOpen } = usePrivacyPolicy()
+</script>
+
 <template>
   <div class="layout">
     <a
@@ -18,6 +22,9 @@
     </main>
 
     <LayoutSiteFooter />
+
+    <AuthModal />
+    <LayoutPrivacyPolicyModal v-model:open="isPrivacyOpen" />
   </div>
 </template>
 

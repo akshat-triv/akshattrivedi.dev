@@ -42,6 +42,12 @@ watch(open, (isOpen) => {
   if (dialog.open) {
     dialog.close()
   }
+}, { immediate: true })
+
+onMounted(() => {
+  if (open.value && dialogRef.value && !dialogRef.value.open) {
+    dialogRef.value.showModal()
+  }
 })
 
 function close() {

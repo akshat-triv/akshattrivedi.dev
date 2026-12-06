@@ -1,19 +1,6 @@
 <script setup lang="ts">
-import type { PrivacyPolicyDocument } from '~/utils/privacyPolicy'
-
-const props = defineProps<{
-  /**
-   * Test seam: inject privacy policy content for the modal.
-   */
-  privacyPolicy?: PrivacyPolicyDocument | null
-}>()
-
 const year = new Date().getFullYear()
-const isPrivacyOpen = ref(false)
-
-function openPrivacyPolicy() {
-  isPrivacyOpen.value = true
-}
+const { open: openPrivacyPolicy } = usePrivacyPolicy()
 </script>
 
 <template>
@@ -32,11 +19,6 @@ function openPrivacyPolicy() {
         Privacy Policy
       </button>
     </div>
-
-    <LayoutPrivacyPolicyModal
-      v-model:open="isPrivacyOpen"
-      v-bind="props.privacyPolicy !== undefined ? { policy: props.privacyPolicy } : {}"
-    />
   </footer>
 </template>
 

@@ -1,3 +1,4 @@
+import { computed } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import SiteHeader from '../../app/components/layout/SiteHeader.vue'
@@ -6,6 +7,16 @@ import { withBase } from '../utils/paths'
 
 const runtimeConfigState = vi.hoisted(() => ({
   chessMode: 'disabled' as 'disabled' | 'mock' | 'live',
+}))
+
+const authState = vi.hoisted(() => ({
+  ready: true,
+  isConfigured: true,
+  isAuthenticated: false,
+  signingIn: false,
+  user: null as null | { user_metadata?: Record<string, unknown> },
+  requestAuth: vi.fn(() => true),
+  signOut: vi.fn(async () => true),
 }))
 
 mockNuxtImport('useRuntimeConfig', () => {
@@ -22,14 +33,31 @@ mockNuxtImport('useRuntimeConfig', () => {
   })
 })
 
+mockNuxtImport('useAuth', () => {
+  return () => ({
+    ready: computed(() => authState.ready),
+    isConfigured: computed(() => authState.isConfigured),
+    isAuthenticated: computed(() => authState.isAuthenticated),
+    signingIn: computed(() => authState.signingIn),
+    user: computed(() => authState.user),
+    requestAuth: authState.requestAuth,
+    signOut: authState.signOut,
+  })
+})
+
 describe('SiteHeader', () => {
   it('links to home and blog and exposes an accessible theme toggle', async () => {
     runtimeConfigState.chessMode = 'disabled'
+    authState.ready = true
+    authState.isConfigured = true
+    authState.isAuthenticated = false
+    authState.requestAuth.mockClear()
+
     const wrapper = await mountSuspended(SiteHeader)
 
     const homeLinks = wrapper.findAll('a').filter(link => link.attributes('href') === withBase('/'))
     const blogLinks = wrapper.findAll('a').filter(link => link.attributes('href') === withBase('/blog'))
-    const themeToggle = wrapper.get('button')
+    const themeToggle = wrapper.get('[data-testid="theme-toggle"]')
 
     expect(homeLinks.length).toBeGreaterThanOrEqual(1)
     expect(homeLinks.some(link => /akshat trivedi/i.test(link.attributes('aria-label') ?? ''))).toBe(true)
@@ -37,23 +65,28 @@ describe('SiteHeader', () => {
     expect(blogLinks[0]?.text()).toBe('Blog')
     expect(wrapper.find('[data-testid="play-chess"]').exists()).toBe(false)
     expect(themeToggle.attributes('aria-label')).toMatch(/theme/i)
+    expect(wrapper.get('[data-testid="auth-sign-up"]').text()).toBe('Sign up')
   })
 
-  it('shows a Play chess control before the theme toggle when chess is enabled', async () => {
+  it('shows a Play chess control before auth and theme controls when chess is enabled', async () => {
     runtimeConfigState.chessMode = 'live'
+    authState.isAuthenticated = false
+
     const wrapper = await mountSuspended(SiteHeader)
 
     const playChess = wrapper.get('[data-testid="play-chess"]')
-    const themeToggle = wrapper.get('button')
+    const themeToggle = wrapper.get('[data-testid="theme-toggle"]')
 
     expect(playChess.text()).toContain('Play chess')
     expect(playChess.attributes('href')).toBe(`/#${CHESS_SECTION_ID}`)
 
     const actions = wrapper.get('.site-header__actions')
     const playIndex = actions.html().indexOf('data-testid="play-chess"')
-    const themeIndex = actions.html().indexOf('theme-toggle')
+    const authIndex = actions.html().indexOf('data-testid="auth-header-control"')
+    const themeIndex = actions.html().indexOf('data-testid="theme-toggle"')
     expect(playIndex).toBeGreaterThan(-1)
-    expect(themeIndex).toBeGreaterThan(playIndex)
+    expect(authIndex).toBeGreaterThan(playIndex)
+    expect(themeIndex).toBeGreaterThan(authIndex)
     expect(themeToggle.attributes('aria-label')).toMatch(/theme/i)
   })
 
@@ -76,5 +109,43 @@ describe('SiteHeader', () => {
     )
 
     section.remove()
+  })
+
+  it('opens auth via Sign up and shows an avatar menu when authenticated', async () => {
+    runtimeConfigState.chessMode = 'disabled'
+    authState.isAuthenticated = false
+    authState.requestAuth.mockClear()
+
+    const anonymous = await mountSuspended(SiteHeader)
+    await anonymous.get('[data-testid="auth-sign-up"]').trigger('click')
+    expect(authState.requestAuth).toHaveBeenCalledWith({ kind: 'signup' })
+
+    authState.isAuthenticated = true
+    authState.user = {
+      user_metadata: {
+        full_name: 'Ada Lovelace',
+        avatar_url: '',
+      },
+    }
+    authState.signOut.mockClear()
+
+    const signedIn = await mountSuspended(SiteHeader)
+    expect(signedIn.find('[data-testid="auth-sign-up"]').exists()).toBe(false)
+    expect(signedIn.text()).not.toContain('Ada Lovelace')
+    expect(signedIn.find('[data-testid="auth-account-menu"]').exists()).toBe(false)
+
+    await signedIn.get('[data-testid="auth-avatar-button"]').trigger('click')
+    expect(signedIn.get('[data-testid="auth-header-identity"]').text()).toContain('Ada Lovelace')
+    await signedIn.get('[data-testid="auth-sign-out"]').trigger('click')
+    expect(authState.signOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides auth controls until ready and configured', async () => {
+    authState.ready = false
+    authState.isConfigured = false
+    authState.isAuthenticated = false
+
+    const wrapper = await mountSuspended(SiteHeader)
+    expect(wrapper.find('[data-testid="auth-header-control"]').exists()).toBe(false)
   })
 })

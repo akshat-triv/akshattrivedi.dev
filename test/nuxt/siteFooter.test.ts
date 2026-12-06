@@ -1,27 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import type { PrivacyPolicyDocument } from '../../app/utils/privacyPolicy'
 import SiteFooter from '../../app/components/layout/SiteFooter.vue'
-
-const fixturePolicy: PrivacyPolicyDocument = {
-  title: 'Privacy Policy',
-  description: 'Learn how this website handles visitor information.',
-  path: '/privacy-policy',
-  body: {
-    type: 'minimark',
-    value: [
-      ['p', {}, 'This website uses Umami for privacy-focused analytics.'],
-    ],
-  },
-}
 
 describe('SiteFooter', () => {
   it('renders copyright and a privacy policy control without social profile links', async () => {
-    const wrapper = await mountSuspended(SiteFooter, {
-      props: {
-        privacyPolicy: fixturePolicy,
-      },
-    })
+    const wrapper = await mountSuspended(SiteFooter)
 
     expect(wrapper.text()).toMatch(/© \d{4} Akshat Trivedi/)
     expect(wrapper.get('[data-testid="privacy-policy-trigger"]').text()).toBe('Privacy Policy')
@@ -29,20 +12,15 @@ describe('SiteFooter', () => {
     expect(wrapper.html()).not.toMatch(/mailto:|@gmail\.com|@outlook\.com/i)
   })
 
-  it('opens the privacy policy modal with Nuxt Content markdown', async () => {
-    const wrapper = await mountSuspended(SiteFooter, {
-      props: {
-        privacyPolicy: fixturePolicy,
-      },
-    })
-    const trigger = wrapper.get('[data-testid="privacy-policy-trigger"]')
+  it('opens the shared privacy policy state when activated', async () => {
+    const { isOpen, close } = usePrivacyPolicy()
+    close()
 
-    await trigger.trigger('click')
+    const wrapper = await mountSuspended(SiteFooter)
+    await wrapper.get('[data-testid="privacy-policy-trigger"]').trigger('click')
     await nextTick()
 
-    const dialog = wrapper.get('dialog')
-    expect((dialog.element as HTMLDialogElement).open).toBe(true)
-    expect(dialog.text()).toContain('Privacy Policy')
-    expect(dialog.text()).toMatch(/Umami/i)
+    expect(isOpen.value).toBe(true)
+    close()
   })
 })

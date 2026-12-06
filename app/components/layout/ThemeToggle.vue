@@ -18,6 +18,7 @@ const label = computed(() => {
   <button
     type="button"
     class="theme-toggle"
+    data-testid="theme-toggle"
     :aria-label="label"
     :title="label"
     @click="cyclePreference"

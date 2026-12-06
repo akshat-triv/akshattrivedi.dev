@@ -140,6 +140,8 @@ function onPlayChessClick(event: MouseEvent) {
           <span class="site-header__play-chess-label">Play chess</span>
         </NuxtLink>
 
+        <AuthHeaderControl />
+
         <LayoutThemeToggle class="site-header__theme" />
       </div>
     </div>

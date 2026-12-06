@@ -17,13 +17,21 @@ import {
 import { APP_BASE_URL, normalizeSitePath } from '~/utils/site'
 import { resolveSupabasePublicConfig } from '~/utils/supabaseConfig'
 
+export interface AuthIntentOptions {
+  kind: AuthIntentKind
+  path?: string
+  articleId?: string
+}
+
 export interface BeginSignInOptions {
   provider?: Provider | string
-  intent?: {
-    kind: AuthIntentKind
-    path?: string
-    articleId?: string
-  }
+  intent?: AuthIntentOptions
+}
+
+export interface AuthModalContext {
+  kind: AuthIntentKind
+  path?: string
+  articleId?: string
 }
 
 export interface AuthCallbackResult {
@@ -67,6 +75,10 @@ export function useAuth() {
   const ready = useState<boolean>('auth-ready', () => false)
   const authError = useState<string | null>('auth-error', () => null)
   const signingIn = useState<boolean>('auth-signing-in', () => false)
+  const authModalOpen = useState<boolean>('auth-modal-open', () => false)
+  const authModalContext = useState<AuthModalContext>('auth-modal-context', () => ({
+    kind: 'signup',
+  }))
 
   const supabaseConfig = computed(() =>
     resolveSupabasePublicConfig(runtimeConfig.public),
@@ -85,10 +97,37 @@ export function useAuth() {
     authError.value = message
   }
 
+  const closeAuthModal = () => {
+    authModalOpen.value = false
+  }
+
+  /**
+   * Opens the shared auth modal for anonymous visitors. No-ops when already signed in.
+   * Does not start OAuth by itself — the modal's provider button calls `beginSignIn`.
+   */
+  const requestAuth = (options: AuthIntentOptions): boolean => {
+    if (isAuthenticated.value) {
+      return false
+    }
+
+    clearError()
+    authModalContext.value = {
+      kind: options.kind,
+      path: options.path,
+      articleId: options.articleId,
+    }
+    authModalOpen.value = true
+    return true
+  }
+
   const beginSignIn = async (options: BeginSignInOptions = {}): Promise<boolean> => {
     clearError()
 
     if (!import.meta.client) {
+      return false
+    }
+
+    if (signingIn.value) {
       return false
     }
 
@@ -104,10 +143,11 @@ export function useAuth() {
       return false
     }
 
+    const context = options.intent ?? authModalContext.value
     const intent = createAuthReturnIntent({
-      kind: options.intent?.kind ?? 'signup',
-      path: options.intent?.path ?? route.fullPath.split('#')[0] ?? '/',
-      articleId: options.intent?.articleId,
+      kind: context.kind ?? 'signup',
+      path: context.path ?? route.fullPath.split('#')[0] ?? '/',
+      articleId: context.articleId,
     })
 
     if (!intent) {
@@ -134,6 +174,7 @@ export function useAuth() {
         return false
       }
 
+      closeAuthModal()
       return true
     }
     catch (error: unknown) {
@@ -279,10 +320,14 @@ export function useAuth() {
     ready: readonly(ready),
     authError: readonly(authError),
     signingIn: readonly(signingIn),
+    authModalOpen,
+    authModalContext: readonly(authModalContext),
     isConfigured,
     isAuthenticated,
     providers,
     clearError,
+    requestAuth,
+    closeAuthModal,
     beginSignIn,
     signOut,
     completeOAuthCallback,
