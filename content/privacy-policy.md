@@ -1,9 +1,9 @@
 ---
 title: Privacy Policy
-description: Learn how this website handles visitor information and uses privacy-focused analytics.
+description: Learn how this website handles visitor information, optional Google sign-in, article engagement, and privacy-focused analytics.
 ---
 
-**Last updated: December 5, 2026**
+**Last updated: December 6, 2026**
 
 I respect your privacy. This website is my personal portfolio and technical blog, operated by Akshat Trivedi in India. Its purpose is to share my work, technical articles, projects, and professional experience.
 
@@ -32,9 +32,15 @@ For further information, see [Umami's documentation](https://docs.umami.is/docs/
 
 ## 2. Cookies and local storage
 
-This website does not use analytics cookies. Browser storage may be used to remember functional preferences, such as your selected light or dark theme.
+This website does not use analytics cookies. Browser storage may be used for functional preferences and, when you choose to sign in, session continuity.
 
-These preferences are intended to improve your browsing experience, not to identify you or track your activity across websites. You can clear locally stored preferences through your browser settings.
+Specifically, the browser may store:
+
+- Your selected light or dark theme preference (local storage).
+- A Supabase Auth session after you sign in with Google, so you remain signed in across visits until you sign out or the session expires (local storage managed by the Supabase client).
+- A short-lived, single-use return intent in `sessionStorage` when you start sign-in from a specific action (for example returning to an article after Google redirects). That intent records only a safe internal path and action type such as signup, clap, or comment. It does **not** store access tokens, refresh tokens, or passwords.
+
+These preferences and session values are intended to improve your browsing experience and complete the action you started, not to track you across unrelated websites. You can clear locally stored data through your browser settings, and you can sign out from the site header when signed in.
 
 ## 3. Website hosting and security
 
@@ -46,47 +52,86 @@ GitHub handles this information in accordance with its own [Privacy Statement](h
 
 When the optional **Your Move** section is enabled, your browser may request the current shared game and cumulative results, and may submit Black moves, through a Supabase-hosted API (Edge Function and Postgres database).
 
-That service processes the technical information needed to operate the shared game, such as request metadata and move payloads (for example the selected squares and revision checks). The public site does not create a chess account for you. Infrastructure providers such as [Supabase](https://supabase.com/) may also process IP addresses and request logs for delivery, security, and abuse prevention, according to their own policies. I do not intentionally store visitor IP addresses in the chess game database for profiling.
+That service processes the technical information needed to operate the shared game, such as request metadata and move payloads (for example the selected squares and revision checks). The public site does not create a chess account for you, and **chess does not require Google sign-in**. Infrastructure providers such as [Supabase](https://supabase.com/) may also process IP addresses and request logs for delivery, security, and abuse prevention, according to their own policies. I do not intentionally store visitor IP addresses in the chess game database for profiling.
 
 I do not use chess feature requests to build advertising profiles, track you across unrelated websites, or intentionally collect your name, email address, or other directly identifying information through this feature. No account is required to view the board or attempt a community move.
 
 For further information, see [Supabase's Privacy Policy](https://supabase.com/privacy).
 
-## 5. Contact and communications
+## 5. Google accounts, article claps, and comments
+
+Reading articles, viewing clap totals, and reading comments does **not** require an account. Sign-in is optional and is used only when you choose to clap or comment, or when you select **Sign up** in the site header.
+
+### What happens when you sign in
+
+If you continue with Google:
+
+- Authentication is handled by [Google](https://policies.google.com/privacy) and [Supabase Auth](https://supabase.com/privacy).
+- I receive identity information needed to operate your account, typically including a stable user identifier and profile metadata such as your display name and profile picture URL provided by Google.
+- Your email address may be available to the authentication system for account administration. **Email addresses are not shown publicly** next to claps or comments on this website.
+
+Continuing with Google creates an account on first successful sign-in if one does not already exist. There is no separate registration form on this site.
+
+### Public profile information
+
+When you clap or comment while signed in:
+
+- Your **display name** and **profile picture** (when available from Google profile metadata) may appear publicly next to your comments.
+- If no profile picture is available, the site may show initials derived from your display name.
+- Aggregate clap counts are public. Individual clap ownership is not listed as a public directory of users.
+
+Comments are stored as plain text. They are displayed as escaped text and are not rendered as HTML.
+
+### Processors
+
+Google (identity provider) and Supabase (authentication, database, and Edge Functions) process information for this feature. Their own privacy policies apply to their services.
+
+### Account deletion and Google access
+
+- You may request deletion of your account and related personal information by emailing the contact address in section 13. Clap ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
+- You can also revoke this site's access to your Google account from your Google Account permissions settings. Revoking access does not by itself delete engagement records already stored for this website; contact me if you also want those records removed.
+
+## 6. Contact and communications
 
 If you voluntarily contact me by email or through a linked professional platform, I may receive information you choose to share, such as your name, email address, and message.
 
 I use that information to respond to your enquiry and, where relevant, continue the conversation. I do not intentionally add your contact information to marketing lists without your permission.
 
-## 6. Legal bases for processing
+## 7. Legal bases for processing
 
-Where applicable data protection law requires a legal basis, I rely on legitimate interests for necessary website operation, security, privacy-conscious audience measurement, and operating the optional shared chess feature, where permitted and where those interests are not overridden by your rights. I process correspondence to respond to your requests and may process information to comply with legal obligations.
+Where applicable data protection law requires a legal basis, I rely on:
 
-Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time.
+- **Legitimate interests** for necessary website operation, security, privacy-conscious audience measurement, and operating the optional shared chess feature, where permitted and where those interests are not overridden by your rights.
+- **Consent / contract performance** (as applicable) when you choose to create an account with Google and use authenticated features such as claps and comments.
+- Processing correspondence to respond to your requests, and processing information where needed to comply with legal obligations.
 
-## 7. Sharing and international processing
+Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time, including by signing out, requesting account deletion, or revoking Google access as described above.
+
+## 8. Sharing and international processing
 
 I do not sell or rent visitor information, or share it for targeted advertising.
 
-Information may be processed by hosting, analytics, and chess-feature service providers for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
+Information may be processed by hosting, analytics, authentication, and feature service providers — including GitHub, Umami, Google, and Supabase — for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
 
 The website and its service providers may process information outside your country of residence. Where applicable, international transfers of personal information are subject to the safeguards required by relevant data protection law.
 
-## 8. Data retention
+## 9. Data retention
 
 Analytics records are retained for **6 months**, subject to the configured retention settings and any applicable backup or legal retention requirements.
 
+Auth accounts and engagement data (clap ownership and comments) are retained while your account remains active and for as long as reasonably necessary to operate the feature, address abuse or security issues, or comply with legal obligations. After account deletion, clap ownership is removed; comments may remain in anonymized form as described in section 5.
+
 Information received through correspondence is retained for as long as reasonably necessary to address the enquiry, maintain relevant records, or comply with legal obligations. Infrastructure logs and chess-feature operational data are retained according to the relevant provider's policies and the technical needs of the shared game.
 
-## 9. External links
+## 10. External links
 
-This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), Chess.com, and technical documentation.
+This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), Chess.com, Google (for sign-in), and technical documentation.
 
 Once you follow an external link, the destination website's own privacy practices apply. I do not control the information collected by those websites and encourage you to review their respective privacy policies.
 
-## 10. Your privacy choices and rights
+## 11. Your privacy choices and rights
 
-You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build.
+You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences and sessions. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build. You can read articles without signing in; clap and comment only if you choose to create an account.
 
 Depending on the laws applicable to you, you may also have the right to request access to, correction of, or deletion of personal information; restrict or object to certain processing; withdraw consent; request portability of eligible data; or raise a complaint with the relevant data protection authority.
 
@@ -94,13 +139,13 @@ Because standard website analytics are not linked to your name or email address,
 
 To exercise your applicable rights or raise a privacy concern, please use the contact details below.
 
-## 11. Changes to this policy
+## 12. Changes to this policy
 
 I may update this Privacy Policy as the website, its features, or applicable privacy requirements change. The latest version will be available on this page, with the date of the most recent update shown at the top.
 
-## 12. Contact
+## 13. Contact
 
-If you have questions about this Privacy Policy, how information is handled, or your privacy rights, please contact:
+If you have questions about this Privacy Policy, how information is handled, or your privacy rights — including account deletion requests — please contact:
 
 **Akshat Trivedi**  
 Email: **akshattriv.iit@gmail.com**

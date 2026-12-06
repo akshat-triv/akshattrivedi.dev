@@ -309,13 +309,13 @@ function onPrivacyClick() {
   padding-inline: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background-color: var(--color-bg);
+  /* Neutral control: keep Google "G" mark colors unchanged; label uses theme text. */
+  background-color: var(--color-surface);
   color: var(--color-text);
   font-weight: 600;
   transition:
     background-color var(--motion-duration) var(--motion-ease),
-    border-color var(--motion-duration) var(--motion-ease),
-    color var(--motion-duration) var(--motion-ease);
+    border-color var(--motion-duration) var(--motion-ease);
 }
 
 .auth-modal__provider-icon {
@@ -325,9 +325,8 @@ function onPrivacyClick() {
 }
 
 .auth-modal__provider:hover:not(:disabled) {
-  border-color: var(--color-accent);
-  background-color: var(--color-accent-muted);
-  color: var(--color-accent);
+  border-color: var(--color-text-muted);
+  background-color: var(--color-bg);
 }
 
 .auth-modal__provider:disabled {

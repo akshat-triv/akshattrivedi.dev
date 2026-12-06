@@ -18,16 +18,19 @@ pnpm dev
 
 Open the printed local URL. Theme preference follows the system by default, persists after an explicit toggle, and bootstraps without a flash of the wrong mode.
 
-### Google auth (local)
+### Google auth and article engagement (local)
 
-Auth is inactive unless Supabase public values are set. Copy `.env.example` to `.env` and set:
+Auth and live engagement are inactive unless Supabase public values are set. Copy `.env.example` to `.env` and set:
 
 ```bash
 NUXT_PUBLIC_SUPABASE_URL="https://<project-ref>.supabase.co"
 NUXT_PUBLIC_SUPABASE_ANON_KEY="<publishable-anon-key>"
+NUXT_PUBLIC_ENGAGEMENT_API_BASE_URL="https://<project-ref>.supabase.co/functions/v1/article-engagement"
 ```
 
-Use the same publishable anon key as chess when both features are enabled. Register `http://localhost:3000/auth/callback` (and production `https://akshattrivedi.dev/auth/callback`) in the Supabase Auth redirect allowlist. Google OAuth remains in Testing with an allowlisted user list until publishing status changes. Header UI ships in a later phase; the callback route is `/auth/callback`.
+Use the same publishable anon key as chess when both features are enabled. Register `http://localhost:3000/auth/callback` (and production `https://akshattrivedi.dev/auth/callback`) in the Supabase Auth redirect allowlist. Google OAuth remains in Testing with an allowlisted user list until publishing status changes. The callback route is `/auth/callback`.
+
+Operator notes (schema, Edge Function deploy, production enablement, adding providers): `docs/OAuth-Tutorial.md`. Keep production release gated until explicit owner approval.
 
 ### Chess section preview
 
