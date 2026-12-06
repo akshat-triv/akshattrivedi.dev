@@ -15,8 +15,6 @@ image:
   alt: 'Cover graphic for ten modern CSS capabilities that make interfaces smarter and more interactive'
 ---
 
-CSS has evolved far beyond colours, margins, Flexbox, and Grid. Here are 10 modern CSS capabilities that can make your applications smarter, more responsive, and surprisingly interactive—often without writing a single line of JavaScript.
-
 If you've been writing CSS for a few years, you probably think you know most of what it can do.
 
 You know Flexbox, CSS Grid, transitions, pseudo-elements, media queries, and perhaps a few clever tricks with `calc()`.
@@ -26,8 +24,6 @@ But CSS has been evolving at an incredible pace. Browsers now offer capabilities
 The interesting part? Many of these features are already supported by modern browsers and are suitable for real-world applications.
 
 Let's explore 10 CSS features and UI/UX techniques that deserve a place in every frontend developer's toolkit.
-
-Originally published on [Medium](https://levelup.gitconnected.com/10-modern-css-tricks-that-will-blow-your-mind-and-make-your-ui-feel-10x-better-f2b5238d244d) in [Level Up Coding](https://levelup.gitconnected.com/).
 
 ## 1. `:has()` — The Parent Selector We've Been Waiting For
 
