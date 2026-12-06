@@ -100,4 +100,36 @@ describe('createHttpEngagementService', () => {
       code: 'unauthorized',
     } satisfies Partial<EngagementServiceError>)
   })
+
+  it('POSTs a comment body with the user access token', async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({
+      comment: {
+        id: 'c1',
+        body: 'Hello',
+        createdAt: '2026-12-06T00:00:00.000Z',
+        updatedAt: null,
+        author: { displayName: 'Ada', avatarUrl: null },
+        isMine: true,
+      },
+    }, { status: 201 }))
+
+    const service = createHttpEngagementService({
+      baseUrl: 'https://example.supabase.co/functions/v1/article-engagement',
+      anonKey: 'anon-test-key',
+      fetch: fetchMock as typeof fetch,
+    })
+
+    await expect(
+      service.createComment('demo', 'Hello', 'user.jwt.token'),
+    ).resolves.toMatchObject({
+      id: 'c1',
+      body: 'Hello',
+      isMine: true,
+    })
+
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(String(url)).toContain('/api/articles/demo/comments')
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(String(init?.body))).toEqual({ body: 'Hello' })
+  })
 })

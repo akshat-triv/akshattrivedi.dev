@@ -8,7 +8,10 @@ export type {
   ClapMutationResult,
   EngagementService,
   GetEngagementOptions,
+  PublicComment,
 } from '../../types/engagement'
+
+export { COMMENT_MAX_LENGTH, COMMENT_PAGE_SIZE } from '../../types/engagement'
 
 export class EngagementServiceError extends Error {
   readonly code: EngagementServiceErrorCode

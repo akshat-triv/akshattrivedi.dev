@@ -173,13 +173,7 @@ useHead({
       placement="footer"
     />
 
-    <section
-      id="comments"
-      class="article-page__comments"
-      data-testid="article-comments"
-      aria-label="Comments"
-      tabindex="-1"
-    />
+    <BlogComments :slug="engagementSlug" />
 
     <BlogRelatedArticles
       :tags="tags"
@@ -273,13 +267,6 @@ useHead({
 .article-body {
   min-width: 0;
   margin-block-end: var(--space-5);
-}
-
-.article-page__comments {
-  scroll-margin-block-start: var(--header-offset);
-  min-height: 1px;
-  margin-block-end: var(--space-6);
-  outline: none;
 }
 
 .article-body :deep(> :first-child) {

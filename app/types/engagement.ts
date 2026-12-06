@@ -40,6 +40,13 @@ export interface ClapMutationResult {
   clapped: boolean
 }
 
+export const COMMENT_MAX_LENGTH = 500
+export const COMMENT_PAGE_SIZE = 20
+
+export interface CommentMutationResult {
+  comment: PublicComment
+}
+
 export interface EngagementServiceErrorOptions {
   code: EngagementServiceErrorCode
   message: string
@@ -55,4 +62,12 @@ export interface EngagementService {
   getEngagement(slug: string, options?: GetEngagementOptions): Promise<ArticleEngagement>
   getMyClap(slug: string, accessToken: string): Promise<boolean>
   setClap(slug: string, clapped: boolean, accessToken: string): Promise<ClapMutationResult>
+  createComment(slug: string, body: string, accessToken: string): Promise<PublicComment>
+  editComment(
+    slug: string,
+    commentId: string,
+    body: string,
+    accessToken: string,
+  ): Promise<PublicComment>
+  deleteComment(slug: string, commentId: string, accessToken: string): Promise<void>
 }

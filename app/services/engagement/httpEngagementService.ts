@@ -6,6 +6,7 @@ import type {
   GetEngagementOptions,
   PublicComment,
 } from '../../types/engagement'
+import { COMMENT_MAX_LENGTH } from '../../types/engagement'
 import { encodeEngagementSlugParam, toEngagementSlug } from '../../utils/engagementSlug'
 import {
   EngagementServiceError,
@@ -209,7 +210,82 @@ export function createHttpEngagementService(
 
       return result
     },
+
+    async createComment(
+      slug: string,
+      body: string,
+      accessToken: string,
+    ): Promise<PublicComment> {
+      assertCommentBody(body)
+      const encoded = encodeEngagementSlugParam(slug)
+      const { data } = await requestJson(
+        'POST',
+        `/api/articles/${encoded}/comments`,
+        {
+          accessToken,
+          body: { body: body.trim() },
+        },
+      )
+      return requireCommentPayload(data)
+    },
+
+    async editComment(
+      slug: string,
+      commentId: string,
+      body: string,
+      accessToken: string,
+    ): Promise<PublicComment> {
+      assertCommentBody(body)
+      const encoded = encodeEngagementSlugParam(slug)
+      const { data } = await requestJson(
+        'PATCH',
+        `/api/articles/${encoded}/comments/${encodeURIComponent(commentId)}`,
+        {
+          accessToken,
+          body: { body: body.trim() },
+        },
+      )
+      return requireCommentPayload(data)
+    },
+
+    async deleteComment(
+      slug: string,
+      commentId: string,
+      accessToken: string,
+    ): Promise<void> {
+      const encoded = encodeEngagementSlugParam(slug)
+      await requestJson(
+        'DELETE',
+        `/api/articles/${encoded}/comments/${encodeURIComponent(commentId)}`,
+        { accessToken },
+      )
+    },
   }
+}
+
+function assertCommentBody(body: string): void {
+  const trimmed = body.trim()
+  if (trimmed.length < 1 || trimmed.length > COMMENT_MAX_LENGTH) {
+    throw new EngagementServiceError({
+      code: 'invalid_request',
+      message: `Comment must be between 1 and ${COMMENT_MAX_LENGTH} characters.`,
+    })
+  }
+}
+
+function requireCommentPayload(data: unknown): PublicComment {
+  const comment = data && typeof data === 'object' && 'comment' in data
+    ? sanitizeOneComment((data as { comment: unknown }).comment)
+    : sanitizeOneComment(data)
+
+  if (!comment) {
+    throw new EngagementServiceError({
+      code: 'unavailable',
+      message: 'The engagement service returned an invalid comment.',
+    })
+  }
+
+  return comment
 }
 
 export function normalizeEngagementApiBaseUrl(value: unknown): string {
@@ -293,48 +369,55 @@ function sanitizeComments(value: unknown): PublicComment[] {
 
   const out: PublicComment[] = []
   for (const item of value) {
-    if (!item || typeof item !== 'object') {
-      continue
+    const parsed = sanitizeOneComment(item)
+    if (parsed) {
+      out.push(parsed)
     }
-    const row = item as Record<string, unknown>
-    const id = typeof row.id === 'string' ? row.id : ''
-    const body = typeof row.body === 'string' ? row.body : ''
-    const createdAt = typeof row.createdAt === 'string'
-      ? row.createdAt
-      : typeof row.created_at === 'string'
-        ? row.created_at
-        : ''
-    if (!id || !createdAt) {
-      continue
-    }
+  }
+  return out
+}
 
-    const authorRaw = row.author && typeof row.author === 'object'
-      ? row.author as Record<string, unknown>
-      : null
-    const displayName = typeof authorRaw?.displayName === 'string'
-      && authorRaw.displayName.trim()
-      ? authorRaw.displayName.trim()
-      : 'Deleted user'
-    const avatarUrl = typeof authorRaw?.avatarUrl === 'string'
-      && /^https?:\/\//i.test(authorRaw.avatarUrl)
-      ? authorRaw.avatarUrl
-      : null
-
-    out.push({
-      id,
-      body,
-      createdAt,
-      updatedAt: typeof row.updatedAt === 'string'
-        ? row.updatedAt
-        : typeof row.updated_at === 'string'
-          ? row.updated_at
-          : null,
-      author: { displayName, avatarUrl },
-      isMine: Boolean(row.isMine),
-    })
+function sanitizeOneComment(value: unknown): PublicComment | null {
+  if (!value || typeof value !== 'object') {
+    return null
   }
 
-  return out
+  const row = value as Record<string, unknown>
+  const id = typeof row.id === 'string' ? row.id : ''
+  const body = typeof row.body === 'string' ? row.body : ''
+  const createdAt = typeof row.createdAt === 'string'
+    ? row.createdAt
+    : typeof row.created_at === 'string'
+      ? row.created_at
+      : ''
+  if (!id || !createdAt) {
+    return null
+  }
+
+  const authorRaw = row.author && typeof row.author === 'object'
+    ? row.author as Record<string, unknown>
+    : null
+  const displayName = typeof authorRaw?.displayName === 'string'
+    && authorRaw.displayName.trim()
+    ? authorRaw.displayName.trim()
+    : 'Deleted user'
+  const avatarUrl = typeof authorRaw?.avatarUrl === 'string'
+    && /^https?:\/\//i.test(authorRaw.avatarUrl)
+    ? authorRaw.avatarUrl
+    : null
+
+  return {
+    id,
+    body,
+    createdAt,
+    updatedAt: typeof row.updatedAt === 'string'
+      ? row.updatedAt
+      : typeof row.updated_at === 'string'
+        ? row.updated_at
+        : null,
+    author: { displayName, avatarUrl },
+    isMine: Boolean(row.isMine),
+  }
 }
 
 function toNonNegativeInt(value: unknown): number | null {

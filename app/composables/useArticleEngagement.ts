@@ -1,5 +1,6 @@
-import type { EngagementService } from '~/services/engagement/engagementService'
+import type { EngagementService, PublicComment } from '~/services/engagement/engagementService'
 import {
+  COMMENT_MAX_LENGTH,
   engagementServiceErrorMessage,
   isEngagementServiceError,
 } from '~/services/engagement/engagementService'
@@ -25,7 +26,14 @@ interface ArticleEngagementStore {
   clapped: boolean
   errorMessage: string | null
   mutating: boolean
-  pendingClapHandled: boolean
+  pendingPostLoginHandled: boolean
+  comments: PublicComment[]
+  commentsPage: number
+  commentsHasMore: boolean
+  commentsLoadingMore: boolean
+  commentMutating: boolean
+  commentError: string | null
+  focusComposer: boolean
 }
 
 export interface UseArticleEngagementOptions {
@@ -46,13 +54,20 @@ function createStore(): ArticleEngagementStore {
     clapped: false,
     errorMessage: null,
     mutating: false,
-    pendingClapHandled: false,
+    pendingPostLoginHandled: false,
+    comments: [],
+    commentsPage: 1,
+    commentsHasMore: false,
+    commentsLoadingMore: false,
+    commentMutating: false,
+    commentError: null,
+    focusComposer: false,
   }
 }
 
 /**
- * Client-side article clap/comment counts and clap mutations.
- * Shared per slug via `useState` so header + footer engagement bars stay in sync.
+ * Client-side article clap/comment counts, clap mutations, and comments.
+ * Shared per slug via `useState` so header + footer bars and comments stay in sync.
  */
 export function useArticleEngagement(options: UseArticleEngagementOptions) {
   const runtimeConfig = useRuntimeConfig()
@@ -100,13 +115,21 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
   const accessToken = computed(() => session.value?.access_token ?? null)
 
   const returnPath = computed(() => {
-    const fromRoute = route.fullPath.split('#')[0] ?? slug.value
-    return fromRoute.startsWith('/') ? fromRoute : slug.value
+    const fromRoute = route.fullPath.split('#')[0] ?? `/blog/${slug.value}`
+    return fromRoute.startsWith('/') ? fromRoute : `/blog/${slug.value}`
   })
 
   function requestClapAuth(): void {
     requestAuth({
       kind: 'clap',
+      path: returnPath.value,
+      articleId: slug.value,
+    })
+  }
+
+  function requestCommentAuth(): void {
+    requestAuth({
+      kind: 'comment',
       path: returnPath.value,
       articleId: slug.value,
     })
@@ -131,15 +154,20 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
 
     store.value.status = 'loading'
     store.value.errorMessage = null
+    store.value.commentError = null
 
     const loadPromise = (async () => {
       try {
         const engagement = await service.value.getEngagement(slug.value, {
           accessToken: accessToken.value,
+          page: 1,
         })
         store.value.claps = engagement.claps
         store.value.commentCount = engagement.commentCount
         store.value.clapped = Boolean(engagement.clapped)
+        store.value.comments = engagement.comments
+        store.value.commentsPage = engagement.page
+        store.value.commentsHasMore = engagement.hasMore
         store.value.status = 'ready'
       }
       catch (error) {
@@ -153,6 +181,37 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
 
     loadPromises.set(slug.value, loadPromise)
     await loadPromise
+  }
+
+  async function loadMoreComments(): Promise<void> {
+    if (!import.meta.client
+      || store.value.commentsLoadingMore
+      || !store.value.commentsHasMore) {
+      return
+    }
+
+    store.value.commentsLoadingMore = true
+    store.value.commentError = null
+
+    try {
+      const nextPage = store.value.commentsPage + 1
+      const engagement = await service.value.getEngagement(slug.value, {
+        accessToken: accessToken.value,
+        page: nextPage,
+      })
+      const existingIds = new Set(store.value.comments.map(comment => comment.id))
+      const appended = engagement.comments.filter(comment => !existingIds.has(comment.id))
+      store.value.comments = [...store.value.comments, ...appended]
+      store.value.commentsPage = engagement.page
+      store.value.commentsHasMore = engagement.hasMore
+      store.value.commentCount = engagement.commentCount
+    }
+    catch (error) {
+      store.value.commentError = engagementServiceErrorMessage(error)
+    }
+    finally {
+      store.value.commentsLoadingMore = false
+    }
   }
 
   async function setClapped(desired: boolean): Promise<boolean> {
@@ -211,8 +270,111 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
     return setClapped(!store.value.clapped)
   }
 
-  async function applyPendingClapIntent(): Promise<void> {
-    if (!import.meta.client || store.value.pendingClapHandled) {
+  async function createComment(body: string): Promise<boolean> {
+    if (!import.meta.client || store.value.commentMutating) {
+      return false
+    }
+
+    if (!isAuthenticated.value || !accessToken.value) {
+      requestCommentAuth()
+      return false
+    }
+
+    const trimmed = body.trim()
+    if (trimmed.length < 1 || trimmed.length > COMMENT_MAX_LENGTH) {
+      store.value.commentError
+        = `Comment must be between 1 and ${COMMENT_MAX_LENGTH} characters.`
+      return false
+    }
+
+    store.value.commentMutating = true
+    store.value.commentError = null
+
+    try {
+      const comment = await service.value.createComment(
+        slug.value,
+        trimmed,
+        accessToken.value,
+      )
+      store.value.comments = [comment, ...store.value.comments]
+      store.value.commentCount += 1
+      return true
+    }
+    catch (error) {
+      store.value.commentError = engagementServiceErrorMessage(error)
+      if (isEngagementServiceError(error) && error.code === 'unauthorized') {
+        requestCommentAuth()
+      }
+      return false
+    }
+    finally {
+      store.value.commentMutating = false
+    }
+  }
+
+  async function editComment(commentId: string, body: string): Promise<boolean> {
+    if (!import.meta.client || store.value.commentMutating || !accessToken.value) {
+      return false
+    }
+
+    const trimmed = body.trim()
+    if (trimmed.length < 1 || trimmed.length > COMMENT_MAX_LENGTH) {
+      store.value.commentError
+        = `Comment must be between 1 and ${COMMENT_MAX_LENGTH} characters.`
+      return false
+    }
+
+    store.value.commentMutating = true
+    store.value.commentError = null
+
+    try {
+      const updated = await service.value.editComment(
+        slug.value,
+        commentId,
+        trimmed,
+        accessToken.value,
+      )
+      store.value.comments = store.value.comments.map(comment =>
+        comment.id === commentId ? updated : comment,
+      )
+      return true
+    }
+    catch (error) {
+      store.value.commentError = engagementServiceErrorMessage(error)
+      return false
+    }
+    finally {
+      store.value.commentMutating = false
+    }
+  }
+
+  async function deleteComment(commentId: string): Promise<boolean> {
+    if (!import.meta.client || store.value.commentMutating || !accessToken.value) {
+      return false
+    }
+
+    store.value.commentMutating = true
+    store.value.commentError = null
+
+    try {
+      await service.value.deleteComment(slug.value, commentId, accessToken.value)
+      store.value.comments = store.value.comments.filter(
+        comment => comment.id !== commentId,
+      )
+      store.value.commentCount = Math.max(0, store.value.commentCount - 1)
+      return true
+    }
+    catch (error) {
+      store.value.commentError = engagementServiceErrorMessage(error)
+      return false
+    }
+    finally {
+      store.value.commentMutating = false
+    }
+  }
+
+  async function applyPendingPostLoginAction(): Promise<void> {
+    if (!import.meta.client || store.value.pendingPostLoginHandled) {
       return
     }
 
@@ -221,17 +383,25 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
     }
 
     const action = consumePostLoginAction(window.sessionStorage)
-    store.value.pendingClapHandled = true
+    store.value.pendingPostLoginHandled = true
 
-    if (!action || action.kind !== 'clap') {
+    if (!action || toEngagementSlug(action.articleId) !== slug.value) {
       return
     }
 
-    if (toEngagementSlug(action.articleId) !== slug.value) {
+    if (action.kind === 'clap') {
+      await setClapped(true)
       return
     }
 
-    await setClapped(true)
+    if (action.kind === 'comment') {
+      scrollToComments()
+      store.value.focusComposer = true
+    }
+  }
+
+  function clearFocusComposer(): void {
+    store.value.focusComposer = false
   }
 
   function scrollToComments(): void {
@@ -258,7 +428,7 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
   onMounted(() => {
     void (async () => {
       await refresh()
-      await applyPendingClapIntent()
+      await applyPendingPostLoginAction()
     })()
   })
 
@@ -279,10 +449,11 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
         }
         await refresh()
         if (becameAuthenticated) {
-          await applyPendingClapIntent()
+          await applyPendingPostLoginAction()
         }
         else {
           store.value.clapped = false
+          store.value.focusComposer = false
         }
       })()
     }
@@ -296,10 +467,23 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
     clapped: computed(() => store.value.clapped),
     errorMessage: computed(() => store.value.errorMessage),
     mutating: computed(() => store.value.mutating),
+    comments: computed(() => store.value.comments),
+    commentsHasMore: computed(() => store.value.commentsHasMore),
+    commentsLoadingMore: computed(() => store.value.commentsLoadingMore),
+    commentMutating: computed(() => store.value.commentMutating),
+    commentError: computed(() => store.value.commentError),
+    focusComposer: computed(() => store.value.focusComposer),
     isConfigured,
+    commentMaxLength: COMMENT_MAX_LENGTH,
     refresh,
     toggleClap,
     setClapped,
     scrollToComments,
+    loadMoreComments,
+    createComment,
+    editComment,
+    deleteComment,
+    requestCommentAuth,
+    clearFocusComposer,
   }
 }

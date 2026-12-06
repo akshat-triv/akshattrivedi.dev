@@ -14,6 +14,22 @@ export function formatArticleDate(value: string | Date): string {
   }).format(date)
 }
 
+/**
+ * Formats an ISO comment timestamp for display (local timezone).
+ */
+export function formatCommentDate(value: string): string {
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) {
+    return ''
+  }
+
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(date)
+}
+
 function toUtcCalendarDate(value: string | Date): Date {
   if (value instanceof Date) {
     return value
