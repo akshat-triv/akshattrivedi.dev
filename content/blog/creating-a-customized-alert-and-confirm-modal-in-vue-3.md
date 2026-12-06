@@ -8,7 +8,7 @@ tags:
   - JavaScript
   - Promises
   - Asyncawait
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/creating-a-customized-alert-and-confirm-modal-in-vue-3-cover.jpg'
