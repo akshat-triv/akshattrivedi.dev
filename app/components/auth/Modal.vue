@@ -22,7 +22,7 @@ const descriptionId = useId()
 const heading = computed(() => {
   switch (authModalContext.value.kind as AuthIntentKind) {
     case 'clap':
-      return 'Sign in to clap'
+      return 'Sign in to like'
     case 'comment':
       return 'Sign in to join the discussion'
     default:
@@ -33,7 +33,7 @@ const heading = computed(() => {
 const explanation = computed(() => {
   switch (authModalContext.value.kind as AuthIntentKind) {
     case 'clap':
-      return 'Sign in with Google to clap for this article. Continuing creates an account if you do not already have one.'
+      return 'Sign in with Google to like this article. Continuing creates an account if you do not already have one.'
     case 'comment':
       return 'Sign in with Google to join the discussion. Continuing creates an account if you do not already have one.'
     default:

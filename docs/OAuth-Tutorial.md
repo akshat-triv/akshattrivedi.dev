@@ -155,7 +155,7 @@ Also verify: duplicate clap stays one ownership row; User A cannot PATCH/DELETE 
 | `app/composables/useAuth.ts` | Session, modal, `requestAuth`, sign-in/out |
 | `app/composables/useArticleEngagement.ts` | Clap/comment client state |
 | `app/components/auth/Modal.vue` | Shared auth modal + privacy link |
-| `app/components/auth/HeaderControl.vue` | Header Sign up / avatar / sign out |
+| `app/components/auth/HeaderControl.vue` | Signed-in avatar menu / sign out |
 | `app/components/blog/EngagementBar.vue` | Clap + comments count |
 | `app/components/blog/Comments.vue` | List, pagination, composer |
 | `app/pages/auth/callback.vue` | PKCE exchange + intent resume |
@@ -182,7 +182,7 @@ Chess vars remain separate (`NUXT_PUBLIC_CHESS_*`). Prefer consolidating chess t
 4. Decide Google **Testing → Production** publishing when non-allowlisted users should sign in.
 5. Set the three Actions vars/secrets above.
 6. Merge/push to `main` (or approved release branch) **only after explicit owner approval**.
-7. Smoke production: anonymous article read, header Sign up, clap/comment with an allowlisted account, chess still works signed out, theme toggle, mobile layout.
+7. Smoke production: anonymous article read, clap/comment auth modal with an allowlisted account, chess still works signed out, theme toggle, mobile layout.
 
 ### Rollback
 
@@ -208,7 +208,6 @@ Removing frontend config does **not** delete Auth users or engagement rows; hand
 | Scenario | Expected |
 | --- | --- |
 | Anonymous article visit | No modal; article + public engagement readable |
-| Header Sign up | Modal opens; success returns to original route |
 | Anonymous clap | Modal; cancel leaves count unchanged |
 | Clap after login | One clap applied once (idempotent) |
 | Anonymous comment affordance | Modal; success focuses composer, no auto-post |

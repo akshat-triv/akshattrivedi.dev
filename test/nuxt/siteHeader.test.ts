@@ -65,10 +65,11 @@ describe('SiteHeader', () => {
     expect(blogLinks[0]?.text()).toBe('Blog')
     expect(wrapper.find('[data-testid="play-chess"]').exists()).toBe(false)
     expect(themeToggle.attributes('aria-label')).toMatch(/theme/i)
-    expect(wrapper.get('[data-testid="auth-sign-up"]').text()).toBe('Sign up')
+    expect(wrapper.find('[data-testid="auth-header-control"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="auth-sign-up"]').exists()).toBe(false)
   })
 
-  it('shows a Play chess control before auth and theme controls when chess is enabled', async () => {
+  it('shows a Play chess control before the theme control when chess is enabled', async () => {
     runtimeConfigState.chessMode = 'live'
     authState.isAuthenticated = false
 
@@ -79,14 +80,13 @@ describe('SiteHeader', () => {
 
     expect(playChess.text()).toContain('Play chess')
     expect(playChess.attributes('href')).toBe(`/#${CHESS_SECTION_ID}`)
+    expect(wrapper.find('[data-testid="auth-header-control"]').exists()).toBe(false)
 
     const actions = wrapper.get('.site-header__actions')
     const playIndex = actions.html().indexOf('data-testid="play-chess"')
-    const authIndex = actions.html().indexOf('data-testid="auth-header-control"')
     const themeIndex = actions.html().indexOf('data-testid="theme-toggle"')
     expect(playIndex).toBeGreaterThan(-1)
-    expect(authIndex).toBeGreaterThan(playIndex)
-    expect(themeIndex).toBeGreaterThan(authIndex)
+    expect(themeIndex).toBeGreaterThan(playIndex)
     expect(themeToggle.attributes('aria-label')).toMatch(/theme/i)
   })
 
@@ -111,15 +111,10 @@ describe('SiteHeader', () => {
     section.remove()
   })
 
-  it('opens auth via Sign up and shows an avatar menu when authenticated', async () => {
+  it('shows an avatar menu when authenticated and keeps Sign up out of the header', async () => {
     runtimeConfigState.chessMode = 'disabled'
-    authState.isAuthenticated = false
-    authState.requestAuth.mockClear()
-
-    const anonymous = await mountSuspended(SiteHeader)
-    await anonymous.get('[data-testid="auth-sign-up"]').trigger('click')
-    expect(authState.requestAuth).toHaveBeenCalledWith({ kind: 'signup' })
-
+    authState.ready = true
+    authState.isConfigured = true
     authState.isAuthenticated = true
     authState.user = {
       user_metadata: {
@@ -134,18 +129,30 @@ describe('SiteHeader', () => {
     expect(signedIn.text()).not.toContain('Ada Lovelace')
     expect(signedIn.find('[data-testid="auth-account-menu"]').exists()).toBe(false)
 
+    expect(signedIn.find('.site-header__theme').exists()).toBe(false)
+    expect(signedIn.find('[data-testid="theme-toggle"]').exists()).toBe(false)
+
     await signedIn.get('[data-testid="auth-avatar-button"]').trigger('click')
     expect(signedIn.get('[data-testid="auth-header-identity"]').text()).toContain('Ada Lovelace')
+    expect(signedIn.get('[data-testid="auth-menu-appearance"]').text()).toContain('Appearance')
+    expect(signedIn.get('[data-testid="auth-account-menu"]').find('[data-testid="theme-toggle"]').exists()).toBe(true)
     await signedIn.get('[data-testid="auth-sign-out"]').trigger('click')
     expect(authState.signOut).toHaveBeenCalledTimes(1)
   })
 
-  it('hides auth controls until ready and configured', async () => {
+  it('hides auth controls when signed out or not ready', async () => {
+    authState.ready = true
+    authState.isConfigured = true
+    authState.isAuthenticated = false
+
+    const signedOut = await mountSuspended(SiteHeader)
+    expect(signedOut.find('[data-testid="auth-header-control"]').exists()).toBe(false)
+
     authState.ready = false
     authState.isConfigured = false
     authState.isAuthenticated = false
 
-    const wrapper = await mountSuspended(SiteHeader)
-    expect(wrapper.find('[data-testid="auth-header-control"]').exists()).toBe(false)
+    const notReady = await mountSuspended(SiteHeader)
+    expect(notReady.find('[data-testid="auth-header-control"]').exists()).toBe(false)
   })
 })

@@ -8,7 +8,7 @@ describe('privacy policy content (auth and engagement)', () => {
   const contents = readFileSync(privacyPath, 'utf8')
 
   it('documents Google accounts, public profile fields, and non-public email', () => {
-    expect(contents).toMatch(/Google accounts, article claps, and comments/i)
+    expect(contents).toMatch(/Google accounts, article likes, and comments/i)
     expect(contents).toMatch(/display name/i)
     expect(contents).toMatch(/profile picture/i)
     expect(contents).toMatch(/Email addresses are not shown publicly/i)

@@ -38,7 +38,7 @@ Specifically, the browser may store:
 
 - Your selected light or dark theme preference (local storage).
 - A Supabase Auth session after you sign in with Google, so you remain signed in across visits until you sign out or the session expires (local storage managed by the Supabase client).
-- A short-lived, single-use return intent in `sessionStorage` when you start sign-in from a specific action (for example returning to an article after Google redirects). That intent records only a safe internal path and action type such as signup, clap, or comment. It does **not** store access tokens, refresh tokens, or passwords.
+- A short-lived, single-use return intent in `sessionStorage` when you start sign-in from a specific action (for example returning to an article after Google redirects). That intent records only a safe internal path and action type such as signup, like, or comment. It does **not** store access tokens, refresh tokens, or passwords.
 
 These preferences and session values are intended to improve your browsing experience and complete the action you started, not to track you across unrelated websites. You can clear locally stored data through your browser settings, and you can sign out from the site header when signed in.
 
@@ -58,9 +58,9 @@ I do not use chess feature requests to build advertising profiles, track you acr
 
 For further information, see [Supabase's Privacy Policy](https://supabase.com/privacy).
 
-## 5. Google accounts, article claps, and comments
+## 5. Google accounts, article likes, and comments
 
-Reading articles, viewing clap totals, and reading comments does **not** require an account. Sign-in is optional and is used only when you choose to clap or comment, or when you select **Sign up** in the site header.
+Reading articles, viewing like totals, and reading comments does **not** require an account. Sign-in is optional and is used only when you choose to like or comment.
 
 ### What happens when you sign in
 
@@ -68,17 +68,17 @@ If you continue with Google:
 
 - Authentication is handled by [Google](https://policies.google.com/privacy) and [Supabase Auth](https://supabase.com/privacy).
 - I receive identity information needed to operate your account, typically including a stable user identifier and profile metadata such as your display name and profile picture URL provided by Google.
-- Your email address may be available to the authentication system for account administration. **Email addresses are not shown publicly** next to claps or comments on this website.
+- Your email address may be available to the authentication system for account administration. **Email addresses are not shown publicly** next to likes or comments on this website.
 
 Continuing with Google creates an account on first successful sign-in if one does not already exist. There is no separate registration form on this site.
 
 ### Public profile information
 
-When you clap or comment while signed in:
+When you like or comment while signed in:
 
 - Your **display name** and **profile picture** (when available from Google profile metadata) may appear publicly next to your comments.
 - If no profile picture is available, the site may show initials derived from your display name.
-- Aggregate clap counts are public. Individual clap ownership is not listed as a public directory of users.
+- Aggregate like counts are public. Individual like ownership is not listed as a public directory of users.
 
 Comments are stored as plain text. They are displayed as escaped text and are not rendered as HTML.
 
@@ -88,7 +88,7 @@ Google (identity provider) and Supabase (authentication, database, and Edge Func
 
 ### Account deletion and Google access
 
-- You may request deletion of your account and related personal information by emailing the contact address in section 13. Clap ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
+- You may request deletion of your account and related personal information by emailing the contact address in section 13. Like ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
 - You can also revoke this site's access to your Google account from your Google Account permissions settings. Revoking access does not by itself delete engagement records already stored for this website; contact me if you also want those records removed.
 
 ## 6. Contact and communications
@@ -102,7 +102,7 @@ I use that information to respond to your enquiry and, where relevant, continue 
 Where applicable data protection law requires a legal basis, I rely on:
 
 - **Legitimate interests** for necessary website operation, security, privacy-conscious audience measurement, and operating the optional shared chess feature, where permitted and where those interests are not overridden by your rights.
-- **Consent / contract performance** (as applicable) when you choose to create an account with Google and use authenticated features such as claps and comments.
+- **Consent / contract performance** (as applicable) when you choose to create an account with Google and use authenticated features such as likes and comments.
 - Processing correspondence to respond to your requests, and processing information where needed to comply with legal obligations.
 
 Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time, including by signing out, requesting account deletion, or revoking Google access as described above.
@@ -119,7 +119,7 @@ The website and its service providers may process information outside your count
 
 Analytics records are retained for **6 months**, subject to the configured retention settings and any applicable backup or legal retention requirements.
 
-Auth accounts and engagement data (clap ownership and comments) are retained while your account remains active and for as long as reasonably necessary to operate the feature, address abuse or security issues, or comply with legal obligations. After account deletion, clap ownership is removed; comments may remain in anonymized form as described in section 5.
+Auth accounts and engagement data (like ownership and comments) are retained while your account remains active and for as long as reasonably necessary to operate the feature, address abuse or security issues, or comply with legal obligations. After account deletion, like ownership is removed; comments may remain in anonymized form as described in section 5.
 
 Information received through correspondence is retained for as long as reasonably necessary to address the enquiry, maintain relevant records, or comply with legal obligations. Infrastructure logs and chess-feature operational data are retained according to the relevant provider's policies and the technical needs of the shared game.
 
@@ -131,7 +131,7 @@ Once you follow an external link, the destination website's own privacy practice
 
 ## 11. Your privacy choices and rights
 
-You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences and sessions. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build. You can read articles without signing in; clap and comment only if you choose to create an account.
+You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences and sessions. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build. You can read articles without signing in; like and comment only if you choose to create an account.
 
 Depending on the laws applicable to you, you may also have the right to request access to, correction of, or deletion of personal information; restrict or object to certain processing; withdraw consent; request portability of eligible data; or raise a complaint with the relevant data protection authority.
 

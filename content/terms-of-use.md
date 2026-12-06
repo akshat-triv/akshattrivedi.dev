@@ -54,7 +54,7 @@ I may pause, restart, archive, or discontinue a game or correct inaccurate game 
 
 ## 5. Sign-in and Accounts
 
-Some interactive features, such as article claps or comments, may require authentication through a supported third-party sign-in provider. Public browsing does not require an account.
+Some interactive features, such as article likes or comments, may require authentication through a supported third-party sign-in provider. Public browsing does not require an account.
 
 If you sign in, you are responsible for using an account you are authorized to access and for activity under your account that is within your control. Do not share authentication credentials or attempt to access another person's account.
 
@@ -62,7 +62,7 @@ You must comply with any applicable age and account eligibility requirements of 
 
 Information about how personal data is handled is provided in the Website's Privacy Policy, available from the site footer or at `#privacy-policy`.
 
-## 6. Comments, Claps, and User Contributions
+## 6. Comments, Likes, and User Contributions
 
 Where these features are available, you may react to articles or submit comments. Please keep contributions respectful, relevant, and lawful.
 

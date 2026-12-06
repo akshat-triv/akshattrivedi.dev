@@ -4,16 +4,21 @@ import {
   getUserDisplayName,
   getUserInitials,
 } from '~/utils/userDisplay'
+import {
+  PRIVACY_POLICY_HASH_TARGET,
+  TERMS_OF_USE_HASH_TARGET,
+  type LegalDocumentId,
+} from '~/utils/legalDocuments'
 
 const {
   user,
   ready,
   isConfigured,
   isAuthenticated,
-  requestAuth,
   signOut,
   signingIn,
 } = useAuth()
+const { open: openLegalDocument } = useLegalDocument()
 
 const displayName = computed(() => getUserDisplayName(user.value))
 const avatarUrl = computed(() => getUserAvatarUrl(user.value))
@@ -34,11 +39,9 @@ watch(isAuthenticated, (authenticated) => {
   }
 })
 
-const showControl = computed(() => ready.value && isConfigured.value)
-
-function onSignUp() {
-  requestAuth({ kind: 'signup' })
-}
+const showControl = computed(() =>
+  ready.value && isConfigured.value && isAuthenticated.value,
+)
 
 function toggleMenu() {
   menuOpen.value = !menuOpen.value
@@ -51,6 +54,11 @@ function closeMenu() {
 async function onSignOut() {
   closeMenu()
   await signOut()
+}
+
+function onLegalLinkClick(id: LegalDocumentId) {
+  closeMenu()
+  openLegalDocument(id)
 }
 
 function onAvatarError() {
@@ -92,10 +100,7 @@ onUnmounted(() => {
     class="auth-header"
     data-testid="auth-header-control"
   >
-    <div
-      v-if="isAuthenticated"
-      class="auth-header__menu-wrap"
-    >
+    <div class="auth-header__menu-wrap">
       <button
         type="button"
         class="auth-header__avatar-button"
@@ -135,13 +140,45 @@ onUnmounted(() => {
         role="menu"
         :aria-label="`${displayName} account`"
       >
-        <p
-          class="auth-header__menu-name"
+        <div
+          class="auth-header__menu-identity"
           data-testid="auth-header-identity"
           role="none"
         >
-          {{ displayName }}
-        </p>
+          <span
+            class="auth-header__menu-avatar"
+            aria-hidden="true"
+          >
+            <img
+              v-if="avatarUrl && !avatarFailed"
+              class="auth-header__avatar-image"
+              :src="avatarUrl"
+              alt=""
+              width="36"
+              height="36"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              @error="onAvatarError"
+            >
+            <span
+              v-else
+              class="auth-header__menu-avatar-initials"
+            >{{ initials }}</span>
+          </span>
+          <p class="auth-header__menu-name">
+            {{ displayName }}
+          </p>
+        </div>
+        <div
+          class="auth-header__menu-appearance"
+          data-testid="auth-menu-appearance"
+          role="none"
+        >
+          <span class="auth-header__menu-appearance-label">
+            Appearance
+          </span>
+          <LayoutThemeToggle role="menuitem" />
+        </div>
         <button
           type="button"
           class="auth-header__menu-sign-out"
@@ -175,18 +212,32 @@ onUnmounted(() => {
           </svg>
           <span>Sign out</span>
         </button>
+        <nav
+          class="auth-header__menu-legal"
+          aria-label="Legal"
+          role="none"
+        >
+          <a
+            :href="PRIVACY_POLICY_HASH_TARGET"
+            class="auth-header__menu-legal-link"
+            data-testid="auth-menu-privacy"
+            role="menuitem"
+            @click="onLegalLinkClick('privacy-policy')"
+          >
+            Privacy Policy
+          </a>
+          <a
+            :href="TERMS_OF_USE_HASH_TARGET"
+            class="auth-header__menu-legal-link"
+            data-testid="auth-menu-terms"
+            role="menuitem"
+            @click="onLegalLinkClick('terms-of-use')"
+          >
+            Terms of Use
+          </a>
+        </nav>
       </div>
     </div>
-
-    <button
-      v-else
-      type="button"
-      class="auth-header__sign-up"
-      data-testid="auth-sign-up"
-      @click="onSignUp"
-    >
-      Sign up
-    </button>
   </div>
 </template>
 
@@ -264,9 +315,40 @@ onUnmounted(() => {
   box-shadow: 0 0.75rem 1.75rem color-mix(in srgb, var(--color-text) 14%, transparent);
 }
 
+.auth-header__menu-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding-inline: var(--space-1);
+}
+
+.auth-header__menu-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-accent-muted);
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.auth-header__menu-avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .auth-header__menu-name {
   margin: 0;
-  padding-inline: var(--space-2);
+  min-inline-size: 0;
   overflow: hidden;
   color: var(--color-text);
   font-size: 0.95rem;
@@ -274,6 +356,28 @@ onUnmounted(() => {
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.auth-header__menu-appearance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: 2.25rem;
+  padding-inline: var(--space-2);
+}
+
+.auth-header__menu-appearance-label {
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.auth-header__menu-appearance :deep(.theme-toggle) {
+  flex-shrink: 0;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
 }
 
 .auth-header__menu-sign-out {
@@ -311,27 +415,25 @@ onUnmounted(() => {
   opacity: 0.7;
 }
 
-.auth-header__sign-up {
-  display: inline-flex;
+.auth-header__menu-legal {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  min-block-size: 2.5rem;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font-weight: 500;
-  white-space: nowrap;
-  transition:
-    background-color var(--motion-duration) var(--motion-ease),
-    border-color var(--motion-duration) var(--motion-ease),
-    color var(--motion-duration) var(--motion-ease);
+  gap: var(--space-1) var(--space-3);
+  padding-block-start: var(--space-1);
 }
 
-.auth-header__sign-up:hover {
-  border-color: var(--color-accent);
-  background-color: var(--color-accent-muted);
-  color: var(--color-accent);
+.auth-header__menu-legal-link {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color var(--motion-duration) var(--motion-ease);
+}
+
+.auth-header__menu-legal-link:hover,
+.auth-header__menu-legal-link:focus-visible {
+  color: var(--color-link);
 }
 </style>

@@ -137,7 +137,7 @@ export function createHttpEngagementService(
     if (!data || typeof data !== 'object') {
       throw new EngagementServiceError({
         code: 'unavailable',
-        message: 'The engagement service returned invalid clap status.',
+        message: 'The engagement service returned invalid like status.',
       })
     }
 
@@ -204,7 +204,7 @@ export function createHttpEngagementService(
       if (!result) {
         throw new EngagementServiceError({
           code: 'unavailable',
-          message: 'The engagement service returned an invalid clap result.',
+          message: 'The engagement service returned an invalid like result.',
         })
       }
 

@@ -29,15 +29,16 @@ const { isAuthenticated, ready: authReady } = useAuth()
 
 const placement = computed(() => props.placement ?? 'header')
 const clapLabel = computed(() => {
+  const countLabel = `${claps.value} ${claps.value === 1 ? 'like' : 'likes'}`
   if (!authReady.value) {
-    return `Claps: ${claps.value}`
+    return `Likes: ${claps.value}`
   }
   if (!isAuthenticated.value) {
-    return `Sign in to clap. ${claps.value} ${claps.value === 1 ? 'clap' : 'claps'}`
+    return `Sign in to like. ${countLabel}`
   }
   return clapped.value
-    ? `Remove your clap. ${claps.value} ${claps.value === 1 ? 'clap' : 'claps'}`
-    : `Clap for this article. ${claps.value} ${claps.value === 1 ? 'clap' : 'claps'}`
+    ? `Remove your like. ${countLabel}`
+    : `Like this article. ${countLabel}`
 })
 
 const commentsLabel = computed(() => {

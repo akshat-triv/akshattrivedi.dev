@@ -63,7 +63,7 @@ describe('AuthModal', () => {
 
     const dialog = wrapper.get('[data-testid="auth-modal"]')
     expect((dialog.element as HTMLDialogElement).open).toBe(true)
-    expect(wrapper.get('[data-testid="auth-modal-title"]').text()).toMatch(/clap/i)
+    expect(wrapper.get('[data-testid="auth-modal-title"]').text()).toMatch(/like/i)
 
     await wrapper.get('[data-testid="auth-provider-google"]').trigger('click')
     expect(authState.beginSignIn).toHaveBeenCalledWith({

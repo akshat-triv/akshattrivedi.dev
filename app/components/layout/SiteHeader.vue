@@ -5,6 +5,7 @@ import { SITE_NAME, resolvePublicAssetSrc } from '~/utils/site'
 
 const route = useRoute()
 const runtimeConfig = useRuntimeConfig()
+const { isAuthenticated } = useAuth()
 
 const brandMarkSrc = computed(() =>
   resolvePublicAssetSrc('/favicon.svg', runtimeConfig.app.baseURL),
@@ -13,6 +14,8 @@ const brandMarkSrc = computed(() =>
 const showPlayChess = computed(() =>
   isChessSectionVisible(runtimeConfig.public.chessMode),
 )
+
+const showHeaderThemeToggle = computed(() => !isAuthenticated.value)
 
 const playChessTo = {
   path: '/',
@@ -142,7 +145,10 @@ function onPlayChessClick(event: MouseEvent) {
 
         <AuthHeaderControl />
 
-        <LayoutThemeToggle class="site-header__theme" />
+        <LayoutThemeToggle
+          v-if="showHeaderThemeToggle"
+          class="site-header__theme"
+        />
       </div>
     </div>
   </header>
