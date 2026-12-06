@@ -60,7 +60,7 @@ If you sign in, you are responsible for using an account you are authorized to a
 
 You must comply with any applicable age and account eligibility requirements of the sign-in provider. If you are a minor, use account-based features only where legally permitted and with any required parent or guardian permission.
 
-Information about how personal data is handled is provided in the Website's Privacy Policy, available from the site footer or at `#privacy-policy`.
+Information about how personal data is handled is provided in the Website's [Privacy Policy](/privacy-policy), also available from the site footer.
 
 ## 6. Comments, Likes, and User Contributions
 
@@ -84,7 +84,7 @@ The community chess game is an independent personal project and is not an offici
 
 ## 8. Privacy
 
-Please refer to the Privacy Policy available from the site footer or at `#privacy-policy` for information about personal data, analytics, authentication, and interactive features. These Terms do not replace the Privacy Policy or constitute consent to processing where separate consent is required by law.
+Please refer to the [Privacy Policy](/privacy-policy) available from the site footer for information about personal data, analytics, authentication, and interactive features. These Terms do not replace the Privacy Policy or constitute consent to processing where separate consent is required by law.
 
 ## 9. Availability and Changes to the Website
 

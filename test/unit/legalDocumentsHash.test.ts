@@ -1,49 +1,29 @@
-/**
- * @vitest-environment happy-dom
- */
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
-  PRIVACY_POLICY_HASH_TARGET,
-  TERMS_OF_USE_HASH_TARGET,
-  isPrivacyPolicyHashActive,
-  isTermsOfUseHashActive,
-  readActiveLegalDocumentId,
-  writeLegalDocumentHash,
+  PRIVACY_POLICY_PATH,
+  TERMS_OF_USE_PATH,
+  getLegalDocumentPath,
+  readLegalDocumentIdFromHash,
 } from '../../app/utils/legalDocuments'
 
-describe('legalDocuments hash helpers', () => {
-  afterEach(() => {
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${window.location.pathname}${window.location.search}`,
-    )
+describe('legalDocuments hash redirect helpers', () => {
+  it('resolves legacy privacy-policy and terms-of-use hashes', () => {
+    expect(readLegalDocumentIdFromHash('#privacy-policy')).toBe('privacy-policy')
+    expect(readLegalDocumentIdFromHash('privacy-policy')).toBe('privacy-policy')
+    expect(readLegalDocumentIdFromHash('#terms-of-use')).toBe('terms-of-use')
+    expect(readLegalDocumentIdFromHash('terms-of-use')).toBe('terms-of-use')
   })
 
-  it('writes and clears privacy-policy and terms-of-use hashes', () => {
-    writeLegalDocumentHash('privacy-policy')
-    expect(window.location.hash).toBe(PRIVACY_POLICY_HASH_TARGET)
-    expect(isPrivacyPolicyHashActive()).toBe(true)
-    expect(readActiveLegalDocumentId()).toBe('privacy-policy')
-
-    writeLegalDocumentHash('terms-of-use')
-    expect(window.location.hash).toBe(TERMS_OF_USE_HASH_TARGET)
-    expect(isTermsOfUseHashActive()).toBe(true)
-    expect(isPrivacyPolicyHashActive()).toBe(false)
-
-    writeLegalDocumentHash(null)
-    expect(window.location.hash).toBe('')
-    expect(readActiveLegalDocumentId()).toBeNull()
+  it('ignores unrelated hashes', () => {
+    expect(readLegalDocumentIdFromHash('#main-content')).toBeNull()
+    expect(readLegalDocumentIdFromHash('')).toBeNull()
+    expect(readLegalDocumentIdFromHash('#')).toBeNull()
   })
 
-  it('does not clear an unrelated hash', () => {
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${window.location.pathname}${window.location.search}#main-content`,
-    )
-
-    writeLegalDocumentHash(null)
-    expect(window.location.hash).toBe('#main-content')
+  it('maps legal document ids to dedicated page paths', () => {
+    expect(getLegalDocumentPath('privacy-policy')).toBe(PRIVACY_POLICY_PATH)
+    expect(getLegalDocumentPath('terms-of-use')).toBe(TERMS_OF_USE_PATH)
+    expect(PRIVACY_POLICY_PATH).toBe('/privacy-policy')
+    expect(TERMS_OF_USE_PATH).toBe('/terms-of-use')
   })
 })
