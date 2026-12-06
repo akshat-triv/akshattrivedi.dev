@@ -1,30 +1,51 @@
 <script setup lang="ts">
-import type { PrivacyPolicyDocument } from '~/utils/privacyPolicy'
-import { queryPrivacyPolicy } from '~/utils/privacyPolicy'
+import type { LegalDocument, LegalDocumentId } from '~/utils/legalDocuments'
+import {
+  LEGAL_DOCUMENT_META,
+  queryLegalDocument,
+} from '~/utils/legalDocuments'
 
 const open = defineModel<boolean>('open', { default: false })
 
 const props = defineProps<{
+  documentId?: LegalDocumentId | null
   /**
    * Test seam: inject a fixture document instead of querying Nuxt Content.
    */
-  policy?: PrivacyPolicyDocument | null
+  document?: LegalDocument | null
 }>()
 
 const dialogRef = useTemplateRef<HTMLDialogElement>('dialogRef')
 const titleId = useId()
 
-const { data: queriedPolicy } = await useAsyncData('privacy-policy', async () => {
-  if (props.policy !== undefined) {
-    return props.policy
+const activeId = computed<LegalDocumentId>(() => props.documentId ?? 'privacy-policy')
+const meta = computed(() => LEGAL_DOCUMENT_META[activeId.value])
+
+const { data: privacyPolicy } = await useAsyncData('privacy-policy', async () => {
+  if (props.document !== undefined) {
+    return null
   }
 
-  return queryPrivacyPolicy() as Promise<PrivacyPolicyDocument | null>
+  return queryLegalDocument('privacy-policy') as Promise<LegalDocument | null>
 })
 
-const policy = computed(() =>
-  props.policy !== undefined ? props.policy : queriedPolicy.value,
-)
+const { data: termsOfUse } = await useAsyncData('terms-of-use', async () => {
+  if (props.document !== undefined) {
+    return null
+  }
+
+  return queryLegalDocument('terms-of-use') as Promise<LegalDocument | null>
+})
+
+const document = computed(() => {
+  if (props.document !== undefined) {
+    return props.document
+  }
+
+  return activeId.value === 'terms-of-use'
+    ? termsOfUse.value
+    : privacyPolicy.value
+})
 
 watch(open, (isOpen) => {
   const dialog = dialogRef.value
@@ -68,40 +89,42 @@ function onBackdropClick(event: MouseEvent) {
 <template>
   <dialog
     ref="dialogRef"
-    class="privacy-modal"
+    class="legal-modal"
+    data-testid="legal-document-modal"
     :aria-labelledby="titleId"
     @close="onDialogClose"
     @click="onBackdropClick"
   >
-    <div class="privacy-modal__panel">
-      <header class="privacy-modal__header">
+    <div class="legal-modal__panel">
+      <header class="legal-modal__header">
         <h2
           :id="titleId"
-          class="privacy-modal__title"
+          class="legal-modal__title"
+          data-testid="legal-document-title"
         >
-          {{ policy?.title ?? 'Privacy Policy' }}
+          {{ document?.title ?? meta.title }}
         </h2>
 
         <button
           type="button"
-          class="privacy-modal__close"
-          aria-label="Close privacy policy"
+          class="legal-modal__close"
+          :aria-label="meta.closeLabel"
           @click="close"
         >
           <span aria-hidden="true">×</span>
         </button>
       </header>
 
-      <div class="privacy-modal__body">
+      <div class="legal-modal__body">
         <ContentRenderer
-          v-if="policy"
-          :value="policy"
+          v-if="document"
+          :value="document"
         />
         <p
           v-else
-          class="privacy-modal__fallback"
+          class="legal-modal__fallback"
         >
-          Privacy policy content is unavailable.
+          {{ meta.unavailableMessage }}
         </p>
       </div>
     </div>
@@ -109,7 +132,7 @@ function onBackdropClick(event: MouseEvent) {
 </template>
 
 <style scoped lang="scss">
-.privacy-modal {
+.legal-modal {
   width: min(42rem, calc(100vw - 2rem));
   max-height: min(85vh, 48rem);
   margin: auto;
@@ -122,18 +145,18 @@ function onBackdropClick(event: MouseEvent) {
   overflow: hidden;
 }
 
-.privacy-modal::backdrop {
+.legal-modal::backdrop {
   background-color: color-mix(in srgb, var(--color-bg) 72%, transparent);
   backdrop-filter: blur(10px);
 }
 
-.privacy-modal__panel {
+.legal-modal__panel {
   display: flex;
   flex-direction: column;
   max-height: inherit;
 }
 
-.privacy-modal__header {
+.legal-modal__header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -142,12 +165,12 @@ function onBackdropClick(event: MouseEvent) {
   border-block-end: 1px solid var(--color-border);
 }
 
-.privacy-modal__title {
+.legal-modal__title {
   margin: 0;
   font-size: 1.25rem;
 }
 
-.privacy-modal__close {
+.legal-modal__close {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -164,42 +187,42 @@ function onBackdropClick(event: MouseEvent) {
   line-height: 1;
 }
 
-.privacy-modal__close:hover {
+.legal-modal__close:hover {
   color: var(--color-text);
   background-color: var(--color-accent-muted);
 }
 
-.privacy-modal__body {
+.legal-modal__body {
   padding: var(--space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.privacy-modal__body :deep(> :first-child) {
+.legal-modal__body :deep(> :first-child) {
   margin-block-start: 0;
 }
 
-.privacy-modal__body :deep(h2) {
+.legal-modal__body :deep(h2) {
   font-size: 1.15rem;
   margin-block: var(--space-5) var(--space-3);
 }
 
-.privacy-modal__body :deep(h3) {
+.legal-modal__body :deep(h3) {
   font-size: 1.05rem;
   margin-block: var(--space-4) var(--space-2);
 }
 
-.privacy-modal__body :deep(ul),
-.privacy-modal__body :deep(ol) {
+.legal-modal__body :deep(ul),
+.legal-modal__body :deep(ol) {
   margin-block: 0 var(--space-4);
   padding-inline-start: 1.25rem;
 }
 
-.privacy-modal__body :deep(li + li) {
+.legal-modal__body :deep(li + li) {
   margin-block-start: var(--space-2);
 }
 
-.privacy-modal__fallback {
+.legal-modal__fallback {
   margin: 0;
   color: var(--color-text-muted);
 }

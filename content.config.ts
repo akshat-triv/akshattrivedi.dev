@@ -18,7 +18,7 @@ export default defineContentConfig({
     }),
     pages: defineCollection({
       type: 'page',
-      source: 'privacy-policy.md',
+      source: '{privacy-policy,terms-of-use}.md',
       schema: pagesSchema,
     }),
   },

@@ -1,15 +1,14 @@
 /**
- * Shared open state so the footer and auth modal can open the same privacy dialog.
+ * Compatibility wrapper for callers that only open the Privacy Policy.
+ * Prefer `useLegalDocument` for new code.
  */
 export function usePrivacyPolicy() {
-  const isOpen = useState<boolean>('privacy-policy-open', () => false)
+  const { activeId, open: openLegal, close } = useLegalDocument()
+
+  const isOpen = computed(() => activeId.value === 'privacy-policy')
 
   const open = () => {
-    isOpen.value = true
-  }
-
-  const close = () => {
-    isOpen.value = false
+    openLegal('privacy-policy')
   }
 
   return {

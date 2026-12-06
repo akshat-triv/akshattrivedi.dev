@@ -1,6 +1,11 @@
 <script setup lang="ts">
+import {
+  PRIVACY_POLICY_HASH_TARGET,
+  TERMS_OF_USE_HASH_TARGET,
+} from '~/utils/legalDocuments'
+
 const year = new Date().getFullYear()
-const { open: openPrivacyPolicy } = usePrivacyPolicy()
+const { open: openLegalDocument } = useLegalDocument()
 </script>
 
 <template>
@@ -10,14 +15,27 @@ const { open: openPrivacyPolicy } = usePrivacyPolicy()
         © {{ year }} Akshat Trivedi
       </p>
 
-      <button
-        type="button"
-        class="site-footer__privacy"
-        data-testid="privacy-policy-trigger"
-        @click="openPrivacyPolicy"
+      <nav
+        class="site-footer__legal"
+        aria-label="Legal"
       >
-        Privacy Policy
-      </button>
+        <a
+          :href="PRIVACY_POLICY_HASH_TARGET"
+          class="site-footer__legal-link"
+          data-testid="privacy-policy-trigger"
+          @click="openLegalDocument('privacy-policy')"
+        >
+          Privacy Policy
+        </a>
+        <a
+          :href="TERMS_OF_USE_HASH_TARGET"
+          class="site-footer__legal-link"
+          data-testid="terms-of-use-trigger"
+          @click="openLegalDocument('terms-of-use')"
+        >
+          Terms of Use
+        </a>
+      </nav>
     </div>
   </footer>
 </template>
@@ -45,7 +63,15 @@ const { open: openPrivacyPolicy } = usePrivacyPolicy()
   font-size: 0.95rem;
 }
 
-.site-footer__privacy {
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.site-footer__legal-link {
   margin: 0;
   padding: 0;
   border: 0;
@@ -58,7 +84,7 @@ const { open: openPrivacyPolicy } = usePrivacyPolicy()
   transition: color var(--motion-duration) var(--motion-ease);
 }
 
-.site-footer__privacy:hover {
+.site-footer__legal-link:hover {
   color: var(--color-link);
 }
 </style>

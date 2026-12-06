@@ -1,5 +1,11 @@
 <script setup lang="ts">
-const { isOpen: isPrivacyOpen } = usePrivacyPolicy()
+const { activeId, isOpen: isLegalOpen, close: closeLegalDocument } = useLegalDocument()
+
+function onLegalOpenUpdate(isOpen: boolean) {
+  if (!isOpen) {
+    closeLegalDocument()
+  }
+}
 </script>
 
 <template>
@@ -24,7 +30,11 @@ const { isOpen: isPrivacyOpen } = usePrivacyPolicy()
     <LayoutSiteFooter />
 
     <AuthModal />
-    <LayoutPrivacyPolicyModal v-model:open="isPrivacyOpen" />
+    <LayoutLegalDocumentModal
+      :open="isLegalOpen"
+      :document-id="activeId"
+      @update:open="onLegalOpenUpdate"
+    />
   </div>
 </template>
 
