@@ -51,6 +51,7 @@ const coverSrc = computed(() =>
 )
 
 const articlePath = resolved.path ?? route.path
+const engagementSlug = articlePath
 
 usePageSeo({
   title: resolved.title,
@@ -140,6 +141,11 @@ useHead({
       </ul>
     </header>
 
+    <BlogEngagementBar
+      :slug="engagementSlug"
+      placement="header"
+    />
+
     <figure
       class="article-page__cover"
       data-testid="article-cover"
@@ -161,6 +167,19 @@ useHead({
     >
       <ContentRenderer :value="resolved" />
     </div>
+
+    <BlogEngagementBar
+      :slug="engagementSlug"
+      placement="footer"
+    />
+
+    <section
+      id="comments"
+      class="article-page__comments"
+      data-testid="article-comments"
+      aria-label="Comments"
+      tabindex="-1"
+    />
 
     <BlogRelatedArticles
       :tags="tags"
@@ -253,6 +272,14 @@ useHead({
 
 .article-body {
   min-width: 0;
+  margin-block-end: var(--space-5);
+}
+
+.article-page__comments {
+  scroll-margin-block-start: var(--header-offset);
+  min-height: 1px;
+  margin-block-end: var(--space-6);
+  outline: none;
 }
 
 .article-body :deep(> :first-child) {

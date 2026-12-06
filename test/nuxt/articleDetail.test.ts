@@ -88,6 +88,13 @@ describe('Article detail page', () => {
     )
     expect(wrapper.find('[data-testid="article-toc"]').exists()).toBe(true)
 
+    const bars = wrapper.findAll('[data-testid="engagement-bar"]')
+    expect(bars).toHaveLength(2)
+    expect(bars[0]!.attributes('data-placement')).toBe('header')
+    expect(bars[1]!.attributes('data-placement')).toBe('footer')
+    expect(wrapper.find('#comments').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="article-comments"]').exists()).toBe(true)
+
     const related = wrapper.get('[data-testid="related-articles"]')
     expect(related.text()).toContain('Related Articles')
     expect(related.text()).toContain('Typed Vue Patterns')

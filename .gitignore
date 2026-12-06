@@ -36,3 +36,5 @@ docs/Chess-Feature-PLAN.md
 docs/OAuth-Feature-Plan.md
 docs/OAuth-Feature-PLAN.md
 docs/article-engagement-edge-function.ts
+
+supabase/migrations/*
