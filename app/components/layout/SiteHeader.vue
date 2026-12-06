@@ -5,6 +5,7 @@ import { SITE_NAME, resolvePublicAssetSrc } from '~/utils/site'
 
 const route = useRoute()
 const runtimeConfig = useRuntimeConfig()
+const { isAuthenticated } = useAuth()
 
 const brandMarkSrc = computed(() =>
   resolvePublicAssetSrc('/favicon.svg', runtimeConfig.app.baseURL),
@@ -13,6 +14,8 @@ const brandMarkSrc = computed(() =>
 const showPlayChess = computed(() =>
   isChessSectionVisible(runtimeConfig.public.chessMode),
 )
+
+const showHeaderThemeToggle = computed(() => !isAuthenticated.value)
 
 const playChessTo = {
   path: '/',
@@ -140,7 +143,12 @@ function onPlayChessClick(event: MouseEvent) {
           <span class="site-header__play-chess-label">Play chess</span>
         </NuxtLink>
 
-        <LayoutThemeToggle class="site-header__theme" />
+        <AuthHeaderControl />
+
+        <LayoutThemeToggle
+          v-if="showHeaderThemeToggle"
+          class="site-header__theme"
+        />
       </div>
     </div>
   </header>

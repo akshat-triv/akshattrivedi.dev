@@ -32,6 +32,7 @@ import {
   isChessPreviewMode,
   parseChessMode,
 } from '~/utils/chessMode'
+import { resolvePublishableAnonKey } from '~/utils/supabaseConfig'
 
 const runtimeConfig = useRuntimeConfig()
 
@@ -42,9 +43,7 @@ const showPreviewNotice = computed(() => isChessPreviewMode(chessMode.value))
 const isLiveMode = computed(() => isChessLiveMode(chessMode.value))
 
 const liveApiBaseUrl = normalizeChessApiBaseUrl(runtimeConfig.public.chessApiBaseUrl)
-const liveAnonKey = typeof runtimeConfig.public.chessApiAnonKey === 'string'
-  ? runtimeConfig.public.chessApiAnonKey.trim()
-  : ''
+const liveAnonKey = resolvePublishableAnonKey(runtimeConfig.public)
 const configuredPollIntervalMs = Number(runtimeConfig.public.chessPollIntervalMs)
 const livePollIntervalMs = Number.isFinite(configuredPollIntervalMs) && configuredPollIntervalMs > 0
   ? configuredPollIntervalMs
