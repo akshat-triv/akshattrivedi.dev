@@ -61,7 +61,7 @@ body {
   min-height: 100vh;
   font-family: var(--font-sans);
   font-size: 1.0625rem;
-  line-height: 1.65;
+  line-height: 1.8;
   color: var(--color-text);
   background-color: var(--color-bg);
   background-image:
@@ -76,6 +76,9 @@ body {
       transparent 50%
     );
   background-attachment: fixed;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
@@ -89,7 +92,10 @@ h6 {
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--color-text);
-  text-wrap: balance;
+  text-wrap: pretty;
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
   scroll-margin-block-start: var(--header-offset);
 }
 
@@ -110,6 +116,11 @@ h3 {
 
 p {
   margin-block: 0 var(--space-4);
+  text-wrap: pretty;
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+ 
 }
 
 a {
