@@ -5,10 +5,6 @@ import {
   newsletterServiceErrorMessage,
 } from '~/services/newsletter/newsletterService'
 import { resolvePublishableAnonKey } from '~/utils/supabaseConfig'
-import {
-  PRIVACY_POLICY_PATH,
-  TERMS_OF_USE_PATH,
-} from '~/utils/legalDocuments'
 
 usePageSeo({
   title: 'Unsubscribe',
@@ -97,24 +93,17 @@ onMounted(async () => {
     <p class="newsletter-unsubscribe__message">
       {{ message }}
     </p>
-    <p class="newsletter-unsubscribe__links">
-      <NuxtLink to="/">
-        Home
-      </NuxtLink>
-      <span aria-hidden="true">·</span>
-      <NuxtLink :to="PRIVACY_POLICY_PATH">
-        Privacy Policy
-      </NuxtLink>
-      <span aria-hidden="true">·</span>
-      <NuxtLink :to="TERMS_OF_USE_PATH">
-        Terms of Use
-      </NuxtLink>
-    </p>
   </section>
 </template>
 
 <style scoped lang="scss">
 .newsletter-unsubscribe {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(100dvh - 12rem);
   max-width: 36rem;
   margin-inline: auto;
   padding-block: var(--space-8);
