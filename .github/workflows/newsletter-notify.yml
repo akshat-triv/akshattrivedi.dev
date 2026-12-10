@@ -106,7 +106,7 @@ jobs:
       - name: Check newsletter configuration
         id: config
         env:
-          NEWSLETTER_API_BASE_URL: ${{ vars.NEWSLETTER_API_BASE_URL }}
+          NUXT_PUBLIC_NEWSLETTER_API_BASE_URL: ${{ vars.NUXT_PUBLIC_NEWSLETTER_API_BASE_URL }}
           HAS_PUBLISH_SECRET: ${{ secrets.NEWSLETTER_PUBLISH_SECRET != '' }}
           EVENT_NAME: ${{ github.event_name }}
           DRY_RUN_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
@@ -117,13 +117,13 @@ jobs:
           fi
           echo "dry_run=$dry_run" >> "$GITHUB_OUTPUT"
 
-          if [ -z "${NEWSLETTER_API_BASE_URL}" ] || [ "$HAS_PUBLISH_SECRET" != "true" ]; then
+          if [ -z "${NUXT_PUBLIC_NEWSLETTER_API_BASE_URL}" ] || [ "$HAS_PUBLISH_SECRET" != "true" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
             if [ "$dry_run" = "true" ]; then
-              echo "Repository var NEWSLETTER_API_BASE_URL and/or secret NEWSLETTER_PUBLISH_SECRET are unset."
+              echo "Repository var NUXT_PUBLIC_NEWSLETTER_API_BASE_URL and/or secret NEWSLETTER_PUBLISH_SECRET are unset."
               echo "Continuing in dry-run only (no Edge Function calls)."
             else
-              echo "Newsletter notify no-op: set repository variable NEWSLETTER_API_BASE_URL"
+              echo "Newsletter notify no-op: set repository variable NUXT_PUBLIC_NEWSLETTER_API_BASE_URL"
               echo "and repository secret NEWSLETTER_PUBLISH_SECRET to enable (same secret as the Edge Function)."
               echo "Do not store RESEND_API_KEY in GitHub Actions."
             fi
@@ -168,7 +168,7 @@ jobs:
       - name: Detect and notify
         if: ${{ steps.config.outputs.configured == 'true' || steps.config.outputs.dry_run == 'true' }}
         env:
-          NEWSLETTER_API_BASE_URL: ${{ vars.NEWSLETTER_API_BASE_URL }}
+          NUXT_PUBLIC_NEWSLETTER_API_BASE_URL: ${{ vars.NUXT_PUBLIC_NEWSLETTER_API_BASE_URL }}
           # Only inject the publish secret when making a real notify call.
           NEWSLETTER_PUBLISH_SECRET: ${{ steps.config.outputs.configured == 'true' && steps.config.outputs.dry_run != 'true' && secrets.NEWSLETTER_PUBLISH_SECRET || '' }}
           NEWSLETTER_SITE_URL: https://akshattrivedi.dev

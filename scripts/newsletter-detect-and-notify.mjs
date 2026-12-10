@@ -17,13 +17,13 @@
  *   --file <path>          Explicit Markdown path (repeatable); skips git diff
  *   --content-ref <sha>    Read Markdown via `git show <sha>:path` (do not execute that tree)
  *   --site-url <url>       Site origin (default NEWSLETTER_SITE_URL or https://akshattrivedi.dev)
- *   --api-base <url>       Edge Function base (default NEWSLETTER_API_BASE_URL)
+ *   --api-base <url>       Edge Function base (default NUXT_PUBLIC_NEWSLETTER_API_BASE_URL)
  *   --help                 Show help
  *
  * Env:
- *   NEWSLETTER_API_BASE_URL      Required unless --dry-run
- *   NEWSLETTER_PUBLISH_SECRET    Required unless --dry-run
- *   NEWSLETTER_SITE_URL          Optional (default https://akshattrivedi.dev)
+ *   NUXT_PUBLIC_NEWSLETTER_API_BASE_URL  Required unless --dry-run
+ *   NEWSLETTER_PUBLISH_SECRET            Required unless --dry-run
+ *   NEWSLETTER_SITE_URL                  Optional (default https://akshattrivedi.dev)
  *
  * Security note: the GitHub Actions workflow checks out the trusted default branch and runs
  * this script from that tree. Article bodies are read via --content-ref / git show so
@@ -128,7 +128,7 @@ Options:
   --help                 Show this help
 
 Env:
-  NEWSLETTER_API_BASE_URL, NEWSLETTER_PUBLISH_SECRET (required unless --dry-run)
+  NUXT_PUBLIC_NEWSLETTER_API_BASE_URL, NEWSLETTER_PUBLISH_SECRET (required unless --dry-run)
   NEWSLETTER_SITE_URL (optional)
 `)
 }
@@ -606,13 +606,17 @@ export async function run(options, env = process.env, repoRoot = process.cwd()) 
   }
 
   const siteUrl = normalizeSiteUrl(options.siteUrl || env.NEWSLETTER_SITE_URL || DEFAULT_SITE_URL)
-  const apiBase = (options.apiBase || env.NEWSLETTER_API_BASE_URL || '').trim()
+  const apiBase = (
+    options.apiBase
+    || env.NUXT_PUBLIC_NEWSLETTER_API_BASE_URL
+    || ''
+  ).trim()
   const secret = (env.NEWSLETTER_PUBLISH_SECRET || '').trim()
   const dryRun = options.dryRun
 
   if (!dryRun && (!apiBase || !secret)) {
     throw new Error(
-      'NEWSLETTER_API_BASE_URL and NEWSLETTER_PUBLISH_SECRET are required unless --dry-run is set.',
+      'NUXT_PUBLIC_NEWSLETTER_API_BASE_URL and NEWSLETTER_PUBLISH_SECRET are required unless --dry-run is set.',
     )
   }
 
@@ -656,7 +660,7 @@ export async function run(options, env = process.env, repoRoot = process.cwd()) 
 
   /** @type {string[]} */
   const notified = []
-  const notifyBase = apiBase || '(NEWSLETTER_API_BASE_URL unset)'
+  const notifyBase = apiBase || '(NUXT_PUBLIC_NEWSLETTER_API_BASE_URL unset)'
   for (const article of articles) {
     await postNotify(notifyBase, secret || 'dry-run', article.payload, {
       dryRun,
