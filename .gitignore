@@ -36,5 +36,7 @@ docs/Chess-Feature-PLAN.md
 docs/OAuth-Feature-Plan.md
 docs/OAuth-Feature-PLAN.md
 docs/article-engagement-edge-function.ts
+docs/newsletter-feature-plan.md
+docs/newsletter-edge-function.ts
 
 supabase/migrations/*
