@@ -15,6 +15,7 @@
  *   --base <sha>           Diff base (exclusive); with --head, detect added files
  *   --head <sha>           Diff head (inclusive); default HEAD
  *   --file <path>          Explicit Markdown path (repeatable); skips git diff
+ *   --content-ref <sha>    Read Markdown via `git show <sha>:path` (do not execute that tree)
  *   --site-url <url>       Site origin (default NEWSLETTER_SITE_URL or https://akshattrivedi.dev)
  *   --api-base <url>       Edge Function base (default NEWSLETTER_API_BASE_URL)
  *   --help                 Show help
@@ -23,6 +24,10 @@
  *   NEWSLETTER_API_BASE_URL      Required unless --dry-run
  *   NEWSLETTER_PUBLISH_SECRET    Required unless --dry-run
  *   NEWSLETTER_SITE_URL          Optional (default https://akshattrivedi.dev)
+ *
+ * Security note: the GitHub Actions workflow checks out the trusted default branch and runs
+ * this script from that tree. Article bodies are read via --content-ref / git show so
+ * workflow_run never executes code from an untrusted head_sha checkout.
  */
 
 import { execFileSync } from 'node:child_process'
@@ -62,6 +67,7 @@ export function parseArgs(argv) {
     slug: null,
     base: null,
     head: null,
+    contentRef: null,
     files: [],
     siteUrl: null,
     apiBase: null,
@@ -78,7 +84,15 @@ export function parseArgs(argv) {
       options.help = true
       continue
     }
-    if (arg === '--slug' || arg === '--base' || arg === '--head' || arg === '--file' || arg === '--site-url' || arg === '--api-base') {
+    if (
+      arg === '--slug'
+      || arg === '--base'
+      || arg === '--head'
+      || arg === '--content-ref'
+      || arg === '--file'
+      || arg === '--site-url'
+      || arg === '--api-base'
+    ) {
       const value = argv[i + 1]
       if (!value || value.startsWith('--')) {
         throw new Error(`Missing value for ${arg}`)
@@ -87,6 +101,7 @@ export function parseArgs(argv) {
       if (arg === '--slug') options.slug = value
       if (arg === '--base') options.base = value
       if (arg === '--head') options.head = value
+      if (arg === '--content-ref') options.contentRef = value
       if (arg === '--file') options.files.push(value)
       if (arg === '--site-url') options.siteUrl = value
       if (arg === '--api-base') options.apiBase = value
@@ -107,6 +122,7 @@ Options:
   --base <sha>           Git diff base (exclusive)
   --head <sha>           Git diff head (inclusive; default HEAD)
   --file <path>          Explicit Markdown path (repeatable)
+  --content-ref <sha>    Read Markdown via git show (trusted script tree)
   --site-url <url>       Absolute site origin
   --api-base <url>       Newsletter Edge Function base URL
   --help                 Show this help
@@ -347,26 +363,21 @@ export function slugFromBlogPath(relativePath) {
 }
 
 /**
- * @param {string} absolutePath
+ * @param {string} source
  * @param {string} siteUrl
- * @param {string} [relativePath]
+ * @param {string} relativePath
  * @returns {ParsedArticle | null}
  */
-export function articleFromFile(absolutePath, siteUrl, relativePath) {
-  if (!existsSync(absolutePath)) {
-    throw new Error(`Article file not found: ${absolutePath}`)
-  }
-
-  const source = readFileSync(absolutePath, 'utf8')
+export function articleFromSource(source, siteUrl, relativePath) {
   const parsed = parseFrontmatter(source)
   if (!parsed) {
-    console.warn(`Skipping ${relativePath || absolutePath}: missing frontmatter`)
+    console.warn(`Skipping ${relativePath}: missing frontmatter`)
     return null
   }
 
   const { data, body } = parsed
   if (data.draft === true) {
-    console.warn(`Skipping ${relativePath || absolutePath}: draft: true`)
+    console.warn(`Skipping ${relativePath}: draft: true`)
     return null
   }
 
@@ -380,11 +391,11 @@ export function articleFromFile(absolutePath, siteUrl, relativePath) {
   const imageAlt = image ? asNonEmptyString(image.alt) : null
 
   if (!title || !description || !date || !imageSrc || !imageAlt) {
-    console.warn(`Skipping ${relativePath || absolutePath}: missing required frontmatter fields`)
+    console.warn(`Skipping ${relativePath}: missing required frontmatter fields`)
     return null
   }
 
-  const rel = (relativePath || basename(absolutePath)).replace(/\\/g, '/')
+  const rel = relativePath.replace(/\\/g, '/')
   const slug = slugFromBlogPath(rel)
   const tags = Array.isArray(data.tags)
     ? data.tags.map(tag => String(tag).trim()).filter(Boolean)
@@ -404,6 +415,40 @@ export function articleFromFile(absolutePath, siteUrl, relativePath) {
   }
 
   return { payload, relativePath: rel }
+}
+
+/**
+ * @param {string} absolutePath
+ * @param {string} siteUrl
+ * @param {string} [relativePath]
+ * @returns {ParsedArticle | null}
+ */
+export function articleFromFile(absolutePath, siteUrl, relativePath) {
+  if (!existsSync(absolutePath)) {
+    throw new Error(`Article file not found: ${absolutePath}`)
+  }
+
+  const source = readFileSync(absolutePath, 'utf8')
+  const rel = (relativePath || basename(absolutePath)).replace(/\\/g, '/')
+  return articleFromSource(source, siteUrl, rel)
+}
+
+/**
+ * Read a blob at ref:path without checking out that tree for execution.
+ * @param {string} repoRoot
+ * @param {string} contentRef
+ * @param {string} relativePath
+ */
+export function readGitBlob(repoRoot, contentRef, relativePath) {
+  const normalized = relativePath.replace(/\\/g, '/')
+  if (normalized.includes('..') || normalized.startsWith('/')) {
+    throw new Error(`Refusing unsafe git path: ${relativePath}`)
+  }
+  return execFileSync('git', ['show', `${contentRef}:${normalized}`], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    maxBuffer: 2 * 1024 * 1024,
+  })
 }
 
 /**
@@ -580,11 +625,25 @@ export async function run(options, env = process.env, repoRoot = process.cwd()) 
     return { exitCode: 0, notified: [] }
   }
 
+  const contentRef = options.contentRef || options.head || null
+
   /** @type {ParsedArticle[]} */
   const articles = []
   for (const rel of candidates) {
-    const absolutePath = resolve(repoRoot, rel)
-    const article = articleFromFile(absolutePath, siteUrl, rel)
+    let article = null
+    if (contentRef) {
+      try {
+        const source = readGitBlob(repoRoot, contentRef, rel)
+        article = articleFromSource(source, siteUrl, rel)
+      }
+      catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.warn(`Skipping ${rel}: unable to read ${contentRef}:${rel} (${message})`)
+      }
+    }
+    else {
+      article = articleFromFile(resolve(repoRoot, rel), siteUrl, rel)
+    }
     if (article) {
       articles.push(article)
     }

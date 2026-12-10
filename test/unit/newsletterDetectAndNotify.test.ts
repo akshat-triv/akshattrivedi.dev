@@ -21,12 +21,23 @@ const sampleArticle = resolve(
 )
 
 describe('newsletter-detect-and-notify script', () => {
-  it('parses CLI args for dry-run, slug, and diff refs', () => {
-    expect(parseArgs(['--dry-run', '--slug', 'my-post', '--base', 'abc', '--head', 'def'])).toEqual({
+  it('parses CLI args for dry-run, slug, content-ref, and diff refs', () => {
+    expect(parseArgs([
+      '--dry-run',
+      '--slug',
+      'my-post',
+      '--base',
+      'abc',
+      '--head',
+      'def',
+      '--content-ref',
+      'def',
+    ])).toEqual({
       dryRun: true,
       slug: 'my-post',
       base: 'abc',
       head: 'def',
+      contentRef: 'def',
       files: [],
       siteUrl: null,
       apiBase: null,

@@ -1,6 +1,11 @@
 # After a successful Deploy on main, notify the newsletter Edge Function for
 # newly added published Markdown under content/blog/. Manual dry-run / slug
 # testing via workflow_dispatch. Does not store RESEND_API_KEY.
+#
+# Security: workflow_run is privileged (secrets). Never check out or execute
+# workflow_run.head_sha / fork code. Always check out this repository's default
+# branch (trusted script), verify the Deploy commit is on main in this repo,
+# and read article Markdown via `git show` (--content-ref) only.
 name: Newsletter notify
 
 on:
@@ -36,41 +41,73 @@ jobs:
   notify:
     name: Detect and notify
     runs-on: ubuntu-latest
-    # Deploy success on main, or any manual dispatch.
+    # Deploy success on main push from this repo, or any manual dispatch.
     if: >
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.event == 'push')
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     steps:
-      - name: Resolve checkout ref
-        id: refs
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          if [ "$EVENT_NAME" = "workflow_run" ]; then
-            echo "ref=$HEAD_SHA" >> "$GITHUB_OUTPUT"
-          else
-            echo "ref=${{ github.sha }}" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Checkout
+      # Trusted checkout only — default branch of this repository (not head_sha).
+      - name: Checkout trusted default branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ steps.refs.outputs.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
 
+      - name: Resolve and verify Deploy commit
+        id: refs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "ref=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "Refusing untrusted head repository: $HEAD_REPO (expected $BASE_REPO)"
+            exit 1
+          fi
+          if [ "$HEAD_BRANCH" != "main" ]; then
+            echo "Refusing non-main head branch: $HEAD_BRANCH"
+            exit 1
+          fi
+          if [ -z "$HEAD_SHA" ]; then
+            echo "Missing workflow_run head_sha"
+            exit 1
+          fi
+
+          git fetch --no-tags origin main
+          # Ensure the Deploy commit is reachable on this repo's main (no fork SHA).
+          if ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "$HEAD_SHA"
+          fi
+          if ! git merge-base --is-ancestor "$HEAD_SHA" origin/main; then
+            echo "Refusing: $HEAD_SHA is not an ancestor of origin/main"
+            exit 1
+          fi
+
+          echo "ref=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+          echo "Trusted Deploy commit on main: $HEAD_SHA"
+
       - name: Check newsletter configuration
         id: config
         env:
           NEWSLETTER_API_BASE_URL: ${{ vars.NEWSLETTER_API_BASE_URL }}
-          NEWSLETTER_PUBLISH_SECRET: ${{ secrets.NEWSLETTER_PUBLISH_SECRET }}
+          HAS_PUBLISH_SECRET: ${{ secrets.NEWSLETTER_PUBLISH_SECRET != '' }}
           EVENT_NAME: ${{ github.event_name }}
           DRY_RUN_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
@@ -80,7 +117,7 @@ jobs:
           fi
           echo "dry_run=$dry_run" >> "$GITHUB_OUTPUT"
 
-          if [ -z "${NEWSLETTER_API_BASE_URL}" ] || [ -z "${NEWSLETTER_PUBLISH_SECRET}" ]; then
+          if [ -z "${NEWSLETTER_API_BASE_URL}" ] || [ "$HAS_PUBLISH_SECRET" != "true" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
             if [ "$dry_run" = "true" ]; then
               echo "Repository var NEWSLETTER_API_BASE_URL and/or secret NEWSLETTER_PUBLISH_SECRET are unset."
@@ -132,7 +169,8 @@ jobs:
         if: ${{ steps.config.outputs.configured == 'true' || steps.config.outputs.dry_run == 'true' }}
         env:
           NEWSLETTER_API_BASE_URL: ${{ vars.NEWSLETTER_API_BASE_URL }}
-          NEWSLETTER_PUBLISH_SECRET: ${{ secrets.NEWSLETTER_PUBLISH_SECRET }}
+          # Only inject the publish secret when making a real notify call.
+          NEWSLETTER_PUBLISH_SECRET: ${{ steps.config.outputs.configured == 'true' && steps.config.outputs.dry_run != 'true' && secrets.NEWSLETTER_PUBLISH_SECRET || '' }}
           NEWSLETTER_SITE_URL: https://akshattrivedi.dev
           EVENT_NAME: ${{ github.event_name }}
           DRY_RUN: ${{ steps.config.outputs.dry_run }}
@@ -149,13 +187,15 @@ jobs:
           fi
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${INPUT_SLUG}" ]; then
-            args+=(--slug "$INPUT_SLUG")
+            args+=(--slug "$INPUT_SLUG" --content-ref "$HEAD_SHA")
           else
             if [ -z "${BASE_SHA}" ]; then
               echo "No base SHA available; nothing to diff."
               exit 0
             fi
-            args+=(--base "$BASE_SHA" --head "$HEAD_SHA")
+            # Script binary comes from the trusted default-branch checkout.
+            # Article Markdown is read via git show at the Deploy commit only.
+            args+=(--base "$BASE_SHA" --head "$HEAD_SHA" --content-ref "$HEAD_SHA")
           fi
 
           echo "Running: node scripts/newsletter-detect-and-notify.mjs ${args[*]}"
