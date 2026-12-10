@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const privacyPath = resolve(process.cwd(), 'content/privacy-policy.md')
+const termsPath = resolve(process.cwd(), 'content/terms-of-use.md')
 
 describe('privacy policy content (auth and engagement)', () => {
   const contents = readFileSync(privacyPath, 'utf8')
@@ -31,5 +32,35 @@ describe('privacy policy content (auth and engagement)', () => {
     expect(contents).toMatch(/account deletion/i)
     expect(contents).toMatch(/akshattriv\.iit@gmail\.com/)
     expect(contents).toMatch(/revoke/i)
+  })
+})
+
+describe('privacy policy and terms content (newsletter)', () => {
+  const privacy = readFileSync(privacyPath, 'utf8')
+  const terms = readFileSync(termsPath, 'utf8')
+
+  it('documents voluntary newsletter email collection, Supabase storage, and Resend delivery', () => {
+    expect(privacy).toMatch(/## 6\. Newsletter subscriptions/)
+    expect(privacy).toMatch(/voluntarily submit your email address/i)
+    expect(privacy).toMatch(/No account or Google sign-in is required/i)
+    expect(privacy).toMatch(/Supabase Postgres/i)
+    expect(privacy).toMatch(/Resend/)
+    expect(privacy).toMatch(/newsletter@mail\.akshattrivedi\.dev/)
+    expect(privacy).toMatch(/do \*\*not\*\* sell or rent newsletter email addresses/i)
+  })
+
+  it('documents unsubscribe without login and soft-delete retention', () => {
+    expect(privacy).toMatch(/\/newsletter\/unsubscribe/)
+    expect(privacy).toMatch(/deactivates your subscription without requiring you to sign in/i)
+    expect(privacy).toMatch(/soft delete/i)
+    expect(privacy).toMatch(/Active newsletter subscriptions are retained while you remain subscribed/i)
+  })
+
+  it('covers newsletter acceptable use in the Terms of Use', () => {
+    expect(terms).toMatch(/## 5\. Newsletter/)
+    expect(terms).toMatch(/email address you control/i)
+    expect(terms).toMatch(/Unsubscribe/i)
+    expect(terms).toMatch(/Subscribe email addresses you do not control/i)
+    expect(terms).toMatch(/Privacy Policy/)
   })
 })

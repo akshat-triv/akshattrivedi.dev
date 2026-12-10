@@ -32,6 +32,26 @@ Use the same publishable anon key as chess when both features are enabled. Regis
 
 Operator notes (schema, Edge Function deploy, production enablement, adding providers): `docs/OAuth-Tutorial.md`. Keep production release gated until explicit owner approval.
 
+### Newsletter (local)
+
+Subscribe UI on Contact and the blog index stays hidden unless the newsletter Edge Function base URL is set. Copy `.env.example` to `.env` and set:
+
+```bash
+NUXT_PUBLIC_NEWSLETTER_API_BASE_URL="https://<project-ref>.supabase.co/functions/v1/newsletter"
+```
+
+The browser only calls the public Edge Function (subscribe / unsubscribe). Do **not** put `RESEND_API_KEY`, `NEWSLETTER_PUBLISH_SECRET`, or any service-role key in `NUXT_PUBLIC_*`, `.env` values shipped to the client, or the static bundle. Those secrets belong in the owner-deployed Supabase function environment (and, for notify only, GitHub Actions).
+
+After a successful **Deploy** on `main`, `.github/workflows/newsletter-notify.yml` can detect newly added published Markdown under `content/blog/` and POST to `/api/notify`. Enable only at release with:
+
+| Name | GitHub type | Notes |
+| --- | --- | --- |
+| `NUXT_PUBLIC_NEWSLETTER_API_BASE_URL` | Deploy repository **variable** | Baked into the static site at generate; empty keeps subscribe UI hidden |
+| `NEWSLETTER_API_BASE_URL` | Newsletter notify repository **variable** | Same Edge Function base URL (used by the notifier workflow) |
+| `NEWSLETTER_PUBLISH_SECRET` | Newsletter notify repository **secret** | Same value as the function secret |
+
+Never store `RESEND_API_KEY` or service-role keys in GitHub Actions. Until notify vars/secrets are set, the notify workflow no-ops. Until the Deploy `NUXT_PUBLIC_NEWSLETTER_API_BASE_URL` variable is set, production subscribe UI stays hidden. Full phased plan (local/gitignored): `docs/newsletter-feature-plan.md`. Keep production UI and Actions secrets gated until explicit owner approval.
+
 ### Chess section preview
 
 The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`).
@@ -96,7 +116,7 @@ Output is written to `.output/public` (including prerendered pages, `sitemap.xml
 
 ## GitHub Pages deployment
 
-The site deploys from GitHub Actions on pushes to `main` (workflow: `.github/workflows/deploy.yml`). The workflow installs locked dependencies with pnpm, runs lint / typecheck / test, generates the static site, and publishes `.output/public`.
+The site deploys from GitHub Actions on pushes to `main` (workflow: `.github/workflows/deploy.yml`). The workflow installs locked dependencies with pnpm, runs lint / typecheck / test, generates the static site, and publishes `.output/public`. A separate **Newsletter notify** workflow may run after a successful Deploy; it stays inactive until newsletter repository vars/secrets are configured (see Newsletter section above).
 
 ### Hosting
 

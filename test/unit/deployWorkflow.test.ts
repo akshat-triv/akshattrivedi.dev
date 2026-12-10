@@ -33,12 +33,16 @@ describe('GitHub Pages deploy workflow', () => {
     expect(workflow).toContain('NUXT_PUBLIC_SUPABASE_ANON_KEY:')
     expect(workflow).toContain('secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY')
     expect(workflow).toContain('NUXT_PUBLIC_ENGAGEMENT_API_BASE_URL:')
+    expect(workflow).toContain('NUXT_PUBLIC_NEWSLETTER_API_BASE_URL:')
+    expect(workflow).toContain('vars.NUXT_PUBLIC_NEWSLETTER_API_BASE_URL')
     expect(workflow).toContain('NUXT_PUBLIC_CHESS_MODE:')
     expect(workflow).toContain('vars.NUXT_PUBLIC_CHESS_MODE || \'disabled\'')
     expect(workflow).toContain('NUXT_PUBLIC_CHESS_API_BASE_URL:')
     expect(workflow).toContain('NUXT_PUBLIC_CHESS_API_ANON_KEY:')
     expect(workflow).toContain('secrets.NUXT_PUBLIC_CHESS_API_ANON_KEY')
     expect(workflow).not.toMatch(/SERVICE_ROLE/)
+    expect(workflow).not.toMatch(/RESEND_API_KEY\s*:/)
+    expect(workflow).not.toMatch(/NEWSLETTER_PUBLISH_SECRET\s*:/)
 
     expect(workflow).toContain('actions/upload-pages-artifact@v3')
     expect(workflow).toContain('path: .output/public')
@@ -74,7 +78,7 @@ describe('generated static bundle safety', () => {
       .filter(name => /\.(html|xml|txt|js|json)$/i.test(name))
       .slice(0, 200)
 
-    const secretPattern = /(?:SUPABASE_SERVICE_ROLE|BEGIN (?:RSA )?PRIVATE KEY|sk_live_|ghp_[A-Za-z0-9]{20,})/
+    const secretPattern = /(?:SUPABASE_SERVICE_ROLE|NEWSLETTER_PUBLISH_SECRET|RESEND_API_KEY|re_[A-Za-z0-9]{20,}|BEGIN (?:RSA )?PRIVATE KEY|sk_live_|ghp_[A-Za-z0-9]{20,})/
 
     for (const relativePath of htmlAndText) {
       const contents = readFileSync(join(outputPublic, relativePath), 'utf8')

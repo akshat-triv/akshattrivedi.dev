@@ -1,11 +1,11 @@
 ---
 title: Terms of Use
-description: Terms governing access to and use of akshattrivedi.dev, its articles and interactive features.
+description: Terms governing access to and use of akshattrivedi.dev, its articles, newsletter, and interactive features.
 ---
 
-**Last updated: December 6, 2026**
+**Last updated: December 10, 2026**
 
-Welcome to [akshattrivedi.dev](https://akshattrivedi.dev) (the "Website"), a personal portfolio and blog operated by Akshat Trivedi ("I", "me", or "my"). These Terms of Use govern your access to and use of the Website, including its articles, community chess game, and other interactive features, where available.
+Welcome to [akshattrivedi.dev](https://akshattrivedi.dev) (the "Website"), a personal portfolio and blog operated by Akshat Trivedi ("I", "me", or "my"). These Terms of Use govern your access to and use of the Website, including its articles, optional newsletter, community chess game, and other interactive features, where available.
 
 By using the Website, you agree to these Terms. If you do not agree, please do not use the Website or its interactive features. Nothing in these Terms limits rights that cannot lawfully be waived.
 
@@ -18,7 +18,8 @@ You agree not to:
 - Use the Website for unlawful, fraudulent, abusive, or harmful activities.
 - Harass, threaten, impersonate, or disclose another person's private information without authorization.
 - Introduce malware, exploit vulnerabilities, bypass access controls, or interfere with the Website's operation.
-- Submit spam or artificially manipulate engagement counts, game results, or other community features.
+- Submit spam or artificially manipulate engagement counts, game results, newsletter subscriptions, or other community features.
+- Subscribe email addresses you do not control, or use the newsletter form to harass others or abuse the subscription service.
 - Use automated requests or scraping in a manner that disrupts the Website, circumvents safeguards, or infringes applicable rights.
 
 ## 2. Intellectual Property
@@ -52,9 +53,20 @@ Your Move is a recreational, shared chess game in which I play White and Website
 
 I may pause, restart, archive, or discontinue a game or correct inaccurate game records when necessary for maintenance, fair play, or technical reasons. Results displayed on the Website are informal and are not official chess ratings or tournament results.
 
-## 5. Sign-in and Accounts
+## 5. Newsletter
 
-Some interactive features, such as article likes or comments, may require authentication through a supported third-party sign-in provider. Public browsing does not require an account.
+Where the optional newsletter is available, you may subscribe with an email address you control to receive notifications when new articles are published. Subscription does not require a Website account.
+
+- Provide only an email address you are authorized to use.
+- Do not use the subscribe form to spam, harass, or submit addresses on behalf of others without permission.
+- You may unsubscribe at any time using the link in a newsletter email or the Website unsubscribe page.
+- Newsletter delivery depends on third-party email infrastructure and is not guaranteed to be uninterrupted.
+
+How newsletter email addresses are handled is described in the [Privacy Policy](/privacy-policy).
+
+## 6. Sign-in and Accounts
+
+Some interactive features, such as article likes or comments, may require authentication through a supported third-party sign-in provider. Public browsing does not require an account. Newsletter subscription, where available, also does not require an account.
 
 If you sign in, you are responsible for using an account you are authorized to access and for activity under your account that is within your control. Do not share authentication credentials or attempt to access another person's account.
 
@@ -62,7 +74,7 @@ You must comply with any applicable age and account eligibility requirements of 
 
 Information about how personal data is handled is provided in the Website's [Privacy Policy](/privacy-policy), also available from the site footer.
 
-## 6. Comments, Likes, and User Contributions
+## 7. Comments, Likes, and User Contributions
 
 Where these features are available, you may react to articles or submit comments. Please keep contributions respectful, relevant, and lawful.
 
@@ -74,31 +86,31 @@ Comments may be publicly visible. Please do not include information you wish to 
 
 I may remove or restrict contributions, reject artificial engagement, or restrict access to interactive features for violations of these Terms, security concerns, or legal requirements. I do not endorse every comment posted by visitors.
 
-## 7. Third-Party Services and Links
+## 8. Third-Party Services and Links
 
-The Website may link to or use third-party services, including Chess.com, GitHub, Medium, social media platforms, and authentication or infrastructure providers.
+The Website may link to or use third-party services, including Chess.com, GitHub, Medium, social media platforms, authentication or infrastructure providers, and email delivery providers used for the newsletter.
 
 Those services are governed by their own terms and privacy policies. I do not control their content, availability, or practices. A link does not imply an endorsement, sponsorship, or affiliation.
 
 The community chess game is an independent personal project and is not an official Chess.com service.
 
-## 8. Privacy
+## 9. Privacy
 
-Please refer to the [Privacy Policy](/privacy-policy) available from the site footer for information about personal data, analytics, authentication, and interactive features. These Terms do not replace the Privacy Policy or constitute consent to processing where separate consent is required by law.
+Please refer to the [Privacy Policy](/privacy-policy) available from the site footer for information about personal data, analytics, authentication, newsletter subscriptions, and interactive features. These Terms do not replace the Privacy Policy or constitute consent to processing where separate consent is required by law.
 
-## 9. Availability and Changes to the Website
+## 10. Availability and Changes to the Website
 
-The Website is a personal project. Features may be updated, temporarily unavailable, or discontinued. I do not guarantee uninterrupted service, permanent storage of contributions, or preservation of game history and engagement counts.
+The Website is a personal project. Features may be updated, temporarily unavailable, or discontinued. I do not guarantee uninterrupted service, permanent storage of contributions, or preservation of game history, engagement counts, or newsletter delivery.
 
-## 10. Disclaimer and Limitation of Liability
+## 11. Disclaimer and Limitation of Liability
 
 To the extent permitted by applicable law, the Website and its features are provided on an "as is" and "as available" basis, without warranties of uninterrupted availability, accuracy, or fitness for a particular purpose.
 
-To the extent permitted by applicable law, I am not liable for indirect or consequential losses arising from use of the Website, reliance on its educational content, or temporary unavailability of its recreational features.
+To the extent permitted by applicable law, I am not liable for indirect or consequential losses arising from use of the Website, reliance on its educational content, or temporary unavailability of its recreational or notification features.
 
 Nothing in these Terms excludes liability for fraud, wilful misconduct, or any liability or statutory right that cannot lawfully be excluded or limited.
 
-## 11. Reporting Concerns and Copyright Complaints
+## 12. Reporting Concerns and Copyright Complaints
 
 If you encounter abusive content, suspected copyright infringement, a security issue, or another violation of these Terms, please contact me through the contact information or contact links published on the Website.
 
@@ -106,17 +118,17 @@ Where relevant, include the URL, a description of the issue, and sufficient info
 
 I will review reports and take appropriate action in accordance with applicable law.
 
-## 12. Governing Law
+## 13. Governing Law
 
 These Terms are governed by the laws of India, subject to any mandatory protections or rights applicable in your jurisdiction. Any dispute may be brought before a court of competent jurisdiction in accordance with applicable law.
 
 If any provision is found unenforceable, the remaining provisions continue to apply to the extent permitted by law.
 
-## 13. Changes to These Terms
+## 14. Changes to These Terms
 
 I may update these Terms to reflect changes to the Website, its features, or applicable legal requirements. The revised version will be published on this page with an updated date. Material changes will be communicated, and renewed agreement obtained, where required by applicable law.
 
-## 14. Contact
+## 15. Contact
 
 For questions, permissions, or concerns regarding these Terms, please contact:
 

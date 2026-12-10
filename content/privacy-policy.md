@@ -1,9 +1,9 @@
 ---
 title: Privacy Policy
-description: Learn how this website handles visitor information, optional Google sign-in, article engagement, and privacy-focused analytics.
+description: Learn how this website handles visitor information, optional Google sign-in, article engagement, newsletter subscriptions, and privacy-focused analytics.
 ---
 
-**Last updated: December 6, 2026**
+**Last updated: December 10, 2026**
 
 I respect your privacy. This website is my personal portfolio and technical blog, operated by Akshat Trivedi in India. Its purpose is to share my work, technical articles, projects, and professional experience.
 
@@ -88,50 +88,82 @@ Google (identity provider) and Supabase (authentication, database, and Edge Func
 
 ### Account deletion and Google access
 
-- You may request deletion of your account and related personal information by emailing the contact address in section 13. Like ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
+- You may request deletion of your account and related personal information by emailing the contact address in section 14. Like ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
 - You can also revoke this site's access to your Google account from your Google Account permissions settings. Revoking access does not by itself delete engagement records already stored for this website; contact me if you also want those records removed.
 
-## 6. Contact and communications
+## 6. Newsletter subscriptions
+
+When the optional newsletter is enabled on this website, you may voluntarily submit your email address from the homepage Contact section or the blog index to receive a notification when a new article is published. **No account or Google sign-in is required** to subscribe. Subscribing is single opt-in: your address becomes active when the subscribe request succeeds. There is no separate confirmation email in the current version.
+
+### What is collected
+
+- The email address you enter (normalized for storage and comparison).
+- Operational metadata needed to run the feature, such as subscription status, timestamps, and an opaque unsubscribe token.
+- Technical request metadata processed by the newsletter API for delivery, security, and abuse prevention (for example rate limiting). Infrastructure providers may process IP addresses and request logs according to their own policies.
+
+I do not intentionally collect your name or other profile fields through the newsletter form.
+
+### How it is used and stored
+
+- Your email is stored in a Supabase Postgres database and is accessible to an owner-deployed Supabase Edge Function that handles subscribe, unsubscribe, and article notification requests.
+- When a newly published article is detected after a successful site deploy, the Edge Function may send you an email through [Resend](https://resend.com/) from `newsletter@mail.akshattrivedi.dev` (displayed as Akshat Trivedi).
+- Notification emails include article preview content (such as title, description, date, tags, cover image, and a short excerpt), a link to read the article on this website, links to this Privacy Policy and the Terms of Use, and an unsubscribe link.
+- I do **not** sell or rent newsletter email addresses, or share them for targeted advertising.
+
+### Unsubscribe and choices
+
+- Every notification email includes an unsubscribe link that opens a confirmation page on this website (`/newsletter/unsubscribe`) and deactivates your subscription without requiring you to sign in.
+- After you unsubscribe, the row may be retained in a deactivated state (soft delete) for operational integrity; you will not receive further article notifications unless you subscribe again.
+- You may also request deletion or other assistance by emailing the contact address in section 14.
+
+### Processors
+
+Supabase (database and Edge Function) and Resend (email delivery) process information for this feature. Their own privacy policies apply to their services. See [Supabase's Privacy Policy](https://supabase.com/privacy) and [Resend's Privacy Policy](https://resend.com/legal/privacy-policy).
+
+## 7. Contact and communications
 
 If you voluntarily contact me by email or through a linked professional platform, I may receive information you choose to share, such as your name, email address, and message.
 
-I use that information to respond to your enquiry and, where relevant, continue the conversation. I do not intentionally add your contact information to marketing lists without your permission.
+I use that information to respond to your enquiry and, where relevant, continue the conversation. I do not intentionally add your contact information to marketing lists without your permission. Newsletter subscription is separate from general correspondence and is described in section 6.
 
-## 7. Legal bases for processing
+## 8. Legal bases for processing
 
 Where applicable data protection law requires a legal basis, I rely on:
 
 - **Legitimate interests** for necessary website operation, security, privacy-conscious audience measurement, and operating the optional shared chess feature, where permitted and where those interests are not overridden by your rights.
 - **Consent / contract performance** (as applicable) when you choose to create an account with Google and use authenticated features such as likes and comments.
+- **Consent** (as applicable) when you voluntarily subscribe to the newsletter with your email address.
 - Processing correspondence to respond to your requests, and processing information where needed to comply with legal obligations.
 
-Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time, including by signing out, requesting account deletion, or revoking Google access as described above.
+Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time, including by signing out, requesting account deletion, unsubscribing from the newsletter, or revoking Google access as described above.
 
-## 8. Sharing and international processing
+## 9. Sharing and international processing
 
 I do not sell or rent visitor information, or share it for targeted advertising.
 
-Information may be processed by hosting, analytics, authentication, and feature service providers — including GitHub, Umami, Google, and Supabase — for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
+Information may be processed by hosting, analytics, authentication, email delivery, and feature service providers — including GitHub, Umami, Google, Supabase, and Resend — for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
 
 The website and its service providers may process information outside your country of residence. Where applicable, international transfers of personal information are subject to the safeguards required by relevant data protection law.
 
-## 9. Data retention
+## 10. Data retention
 
 Analytics records are retained for **6 months**, subject to the configured retention settings and any applicable backup or legal retention requirements.
 
 Auth accounts and engagement data (like ownership and comments) are retained while your account remains active and for as long as reasonably necessary to operate the feature, address abuse or security issues, or comply with legal obligations. After account deletion, like ownership is removed; comments may remain in anonymized form as described in section 5.
 
+Active newsletter subscriptions are retained while you remain subscribed. After you unsubscribe, deactivated records and related operational send logs may be retained as reasonably necessary to prevent duplicate sends, maintain security, or comply with legal obligations. You may request deletion of your newsletter record by contacting me.
+
 Information received through correspondence is retained for as long as reasonably necessary to address the enquiry, maintain relevant records, or comply with legal obligations. Infrastructure logs and chess-feature operational data are retained according to the relevant provider's policies and the technical needs of the shared game.
 
-## 10. External links
+## 11. External links
 
-This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), Chess.com, Google (for sign-in), and technical documentation.
+This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), Chess.com, Google (for sign-in), Resend (for newsletter delivery documentation), and technical documentation.
 
 Once you follow an external link, the destination website's own privacy practices apply. I do not control the information collected by those websites and encourage you to review their respective privacy policies.
 
-## 11. Your privacy choices and rights
+## 12. Your privacy choices and rights
 
-You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences and sessions. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build. You can read articles without signing in; like and comment only if you choose to create an account.
+You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences and sessions. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build. You can read articles without signing in; like and comment only if you choose to create an account. You can decline the newsletter by not subscribing, and you can unsubscribe at any time using the link in a newsletter email or by contacting me.
 
 Depending on the laws applicable to you, you may also have the right to request access to, correction of, or deletion of personal information; restrict or object to certain processing; withdraw consent; request portability of eligible data; or raise a complaint with the relevant data protection authority.
 
@@ -139,13 +171,13 @@ Because standard website analytics are not linked to your name or email address,
 
 To exercise your applicable rights or raise a privacy concern, please use the contact details below.
 
-## 12. Changes to this policy
+## 13. Changes to this policy
 
 I may update this Privacy Policy as the website, its features, or applicable privacy requirements change. The latest version will be available on this page, with the date of the most recent update shown at the top.
 
-## 13. Contact
+## 14. Contact
 
-If you have questions about this Privacy Policy, how information is handled, or your privacy rights — including account deletion requests — please contact:
+If you have questions about this Privacy Policy, how information is handled, or your privacy rights — including account deletion or newsletter deletion requests — please contact:
 
 **Akshat Trivedi**  
 Email: **akshattriv.iit@gmail.com**
