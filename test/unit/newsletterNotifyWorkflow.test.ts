@@ -24,8 +24,9 @@ describe('Newsletter notify workflow', () => {
 
     expect(workflow).toContain('contents: read')
     expect(workflow).toContain('actions: read')
-    expect(workflow).toContain('vars.NEWSLETTER_API_BASE_URL')
+    expect(workflow).toContain('vars.NUXT_PUBLIC_NEWSLETTER_API_BASE_URL')
     expect(workflow).toContain('secrets.NEWSLETTER_PUBLISH_SECRET')
+    expect(workflow).not.toContain('vars.NEWSLETTER_API_BASE_URL')
     expect(workflow).toContain('scripts/newsletter-detect-and-notify.mjs')
     expect(workflow).toContain('--dry-run')
     expect(workflow).toContain('--content-ref')

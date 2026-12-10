@@ -46,11 +46,10 @@ After a successful **Deploy** on `main`, `.github/workflows/newsletter-notify.ym
 
 | Name | GitHub type | Notes |
 | --- | --- | --- |
-| `NUXT_PUBLIC_NEWSLETTER_API_BASE_URL` | Deploy repository **variable** | Baked into the static site at generate; empty keeps subscribe UI hidden |
-| `NEWSLETTER_API_BASE_URL` | Newsletter notify repository **variable** | Same Edge Function base URL (used by the notifier workflow) |
-| `NEWSLETTER_PUBLISH_SECRET` | Newsletter notify repository **secret** | Same value as the function secret |
+| `NUXT_PUBLIC_NEWSLETTER_API_BASE_URL` | Repository **variable** | Shared by Deploy (subscribe UI) and Newsletter notify (Edge Function base); empty hides UI and no-ops notify |
+| `NEWSLETTER_PUBLISH_SECRET` | Repository **secret** | Same value as the Edge Function secret (notify only; never `NUXT_PUBLIC_*`) |
 
-Never store `RESEND_API_KEY` or service-role keys in GitHub Actions. Until notify vars/secrets are set, the notify workflow no-ops. Until the Deploy `NUXT_PUBLIC_NEWSLETTER_API_BASE_URL` variable is set, production subscribe UI stays hidden. Full phased plan (local/gitignored): `docs/newsletter-feature-plan.md`. Keep production UI and Actions secrets gated until explicit owner approval.
+Never store `RESEND_API_KEY` or service-role keys in GitHub Actions. Until the notify var/secret are set, the notify workflow no-ops. Until `NUXT_PUBLIC_NEWSLETTER_API_BASE_URL` is set, production subscribe UI stays hidden. Full phased plan (local/gitignored): `docs/newsletter-feature-plan.md`. Keep production UI and Actions secrets gated until explicit owner approval.
 
 ### Chess section preview
 
