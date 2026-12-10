@@ -11,11 +11,17 @@ export interface NewsletterServiceErrorOptions {
   retryAfterMs?: number
 }
 
+export interface NewsletterSubscribeResult {
+  status: 'subscribed'
+  message: string
+}
+
 export interface NewsletterUnsubscribeResult {
   status: 'unsubscribed'
   message: string
 }
 
 export interface NewsletterService {
+  subscribe: (email: string) => Promise<NewsletterSubscribeResult>
   unsubscribe: (token: string) => Promise<NewsletterUnsubscribeResult>
 }

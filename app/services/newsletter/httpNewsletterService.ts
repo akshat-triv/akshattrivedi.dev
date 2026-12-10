@@ -1,10 +1,13 @@
 import type {
   NewsletterService,
   NewsletterServiceErrorCode,
+  NewsletterSubscribeResult,
   NewsletterUnsubscribeResult,
 } from '../../types/newsletter'
 import {
   isNewsletterUnsubscribeToken,
+  isValidNewsletterEmail,
+  normalizeNewsletterEmail,
   NewsletterServiceError,
   isNewsletterServiceError,
 } from './newsletterService'
@@ -110,6 +113,41 @@ export function createHttpNewsletterService(
   }
 
   return {
+    async subscribe(email: string): Promise<NewsletterSubscribeResult> {
+      if (!isValidNewsletterEmail(email)) {
+        throw new NewsletterServiceError({
+          code: 'invalid_request',
+          message: 'Enter a valid email address.',
+        })
+      }
+
+      const { data } = await requestJson('POST', '/api/subscribe', {
+        email: normalizeNewsletterEmail(email),
+      })
+
+      if (!data || typeof data !== 'object') {
+        throw new NewsletterServiceError({
+          code: 'unavailable',
+          message: 'The newsletter service returned invalid data.',
+        })
+      }
+
+      const row = data as { status?: unknown, message?: unknown }
+      if (row.status !== 'subscribed') {
+        throw new NewsletterServiceError({
+          code: 'unavailable',
+          message: 'The newsletter service returned an unexpected status.',
+        })
+      }
+
+      return {
+        status: 'subscribed',
+        message: typeof row.message === 'string' && row.message.trim()
+          ? row.message
+          : 'You are subscribed to new article notifications.',
+      }
+    },
+
     async unsubscribe(token: string): Promise<NewsletterUnsubscribeResult> {
       const trimmed = token.trim()
       if (!isNewsletterUnsubscribeToken(trimmed)) {
@@ -206,7 +244,10 @@ function mapErrorCode(
 }
 
 function defaultMessageForStatus(status: number): string {
-  if (status === 400 || status === 404 || status === 422) {
+  if (status === 400 || status === 422) {
+    return 'Enter a valid email address.'
+  }
+  if (status === 404) {
     return 'This unsubscribe link is invalid or has expired. No changes were made.'
   }
   if (status === 429) {

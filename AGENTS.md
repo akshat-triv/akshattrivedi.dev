@@ -80,7 +80,7 @@ Build the homepage as a composition of focused feature sections, with a consiste
 3. **About and Expertise** — full-stack capabilities, areas of interest, and engineering approach.
 4. **Professional Journey** — Maersk roles only (SDE Intern → Associate Software Engineer → Software Engineer). Titles and dates from the resume; copy adapted from the professional summary only—no invented metrics. Omit pre-Maersk roles.
 5. **Your Move (chess)** — optional gated homepage section (after Journey, before Contact). Disabled by default via `runtimeConfig.public.chessMode`; enable only with an explicit build-time public config (`mock` / `live`). See `docs/Chess-Feature-PLAN.md`.
-6. **Contact / Connect** — approved professional profile links only: LinkedIn, Medium, and GitHub. Do not publish email or a resume download.
+6. **Contact / Connect** — approved contact surfaces: public mailto (`akshattriv.iit@gmail.com`), LinkedIn, Medium, and GitHub. Do not publish a resume download.
 
 **Selected Projects is out of scope for v1** (existing personal projects are outdated). Do not render a projects section or placeholder. **Approved exception:** Journey → Your Move → Contact is allowed when the chess section is enabled; Selected Projects remains out of scope.
 
@@ -150,7 +150,7 @@ A LinkedIn-generated resume is provided in the `docs/` directory at the reposito
 - Adapt the resume into concise, web-friendly portfolio content rather than reproducing it verbatim.
 - Do not infer missing details, fabricate accomplishments, or publish private contact information without approval. Ask the owner about material gaps or inconsistencies.
 - **`docs/Profile.pdf` is a development-only reference.** Do not copy it into `public/`, expose it through Nuxt Content, or add a download link. Prefer keeping it gitignored / untracked in a public repository.
-- Approved public contact surfaces for v1: LinkedIn (`https://www.linkedin.com/in/akshat-trivedi-18b8301a5`), Medium (`https://akshattriv.medium.com`), GitHub (`https://github.com/akshat-triv`). Do not publish email.
+- Approved public contact surfaces: mailto (`akshattriv.iit@gmail.com`), LinkedIn (`https://www.linkedin.com/in/akshat-trivedi-18b8301a5`), Medium (`https://akshattriv.medium.com`), GitHub (`https://github.com/akshat-triv`). Do not publish a resume download.
 - Keep approved portfolio information in a simple typed data module (`app/data/`). Do not build a custom CMS for v1.
 
 ## 7. Suggested Project Structure

@@ -8,7 +8,12 @@ describe('portfolio identity', () => {
     expect(portfolio.role).toMatch(/full stack/i)
     expect(portfolio.intro.length).toBeGreaterThan(40)
     expect(portfolio.intro).toMatch(/maersk/i)
-    expect(JSON.stringify(portfolio)).not.toMatch(/@/)
+    expect(JSON.stringify({
+      name: portfolio.name,
+      role: portfolio.role,
+      location: portfolio.location,
+      intro: portfolio.intro,
+    })).not.toMatch(/@/)
   })
 })
 
@@ -100,12 +105,12 @@ describe('portfolio professional journey', () => {
 })
 
 describe('portfolio contact', () => {
-  it('exports contact heading without email or resume download copy', () => {
+  it('exports contact heading, approved email, and no resume download copy', () => {
     expect(portfolio.contact.heading).toMatch(/contact/i)
     expect(portfolio.contact.lede.length).toBeGreaterThan(20)
+    expect(portfolio.contact.email).toBe('akshattriv.iit@gmail.com')
 
     const serialized = JSON.stringify(portfolio.contact)
-    expect(serialized).not.toMatch(/@/)
     expect(serialized).not.toMatch(/mailto:/i)
     expect(serialized).not.toMatch(/resume/i)
     expect(serialized).not.toMatch(/subscribe/i)

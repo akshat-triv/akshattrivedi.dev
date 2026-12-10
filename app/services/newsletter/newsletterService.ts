@@ -5,6 +5,7 @@ import type {
 
 export type {
   NewsletterService,
+  NewsletterSubscribeResult,
   NewsletterUnsubscribeResult,
 } from '../../types/newsletter'
 
@@ -50,6 +51,21 @@ export function newsletterServiceErrorMessage(error: unknown): string {
   }
 
   return 'Something went wrong with the newsletter request.'
+}
+
+/** Basic email shape aligned with the Edge Function normalize rules. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export function normalizeNewsletterEmail(raw: string): string {
+  return raw.trim().toLowerCase()
+}
+
+export function isValidNewsletterEmail(raw: string): boolean {
+  const email = normalizeNewsletterEmail(raw)
+  if (!email || email.length > 320 || /\s/.test(raw.trim())) {
+    return false
+  }
+  return EMAIL_RE.test(email)
 }
 
 const UUID_RE
