@@ -32,18 +32,30 @@ describe('HomeContactSection', () => {
     ])
   })
 
-  it('does not render email, resume download, or newsletter CTAs', async () => {
+  it('renders the approved mailto above the profile links', async () => {
     const wrapper = await mountSuspended(ContactSection)
-    const html = wrapper.html()
+    const emailLink = wrapper.get('[data-testid="contact-email"]')
+    const emailEl = emailLink.element
+    const linksEl = wrapper.get('[data-testid="contact-links"]').element
+
+    expect(emailLink.attributes('href')).toBe(`mailto:${portfolio.contact.email}`)
+    expect(emailLink.text()).toBe(portfolio.contact.email)
+    expect(
+      Boolean(
+        emailEl.compareDocumentPosition(linksEl)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true)
+  })
+
+  it('does not render resume download or newsletter CTAs when newsletter is gated off', async () => {
+    const wrapper = await mountSuspended(ContactSection)
     const text = wrapper.text()
 
-    expect(html).not.toMatch(/mailto:/i)
-    expect(html).not.toMatch(/@/)
-    expect(text).not.toMatch(/gmail/i)
     expect(text).not.toMatch(/resume/i)
     expect(text).not.toMatch(/subscribe/i)
     expect(wrapper.find('form').exists()).toBe(false)
     expect(wrapper.find('input').exists()).toBe(false)
-    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="contact-newsletter"]').exists()).toBe(false)
   })
 })

@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import type { NewsletterService } from '~/services/newsletter/newsletterService'
 import type { BlogArticleListItem } from '~/utils/blog'
 import { selectPublishedArticles, splitLeadAndGridArticles } from '~/utils/blog'
 import { queryPublishedBlogArticles } from '~/utils/blogQueries'
 
 const props = defineProps<{
   articles?: BlogArticleListItem[]
+  /** Test seam forwarded to the blog Subscribe control. */
+  newsletterService?: NewsletterService
 }>()
 
 usePageSeo({
@@ -35,10 +38,13 @@ const gridArticles = computed(() => listing.value.rest)
 <template>
   <div class="blog-index">
     <header class="blog-index__header">
-      <h1>Blog</h1>
-      <p class="blog-index__lede">
-        Notes on full-stack development, Vue, Nuxt, and building software that stays maintainable.
-      </p>
+      <div class="blog-index__intro">
+        <h1>Blog</h1>
+        <p class="blog-index__lede">
+          Notes on full-stack development, Vue, Nuxt, and building software that stays maintainable.
+        </p>
+      </div>
+      <NewsletterSubscribeControl :service="newsletterService" />
     </header>
 
     <div
@@ -93,7 +99,23 @@ const gridArticles = computed(() => listing.value.rest)
 }
 
 .blog-index__header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
   margin-block-end: var(--space-6);
+
+  @media (min-width: 40rem) {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+}
+
+.blog-index__intro {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .blog-index__header h1 {

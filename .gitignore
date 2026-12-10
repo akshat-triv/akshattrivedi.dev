@@ -38,5 +38,6 @@ docs/OAuth-Feature-PLAN.md
 docs/article-engagement-edge-function.ts
 docs/newsletter-feature-plan.md
 docs/newsletter-edge-function.ts
+docs/Resend-Email-Setup.md
 
 supabase/migrations/*

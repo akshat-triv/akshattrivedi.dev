@@ -42,7 +42,13 @@ describe('buildCanonicalUrl', () => {
   })
 
   it('covers the static public paths used by the sitemap', () => {
-    expect(STATIC_PUBLIC_PATHS).toEqual(['/', '/blog', '/privacy-policy', '/terms-of-use'])
+    expect(STATIC_PUBLIC_PATHS).toEqual([
+      '/',
+      '/blog',
+      '/privacy-policy',
+      '/terms-of-use',
+      '/newsletter/unsubscribe',
+    ])
     for (const path of STATIC_PUBLIC_PATHS) {
       expect(buildCanonicalUrl(path).startsWith(SITE_URL)).toBe(true)
     }

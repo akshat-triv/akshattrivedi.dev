@@ -44,6 +44,8 @@ export interface PortfolioJourney {
 export interface PortfolioContact {
   heading: string
   lede: string
+  /** Owner-approved public mailto address. */
+  email: string
 }
 
 /**
@@ -147,6 +149,7 @@ export const portfolio = {
   contact: {
     heading: 'Contact / Connect',
     lede: 'Find me on LinkedIn, Medium, and GitHub—the professional profiles I maintain publicly.',
+    email: 'akshattriv.iit@gmail.com',
   },
 } as const satisfies PortfolioIdentity & {
   about: PortfolioAbout

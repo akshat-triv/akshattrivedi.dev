@@ -17,7 +17,7 @@ Prioritize simplicity, readability, performance, and long-term maintainability. 
 - Animate.css (`animate.css`) for purposeful CSS-based UI animations.
 - Static Site Generation (SSG) with Nuxt/Nitro.
 - GitHub Pages for hosting and GitHub Actions for deployment.
-- Supabase for live optional features (chess Edge Function today; Google auth, article claps and comments as a post-v1 feature). Newsletter subscriptions remain future work.
+- Supabase for live optional features (chess Edge Function today; Google auth, article claps and comments as a post-v1 feature). Newsletter subscriptions are a post-v1 feature planned in `docs/newsletter-feature-plan.md` (gitignored); Resend + owner-deployed Edge Function; implement only when the owner requests a phase.
 - Package manager: **pnpm** (respect `pnpm-lock.yaml`; do not switch package managers without a reason).
 - Production site URL: **https://akshattrivedi.dev** with `app.baseURL: '/'`. Hosting constants live in `app/utils/site.ts` (`SITE_URL`, `APP_BASE_URL`). Keep `public/CNAME` as `akshattrivedi.dev` in sync with GitHub Pages custom domain settings (see README).
 
@@ -80,13 +80,13 @@ Build the homepage as a composition of focused feature sections, with a consiste
 3. **About and Expertise** — full-stack capabilities, areas of interest, and engineering approach.
 4. **Professional Journey** — Maersk roles only (SDE Intern → Associate Software Engineer → Software Engineer). Titles and dates from the resume; copy adapted from the professional summary only—no invented metrics. Omit pre-Maersk roles.
 5. **Your Move (chess)** — optional gated homepage section (after Journey, before Contact). Disabled by default via `runtimeConfig.public.chessMode`; enable only with an explicit build-time public config (`mock` / `live`). See `docs/Chess-Feature-PLAN.md`.
-6. **Contact / Connect** — approved professional profile links only: LinkedIn, Medium, and GitHub. Do not publish email or a resume download.
+6. **Contact / Connect** — approved contact surfaces: public mailto (`akshattriv.iit@gmail.com`), LinkedIn, Medium, and GitHub. Do not publish a resume download.
 
 **Selected Projects is out of scope for v1** (existing personal projects are outdated). Do not render a projects section or placeholder. **Approved exception:** Journey → Your Move → Contact is allowed when the chess section is enabled; Selected Projects remains out of scope.
 
 Preserve the hero-to-highlighted-articles sequence. Use the LinkedIn-generated resume in the root `docs/` directory (`Profile.pdf`) as the primary source for personal and professional information (see Section 6). Do not invent experience, projects, metrics, testimonials, identities, or contact details. Use clearly identified **sample** blog articles for v1 development when real posts are not yet available. Omit unavailable links rather than rendering broken or fake destinations.
 
-Do not include the newsletter subscription section in v1.
+Do not include the newsletter subscription section in **shipped v1**. Newsletter UI (Contact + blog index) is a **post-v1** feature per `docs/newsletter-feature-plan.md`; do not implement it until the owner requests a newsletter phase.
 
 ### 5.3 Blog Listing
 
@@ -150,7 +150,7 @@ A LinkedIn-generated resume is provided in the `docs/` directory at the reposito
 - Adapt the resume into concise, web-friendly portfolio content rather than reproducing it verbatim.
 - Do not infer missing details, fabricate accomplishments, or publish private contact information without approval. Ask the owner about material gaps or inconsistencies.
 - **`docs/Profile.pdf` is a development-only reference.** Do not copy it into `public/`, expose it through Nuxt Content, or add a download link. Prefer keeping it gitignored / untracked in a public repository.
-- Approved public contact surfaces for v1: LinkedIn (`https://www.linkedin.com/in/akshat-trivedi-18b8301a5`), Medium (`https://akshattriv.medium.com`), GitHub (`https://github.com/akshat-triv`). Do not publish email.
+- Approved public contact surfaces: mailto (`akshattriv.iit@gmail.com`), LinkedIn (`https://www.linkedin.com/in/akshat-trivedi-18b8301a5`), Medium (`https://akshattriv.medium.com`), GitHub (`https://github.com/akshat-triv`). Do not publish a resume download.
 - Keep approved portfolio information in a simple typed data module (`app/data/`). Do not build a custom CMS for v1.
 
 ## 7. Suggested Project Structure
@@ -250,13 +250,19 @@ See `docs/OAuth-Feature-Plan.md` (local/gitignored planning doc). Scope summary:
 - Shared publishable Supabase key with chess; service-role keys stay server-only.
 - Keep implementation on a local branch until the owner explicitly releases to production.
 
-### Newsletter Subscriptions (still future)
+### Post-v1 — Newsletter subscriptions (planned)
 
-Do not implement newsletter subscription UI, schemas, or Supabase wiring until explicitly requested. Design later for consent, validation, duplicate handling, unsubscribe support, and abuse prevention. Email delivery, if needed, may require a separate service.
+See `docs/newsletter-feature-plan.md` (local/gitignored). Scope summary:
+
+- Single opt-in email subscribe from Contact and the blog index; unsubscribe via Nuxt `/newsletter/unsubscribe` (Edge Function POST; legacy GET redirects).
+- Owner-deployed Deno/Express Edge Function + Supabase tables; Resend for delivery (`newsletter@mail.akshattrivedi.dev`).
+- GitHub Actions notifies on newly added published Markdown after successful Deploy; no historical backfill.
+- Preserve SSG; no Nuxt server secrets; `RESEND_API_KEY` and publish secret stay server-side only.
+- Execute only owner-requested phases; do not enable production UI or Actions secrets until explicit release approval.
 
 ### Architecture constraints for dynamic features
 
-Preserve static hosting where practical. Browser-side integration must use only public/publishable credentials and appropriately restrictive Row Level Security policies. Never expose privileged keys or administrative operations in the frontend. Use a trusted backend or Supabase Edge Functions for privileged operations when required. Keep dynamic engagement and any future subscriptions independent of the static portfolio and Markdown publishing workflow.
+Preserve static hosting where practical. Browser-side integration must use only public/publishable credentials and appropriately restrictive Row Level Security policies. Never expose privileged keys or administrative operations in the frontend. Use a trusted backend or Supabase Edge Functions for privileged operations when required. Keep dynamic engagement and newsletter subscribe/unsubscribe independent of the static portfolio and Markdown publishing workflow, except the approved GitHub Actions notify hook that posts new-article payloads to the newsletter Edge Function after Deploy.
 
 ## 12. Agent Workflow
 
@@ -282,7 +288,7 @@ Maintain a short README with setup, development, Markdown publishing, generation
 - Public pages have appropriate SEO metadata, and all published article routes are statically generated.
 - Linting, type checking, relevant tests, and static generation pass; verify production output rather than relying only on the development server.
 - The generated site works on GitHub Pages at https://akshattrivedi.dev.
-- Newsletter subscriptions remain explicitly out of scope until requested.
+- Newsletter subscriptions were explicitly out of scope for the original v1 ship (added as post-v1 below).
 
 ### Post-v1 auth and engagement (current)
 
@@ -291,6 +297,15 @@ Maintain a short README with setup, development, Markdown publishing, generation
 - Static generation, themes, responsive layout, lint, typecheck and tests continue to pass.
 - No secrets in the client bundle; Edge Function source stays owner-deployed and gitignored as specified.
 - Do not push this feature to production until the owner explicitly approves release.
+
+### Post-v1 newsletter (planned)
+
+- Visitors can subscribe from Contact and the blog index when the newsletter API base URL is configured; UI stays hidden when unset.
+- Active subscribers receive one Resend email per newly published article detected after Deploy (no historical backfill).
+- Email uses the article-preview template (title as subject, Continue reading CTA, legal links, recipient line, unsubscribe).
+- Unsubscribe deactivates without login via the Nuxt confirmation page calling the Edge Function.
+- No privileged secrets in the static site; Edge Function and Actions follow `docs/newsletter-feature-plan.md`.
+- Execute only owner-requested phases; do not enable production UI or Actions secrets until explicit release approval.
 
 ## 14. Reference Documentation
 

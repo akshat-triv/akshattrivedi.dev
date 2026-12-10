@@ -99,6 +99,10 @@ export default defineNuxtConfig({
       // Article engagement Edge Function base, e.g.
       // https://<project-ref>.supabase.co/functions/v1/article-engagement
       engagementApiBaseUrl: '',
+      // Newsletter Edge Function base, e.g.
+      // https://<project-ref>.supabase.co/functions/v1/newsletter
+      // Empty hides subscribe UI and blocks unsubscribe API calls.
+      newsletterApiBaseUrl: '',
       // disabled | mock | live — production stays disabled until release approval.
       chessMode: 'disabled',
       // Live HTTP adapter. Example:
@@ -122,6 +126,7 @@ export default defineNuxtConfig({
         '/privacy-policy',
         '/terms-of-use',
         '/auth/callback',
+        '/newsletter/unsubscribe',
         '/sitemap.xml',
         '/robots.txt',
         '/rss.xml',
