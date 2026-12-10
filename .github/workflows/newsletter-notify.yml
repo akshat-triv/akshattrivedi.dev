@@ -1,0 +1,162 @@
+# After a successful Deploy on main, notify the newsletter Edge Function for
+# newly added published Markdown under content/blog/. Manual dry-run / slug
+# testing via workflow_dispatch. Does not store RESEND_API_KEY.
+name: Newsletter notify
+
+on:
+  workflow_run:
+    workflows:
+      - Deploy
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print notify payloads without calling the Edge Function
+        type: boolean
+        default: true
+      slug:
+        description: Optional article slug (filename without .md) to notify directly
+        type: string
+        required: false
+      base_sha:
+        description: Optional git base SHA for added-file detection (workflow_dispatch)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: newsletter-notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    name: Detect and notify
+    runs-on: ubuntu-latest
+    # Deploy success on main, or any manual dispatch.
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event == 'push')
+    steps:
+      - name: Resolve checkout ref
+        id: refs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            echo "ref=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.refs.outputs.ref }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check newsletter configuration
+        id: config
+        env:
+          NEWSLETTER_API_BASE_URL: ${{ vars.NEWSLETTER_API_BASE_URL }}
+          NEWSLETTER_PUBLISH_SECRET: ${{ secrets.NEWSLETTER_PUBLISH_SECRET }}
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          dry_run=false
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN_INPUT" = "true" ]; then
+            dry_run=true
+          fi
+          echo "dry_run=$dry_run" >> "$GITHUB_OUTPUT"
+
+          if [ -z "${NEWSLETTER_API_BASE_URL}" ] || [ -z "${NEWSLETTER_PUBLISH_SECRET}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            if [ "$dry_run" = "true" ]; then
+              echo "Repository var NEWSLETTER_API_BASE_URL and/or secret NEWSLETTER_PUBLISH_SECRET are unset."
+              echo "Continuing in dry-run only (no Edge Function calls)."
+            else
+              echo "Newsletter notify no-op: set repository variable NEWSLETTER_API_BASE_URL"
+              echo "and repository secret NEWSLETTER_PUBLISH_SECRET to enable (same secret as the Edge Function)."
+              echo "Do not store RESEND_API_KEY in GitHub Actions."
+            fi
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve git base SHA
+        id: base
+        if: github.event_name != 'workflow_dispatch' || inputs.slug == ''
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ steps.refs.outputs.ref }}
+          INPUT_BASE: ${{ inputs.base_sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${INPUT_BASE}" ]; then
+            echo "sha=$INPUT_BASE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            # Files added since the previous successful Deploy on main (covers multi-commit pushes).
+            prev="$(gh api "repos/${GH_REPO}/actions/workflows/deploy.yml/runs?branch=main&status=completed&per_page=20" \
+              --jq "[.workflow_runs[] | select(.conclusion == \"success\" and .head_sha != \"${HEAD_SHA}\")][0].head_sha // empty")"
+            if [ -n "$prev" ]; then
+              echo "sha=$prev" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          if git rev-parse --verify "${HEAD_SHA}^" >/dev/null 2>&1; then
+            echo "sha=$(git rev-parse "${HEAD_SHA}^")" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=" >> "$GITHUB_OUTPUT"
+            echo "No parent commit available for added-file detection."
+          fi
+
+      - name: Detect and notify
+        if: ${{ steps.config.outputs.configured == 'true' || steps.config.outputs.dry_run == 'true' }}
+        env:
+          NEWSLETTER_API_BASE_URL: ${{ vars.NEWSLETTER_API_BASE_URL }}
+          NEWSLETTER_PUBLISH_SECRET: ${{ secrets.NEWSLETTER_PUBLISH_SECRET }}
+          NEWSLETTER_SITE_URL: https://akshattrivedi.dev
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN: ${{ steps.config.outputs.dry_run }}
+          CONFIGURED: ${{ steps.config.outputs.configured }}
+          HEAD_SHA: ${{ steps.refs.outputs.ref }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          INPUT_SLUG: ${{ inputs.slug }}
+        run: |
+          set -euo pipefail
+
+          args=()
+          if [ "$DRY_RUN" = "true" ] || [ "$CONFIGURED" != "true" ]; then
+            args+=(--dry-run)
+          fi
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${INPUT_SLUG}" ]; then
+            args+=(--slug "$INPUT_SLUG")
+          else
+            if [ -z "${BASE_SHA}" ]; then
+              echo "No base SHA available; nothing to diff."
+              exit 0
+            fi
+            args+=(--base "$BASE_SHA" --head "$HEAD_SHA")
+          fi
+
+          echo "Running: node scripts/newsletter-detect-and-notify.mjs ${args[*]}"
+          node scripts/newsletter-detect-and-notify.mjs "${args[@]}"

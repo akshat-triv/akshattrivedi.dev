@@ -89,7 +89,7 @@ describe('newsletter subscribe UI', () => {
   })
 
   it('expands the desktop combo into a connected primary Subscribe control', async () => {
-    const mediaMatches = vi.fn(() => true)
+    const mediaMatches = vi.fn((_query: string) => true)
     const originalMatchMedia = window.matchMedia
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: mediaMatches(query) ? String(query).includes('min-width: 40rem') : false,
