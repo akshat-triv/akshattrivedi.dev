@@ -32,6 +32,25 @@ Use the same publishable anon key as chess when both features are enabled. Regis
 
 Operator notes (schema, Edge Function deploy, production enablement, adding providers): `docs/OAuth-Tutorial.md`. Keep production release gated until explicit owner approval.
 
+### Newsletter (local)
+
+Subscribe UI on Contact and the blog index stays hidden unless the newsletter Edge Function base URL is set. Copy `.env.example` to `.env` and set:
+
+```bash
+NUXT_PUBLIC_NEWSLETTER_API_BASE_URL="https://<project-ref>.supabase.co/functions/v1/newsletter"
+```
+
+The browser only calls the public Edge Function (subscribe / unsubscribe). Do **not** put `RESEND_API_KEY`, `NEWSLETTER_PUBLISH_SECRET`, or any service-role key in `NUXT_PUBLIC_*`, `.env` values shipped to the client, or the static bundle. Those secrets belong in the owner-deployed Supabase function environment (and, for notify only, GitHub Actions).
+
+After a successful **Deploy** on `main`, `.github/workflows/newsletter-notify.yml` can detect newly added published Markdown under `content/blog/` and POST to `/api/notify`. Enable only at release with:
+
+| Name | GitHub type | Notes |
+| --- | --- | --- |
+| `NEWSLETTER_API_BASE_URL` | Repository variable | Same base URL as the Edge Function |
+| `NEWSLETTER_PUBLISH_SECRET` | Repository secret | Same value as the function secret |
+
+Never store `RESEND_API_KEY` in GitHub Actions. Until those are set, the notify workflow no-ops. Full phased plan (local/gitignored): `docs/newsletter-feature-plan.md`. Keep production UI and Actions secrets gated until explicit owner approval.
+
 ### Chess section preview
 
 The homepage **Your Move** section is disabled by default (`runtimeConfig.public.chessMode: 'disabled'`).
@@ -96,7 +115,7 @@ Output is written to `.output/public` (including prerendered pages, `sitemap.xml
 
 ## GitHub Pages deployment
 
-The site deploys from GitHub Actions on pushes to `main` (workflow: `.github/workflows/deploy.yml`). The workflow installs locked dependencies with pnpm, runs lint / typecheck / test, generates the static site, and publishes `.output/public`.
+The site deploys from GitHub Actions on pushes to `main` (workflow: `.github/workflows/deploy.yml`). The workflow installs locked dependencies with pnpm, runs lint / typecheck / test, generates the static site, and publishes `.output/public`. A separate **Newsletter notify** workflow may run after a successful Deploy; it stays inactive until newsletter repository vars/secrets are configured (see Newsletter section above).
 
 ### Hosting
 
