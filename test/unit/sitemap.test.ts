@@ -15,6 +15,7 @@ describe('buildSitemapEntries', () => {
       `${SITE_URL}/blog`,
       `${SITE_URL}/privacy-policy`,
       `${SITE_URL}/terms-of-use`,
+      `${SITE_URL}/newsletter/unsubscribe`,
       `${SITE_URL}/blog/building-reliable-vue-applications`,
       `${SITE_URL}/blog/static-sites-with-nuxt-content`,
     ])
