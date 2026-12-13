@@ -1,0 +1,50 @@
+# Validate that a PR targeting main installs, checks, and generates successfully.
+# Does not deploy. Independent from Deploy / Release / newsletter notify.
+name: Build
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      # Feature public config stays off for PR builds unless explicitly needed later.
+      # Never put privileged keys (service-role, RESEND, NEWSLETTER_PUBLISH_SECRET) here.
+      - name: Generate static site
+        env:
+          NUXT_PUBLIC_CHESS_MODE: disabled
+        run: pnpm generate

@@ -14,7 +14,7 @@ const authState = vi.hoisted(() => ({
   isConfigured: true,
   isAuthenticated: false,
   signingIn: false,
-  user: null as null | { user_metadata?: Record<string, unknown> },
+  user: null as null | { email?: string, user_metadata?: Record<string, unknown> },
   requestAuth: vi.fn(() => true),
   signOut: vi.fn(async () => true),
 }))
