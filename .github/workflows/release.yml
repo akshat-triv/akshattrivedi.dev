@@ -1,0 +1,84 @@
+# Automated versioning and GitHub Releases via semantic-release.
+# Independent from Deploy / Pages. Live publish requires repository variable
+# SEMANTIC_RELEASE_ENABLED=true. Default workflow_dispatch is dry-run only.
+#
+# Do not grant pages write or chess/newsletter/auth secrets here.
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run semantic-release in dry-run mode (no publish)
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: semantic-release
+    runs-on: ubuntu-latest
+    # Live publish only when explicitly enabled. Dry-run dispatch always allowed.
+    if: >
+      vars.SEMANTIC_RELEASE_ENABLED == 'true' ||
+      (github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Resolve release mode
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          RELEASE_ENABLED: ${{ vars.SEMANTIC_RELEASE_ENABLED }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN_INPUT" = "true" ]; then
+            echo "dry_run=true" >> "$GITHUB_OUTPUT"
+            echo "Running semantic-release dry-run (workflow_dispatch)."
+            exit 0
+          fi
+          if [ "$RELEASE_ENABLED" = "true" ]; then
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+            echo "Running live semantic-release (SEMANTIC_RELEASE_ENABLED=true)."
+            exit 0
+          fi
+          echo "SEMANTIC_RELEASE_ENABLED is not true; refusing live publish."
+          exit 1
+
+      - name: Release (dry-run)
+        if: steps.mode.outputs.dry_run == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm release:dry-run
+
+      - name: Release
+        if: steps.mode.outputs.dry_run != 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm release

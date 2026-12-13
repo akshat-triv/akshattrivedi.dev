@@ -91,6 +91,8 @@ Chess piece SVGs under `public/images/chess/pieces/` are the Sashité Western se
 | `pnpm typecheck` | Nuxt TypeScript check |
 | `pnpm generate` | Static site generation into `.output/public` |
 | `pnpm preview` | Preview the last `pnpm generate` output |
+| `pnpm release:dry-run` | Preview the next semantic-release version without publishing |
+| `pnpm release` | Run semantic-release (CI only when enabled; prefer dry-run locally) |
 
 Before opening a PR or deploying, run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm generate`.
 
@@ -113,9 +115,36 @@ pnpm preview
 
 Output is written to `.output/public` (including prerendered pages, `sitemap.xml`, `robots.txt`, and `rss.xml`). `pnpm preview` serves that folder; run `pnpm generate` first.
 
+## Releases
+
+Versions are cut automatically from conventional commits on `main` by **semantic-release** (workflow: `.github/workflows/release.yml`). Deploy stays a separate workflow.
+
+| Artifact | Convention |
+| --- | --- |
+| Git tag | `vX.Y.Z` |
+| GitHub Release title | `Release vX.Y.Z` |
+| `package.json` `version` + `CHANGELOG.md` | Committed on release with `[skip ci]` |
+
+Release analysis follows standard conventional-commit rules (`fix` / `perf` → patch, `feat` → minor, breaking → major). Merge commits are fine; if the repo switches to squash merges, keep PR titles conventional.
+
+**Released vs deployed:** the latest GitHub Release / tag / `package.json` version is the latest **released** source version. GitHub Pages is whatever the last successful **Deploy** published. Those can diverge (for example release succeeds while Deploy fails, or a content Deploy lands while Release no-ops).
+
+### Enablement
+
+Live publish is gated on the repository variable `SEMANTIC_RELEASE_ENABLED=true`. Until that is set:
+
+- Pushes to `main` do not publish releases.
+- You can still run **Release → workflow_dispatch** with `dry_run: true` (default) to preview.
+
+Do not set `SEMANTIC_RELEASE_ENABLED` until Phases 1–3 are on `main` and a dry-run looks correct. Prefer the default `GITHUB_TOKEN`. If branch protection blocks the release bot, use a GitHub App installation token; use a PAT only as a last resort.
+
+### Recovery (partial releases)
+
+semantic-release is not fully atomic. If a release commit lands but the tag or GitHub Release is missing, inspect tags and Actions logs, then either finish the GitHub Release manually or delete the incomplete remote tag and re-run (safe here because this package is not published to npm). Do not delete tags for completed releases, and do not force-push `main`.
+
 ## GitHub Pages deployment
 
-The site deploys from GitHub Actions on pushes to `main` (workflow: `.github/workflows/deploy.yml`). The workflow installs locked dependencies with pnpm, runs lint / typecheck / test, generates the static site, and publishes `.output/public`. A separate **Newsletter notify** workflow may run after a successful Deploy; it stays inactive until newsletter repository vars/secrets are configured (see Newsletter section above).
+The site deploys from GitHub Actions on pushes to `main` (workflow: `.github/workflows/deploy.yml`). The workflow installs locked dependencies with pnpm, runs lint / typecheck / test, generates the static site, and publishes `.output/public`. A separate **Newsletter notify** workflow may run after a successful Deploy; it stays inactive until newsletter repository vars/secrets are configured (see Newsletter section above). A separate **Release** workflow may version the repo when `SEMANTIC_RELEASE_ENABLED` is set (see Releases above); it does not deploy Pages.
 
 ### Hosting
 
