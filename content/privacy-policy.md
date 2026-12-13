@@ -3,7 +3,7 @@ title: Privacy Policy
 description: Learn how this website handles visitor information, optional Google sign-in, article engagement, newsletter subscriptions, and privacy-focused analytics.
 ---
 
-**Last updated: December 10, 2026**
+**Last updated: December 13, 2026**
 
 I respect your privacy. This website is my personal portfolio and technical blog, operated by Akshat Trivedi in India. Its purpose is to share my work, technical articles, projects, and professional experience.
 
@@ -30,9 +30,38 @@ I do not use analytics to build advertising profiles, track you across unrelated
 
 For further information, see [Umami's documentation](https://docs.umami.is/docs/faq), [metric definitions](https://docs.umami.is/docs/metric-definitions), and [Privacy Policy](https://umami.is/privacy).
 
-## 2. Cookies and local storage
+## 2. Website security and content delivery (Cloudflare)
 
-This website does not use analytics cookies. Browser storage may be used for functional preferences and, when you choose to sign in, session continuity.
+This website uses Cloudflare, a third-party service provider, for website security, DNS, and content delivery. This includes protection against malicious traffic, automated bots, and distributed denial-of-service (DDoS) attacks, and improvements to website performance and availability.
+
+Cloudflare may process certain technical information when you access this website, including:
+
+- IP address.
+- Browser and device information.
+- HTTP request information and headers.
+- Approximate geographical location.
+- Access timestamps and security-related events.
+
+This information may be processed for the following purposes:
+
+- Detecting and preventing malicious activity.
+- Protecting the website against security threats and abuse.
+- Providing DNS for the website.
+- Improving website performance through caching and content delivery.
+- Maintaining website availability and reliability.
+
+Cloudflare may use strictly necessary security cookies or browser verification mechanisms to distinguish legitimate visitors from malicious or automated traffic. These mechanisms are not used by this website for advertising or personalised marketing.
+
+As Cloudflare operates a global network, technical information may be processed outside your country of residence, subject to applicable data protection requirements.
+
+For more information about Cloudflare's data processing practices, please refer to:
+
+- [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)
+- [Cloudflare Cookie Policy](https://www.cloudflare.com/cookie-policy/)
+
+## 3. Cookies and local storage
+
+This website does not use analytics cookies. Cloudflare may set strictly necessary security cookies, as described in section 2. Browser storage may be used for functional preferences and, when you choose to sign in, session continuity.
 
 Specifically, the browser may store:
 
@@ -42,13 +71,13 @@ Specifically, the browser may store:
 
 These preferences and session values are intended to improve your browsing experience and complete the action you started, not to track you across unrelated websites. You can clear locally stored data through your browser settings, and you can sign out from the site header when signed in.
 
-## 3. Website hosting and security
+## 4. Website hosting and security
 
 This website is hosted on GitHub Pages. GitHub may collect technical information, including IP addresses and request logs, to deliver the website, maintain its infrastructure, and protect its services against abuse and security threats.
 
 GitHub handles this information in accordance with its own [Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Its [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) also explains its visitor IP logging practices.
 
-## 4. Community chess feature
+## 5. Community chess feature
 
 When the optional **Your Move** section is enabled, your browser may request the current shared game and cumulative results, and may submit Black moves, through a Supabase-hosted API (Edge Function and Postgres database).
 
@@ -58,7 +87,7 @@ I do not use chess feature requests to build advertising profiles, track you acr
 
 For further information, see [Supabase's Privacy Policy](https://supabase.com/privacy).
 
-## 5. Google accounts, article likes, and comments
+## 6. Google accounts, article likes, and comments
 
 Reading articles, viewing like totals, and reading comments does **not** require an account. Sign-in is optional and is used only when you choose to like or comment.
 
@@ -88,10 +117,10 @@ Google (identity provider) and Supabase (authentication, database, and Edge Func
 
 ### Account deletion and Google access
 
-- You may request deletion of your account and related personal information by emailing the contact address in section 14. Like ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
+- You may request deletion of your account and related personal information by emailing the contact address in section 15. Like ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
 - You can also revoke this site's access to your Google account from your Google Account permissions settings. Revoking access does not by itself delete engagement records already stored for this website; contact me if you also want those records removed.
 
-## 6. Newsletter subscriptions
+## 7. Newsletter subscriptions
 
 When the optional newsletter is enabled on this website, you may voluntarily submit your email address from the homepage Contact section or the blog index to receive a notification when a new article is published. **No account or Google sign-in is required** to subscribe. Subscribing is single opt-in: your address becomes active when the subscribe request succeeds. There is no separate confirmation email in the current version.
 
@@ -114,19 +143,19 @@ I do not intentionally collect your name or other profile fields through the new
 
 - Every notification email includes an unsubscribe link that opens a confirmation page on this website (`/newsletter/unsubscribe`) and deactivates your subscription without requiring you to sign in.
 - After you unsubscribe, the row may be retained in a deactivated state (soft delete) for operational integrity; you will not receive further article notifications unless you subscribe again.
-- You may also request deletion or other assistance by emailing the contact address in section 14.
+- You may also request deletion or other assistance by emailing the contact address in section 15.
 
 ### Processors
 
 Supabase (database and Edge Function) and Resend (email delivery) process information for this feature. Their own privacy policies apply to their services. See [Supabase's Privacy Policy](https://supabase.com/privacy) and [Resend's Privacy Policy](https://resend.com/legal/privacy-policy).
 
-## 7. Contact and communications
+## 8. Contact and communications
 
 If you voluntarily contact me by email or through a linked professional platform, I may receive information you choose to share, such as your name, email address, and message.
 
-I use that information to respond to your enquiry and, where relevant, continue the conversation. I do not intentionally add your contact information to marketing lists without your permission. Newsletter subscription is separate from general correspondence and is described in section 6.
+I use that information to respond to your enquiry and, where relevant, continue the conversation. I do not intentionally add your contact information to marketing lists without your permission. Newsletter subscription is separate from general correspondence and is described in section 7.
 
-## 8. Legal bases for processing
+## 9. Legal bases for processing
 
 Where applicable data protection law requires a legal basis, I rely on:
 
@@ -137,31 +166,31 @@ Where applicable data protection law requires a legal basis, I rely on:
 
 Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time, including by signing out, requesting account deletion, unsubscribing from the newsletter, or revoking Google access as described above.
 
-## 9. Sharing and international processing
+## 10. Sharing and international processing
 
 I do not sell or rent visitor information, or share it for targeted advertising.
 
-Information may be processed by hosting, analytics, authentication, email delivery, and feature service providers — including GitHub, Umami, Google, Supabase, and Resend — for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
+Information may be processed by hosting, DNS, content delivery, security, analytics, authentication, email delivery, and feature service providers — including GitHub, Cloudflare (website security, DNS, and content delivery), Umami, Google, Supabase, and Resend — for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
 
 The website and its service providers may process information outside your country of residence. Where applicable, international transfers of personal information are subject to the safeguards required by relevant data protection law.
 
-## 10. Data retention
+## 11. Data retention
 
 Analytics records are retained for **6 months**, subject to the configured retention settings and any applicable backup or legal retention requirements.
 
-Auth accounts and engagement data (like ownership and comments) are retained while your account remains active and for as long as reasonably necessary to operate the feature, address abuse or security issues, or comply with legal obligations. After account deletion, like ownership is removed; comments may remain in anonymized form as described in section 5.
+Auth accounts and engagement data (like ownership and comments) are retained while your account remains active and for as long as reasonably necessary to operate the feature, address abuse or security issues, or comply with legal obligations. After account deletion, like ownership is removed; comments may remain in anonymized form as described in section 6.
 
 Active newsletter subscriptions are retained while you remain subscribed. After you unsubscribe, deactivated records and related operational send logs may be retained as reasonably necessary to prevent duplicate sends, maintain security, or comply with legal obligations. You may request deletion of your newsletter record by contacting me.
 
 Information received through correspondence is retained for as long as reasonably necessary to address the enquiry, maintain relevant records, or comply with legal obligations. Infrastructure logs and chess-feature operational data are retained according to the relevant provider's policies and the technical needs of the shared game.
 
-## 11. External links
+## 12. External links
 
 This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), Chess.com, Google (for sign-in), Resend (for newsletter delivery documentation), and technical documentation.
 
 Once you follow an external link, the destination website's own privacy practices apply. I do not control the information collected by those websites and encourage you to review their respective privacy policies.
 
-## 12. Your privacy choices and rights
+## 13. Your privacy choices and rights
 
 You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences and sessions. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build. You can read articles without signing in; like and comment only if you choose to create an account. You can decline the newsletter by not subscribing, and you can unsubscribe at any time using the link in a newsletter email or by contacting me.
 
@@ -171,11 +200,11 @@ Because standard website analytics are not linked to your name or email address,
 
 To exercise your applicable rights or raise a privacy concern, please use the contact details below.
 
-## 13. Changes to this policy
+## 14. Changes to this policy
 
 I may update this Privacy Policy as the website, its features, or applicable privacy requirements change. The latest version will be available on this page, with the date of the most recent update shown at the top.
 
-## 14. Contact
+## 15. Contact
 
 If you have questions about this Privacy Policy, how information is handled, or your privacy rights — including account deletion or newsletter deletion requests — please contact:
 
