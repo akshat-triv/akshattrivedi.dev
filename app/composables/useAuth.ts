@@ -1,13 +1,24 @@
 import type { Provider, Session, User } from '@supabase/supabase-js'
 import {
+  createHttpNewsletterService,
+  normalizeNewsletterApiBaseUrl,
+} from '~/services/newsletter/httpNewsletterService'
+import {
+  isValidNewsletterEmail,
+  normalizeNewsletterEmail,
+} from '~/services/newsletter/newsletterService'
+import {
   type AuthIntentKind,
   type AuthReturnIntent,
   clearAuthReturnIntent,
+  clearNewsletterOptIn,
   consumeAuthReturnIntent,
+  consumeNewsletterOptIn,
   createAuthReturnIntent,
   resolveAuthCallbackDestination,
   toPostLoginAction,
   writeAuthReturnIntent,
+  writeNewsletterOptIn,
   writePostLoginAction,
 } from '~/utils/authIntent'
 import {
@@ -15,7 +26,8 @@ import {
   isEnabledAuthProvider,
 } from '~/utils/authProviders'
 import { APP_BASE_URL, normalizeSitePath } from '~/utils/site'
-import { resolveSupabasePublicConfig } from '~/utils/supabaseConfig'
+import { resolvePublishableAnonKey, resolveSupabasePublicConfig } from '~/utils/supabaseConfig'
+import { getUserEmail } from '~/utils/userDisplay'
 
 export interface AuthIntentOptions {
   kind: AuthIntentKind
@@ -26,6 +38,8 @@ export interface AuthIntentOptions {
 export interface BeginSignInOptions {
   provider?: Provider | string
   intent?: AuthIntentOptions
+  /** When true, subscribe the Google account email after a successful OAuth callback. */
+  subscribeNewsletter?: boolean
 }
 
 export interface AuthModalContext {
@@ -156,6 +170,7 @@ export function useAuth() {
     }
 
     writeAuthReturnIntent(window.sessionStorage, intent)
+    writeNewsletterOptIn(window.sessionStorage, options.subscribeNewsletter === true)
     signingIn.value = true
 
     try {
@@ -170,6 +185,7 @@ export function useAuth() {
 
       if (error) {
         clearAuthReturnIntent(window.sessionStorage)
+        clearNewsletterOptIn(window.sessionStorage)
         setError(error.message)
         return false
       }
@@ -179,6 +195,7 @@ export function useAuth() {
     }
     catch (error: unknown) {
       clearAuthReturnIntent(window.sessionStorage)
+      clearNewsletterOptIn(window.sessionStorage)
       setError(error instanceof Error ? error.message : 'Sign-in failed.')
       return false
     }
@@ -227,6 +244,7 @@ export function useAuth() {
     }
 
     const intent = consumeAuthReturnIntent(window.sessionStorage)
+    const newsletterOptIn = consumeNewsletterOptIn(window.sessionStorage)
     const destination = resolveAuthCallbackDestination(intent)
 
     const queryError = typeof route.query.error === 'string'
@@ -295,6 +313,10 @@ export function useAuth() {
         }
       }
 
+      if (newsletterOptIn) {
+        await subscribeAuthenticatedUserToNewsletter(user.value)
+      }
+
       return {
         ok: true,
         path: destination,
@@ -311,6 +333,33 @@ export function useAuth() {
         intent,
         message,
       }
+    }
+  }
+
+  async function subscribeAuthenticatedUserToNewsletter(
+    authenticatedUser: User | null,
+  ): Promise<void> {
+    const email = getUserEmail(authenticatedUser)
+    if (!email || !isValidNewsletterEmail(email)) {
+      return
+    }
+
+    const baseUrl = normalizeNewsletterApiBaseUrl(
+      runtimeConfig.public.newsletterApiBaseUrl,
+    )
+    if (!baseUrl) {
+      return
+    }
+
+    try {
+      const service = createHttpNewsletterService({
+        baseUrl,
+        anonKey: resolvePublishableAnonKey(runtimeConfig.public) || undefined,
+      })
+      await service.subscribe(normalizeNewsletterEmail(email))
+    }
+    catch {
+      // Sign-in succeeded; newsletter failure must not block the callback redirect.
     }
   }
 

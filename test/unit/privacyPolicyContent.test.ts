@@ -20,6 +20,7 @@ describe('privacy policy content (auth and engagement)', () => {
     expect(contents).toMatch(/Supabase Auth session/i)
     expect(contents).toMatch(/sessionStorage/)
     expect(contents).toMatch(/does \*\*not\*\* store access tokens/i)
+    expect(contents).toMatch(/newsletter opt-in flag/i)
   })
 
   it('clarifies chess does not require Google sign-in', () => {
@@ -43,6 +44,8 @@ describe('privacy policy and terms content (newsletter)', () => {
     expect(privacy).toMatch(/## 7\. Newsletter subscriptions/)
     expect(privacy).toMatch(/voluntarily submit your email address/i)
     expect(privacy).toMatch(/No account or Google sign-in is required/i)
+    expect(privacy).toMatch(/Google sign-in dialog may also show a newsletter checkbox/i)
+    expect(privacy).toMatch(/Google account email/i)
     expect(privacy).toMatch(/Supabase Postgres/i)
     expect(privacy).toMatch(/Resend/)
     expect(privacy).toMatch(/newsletter@mail\.akshattrivedi\.dev/)

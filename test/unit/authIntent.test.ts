@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   AUTH_INTENT_STORAGE_KEY,
+  AUTH_NEWSLETTER_OPT_IN_KEY,
   AUTH_POST_LOGIN_ACTION_KEY,
+  clearNewsletterOptIn,
   consumeAuthReturnIntent,
+  consumeNewsletterOptIn,
   consumePostLoginAction,
   createAuthReturnIntent,
   isSafeInternalPath,
@@ -10,6 +13,7 @@ import {
   resolveAuthCallbackDestination,
   toPostLoginAction,
   writeAuthReturnIntent,
+  writeNewsletterOptIn,
   writePostLoginAction,
 } from '../../app/utils/authIntent'
 
@@ -127,5 +131,24 @@ describe('authIntent', () => {
       now: 1,
       nonce: 'abcdefghij',
     })!)).toBeNull()
+  })
+
+  it('persists and single-uses newsletter opt-in across the OAuth redirect', () => {
+    const storage = memoryStorage()
+
+    expect(writeNewsletterOptIn(storage, true)).toBe(true)
+    expect(storage.snapshot()[AUTH_NEWSLETTER_OPT_IN_KEY]).toBe('1')
+    expect(consumeNewsletterOptIn(storage)).toBe(true)
+    expect(storage.snapshot()[AUTH_NEWSLETTER_OPT_IN_KEY]).toBeUndefined()
+    expect(consumeNewsletterOptIn(storage)).toBe(false)
+
+    expect(writeNewsletterOptIn(storage, true)).toBe(true)
+    expect(writeNewsletterOptIn(storage, false)).toBe(true)
+    expect(storage.snapshot()[AUTH_NEWSLETTER_OPT_IN_KEY]).toBeUndefined()
+    expect(consumeNewsletterOptIn(storage)).toBe(false)
+
+    expect(writeNewsletterOptIn(storage, true)).toBe(true)
+    clearNewsletterOptIn(storage)
+    expect(consumeNewsletterOptIn(storage)).toBe(false)
   })
 })

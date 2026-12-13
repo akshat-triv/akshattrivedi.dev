@@ -9,6 +9,7 @@ export const newsletterCopy = {
   blogModalTitle: 'Subscribe to the newsletter',
   blogModalLede:
     'Get a short email when a new article is published. Unsubscribe anytime.',
+  authOptInLabel: 'Subscribe to the newsletter',
   emailLabel: 'Email address',
   emailPlaceholder: 'Enter email',
   submitLabel: 'Subscribe',
