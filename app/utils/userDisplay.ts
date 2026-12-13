@@ -35,6 +35,14 @@ export function getUserAvatarUrl(user: UserDisplayInput | null | undefined): str
     || asNonEmptyString(metadata.picture)
 }
 
+export function getUserEmail(user: UserDisplayInput | null | undefined): string | null {
+  if (!user) {
+    return null
+  }
+
+  return asNonEmptyString(user.email)
+}
+
 /**
  * Up to two initials from a display name (e.g. "Ada Lovelace" → "AL").
  */

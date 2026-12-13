@@ -2,6 +2,7 @@
 import {
   getUserAvatarUrl,
   getUserDisplayName,
+  getUserEmail,
   getUserInitials,
 } from '~/utils/userDisplay'
 import {
@@ -19,6 +20,7 @@ const {
 } = useAuth()
 
 const displayName = computed(() => getUserDisplayName(user.value))
+const email = computed(() => getUserEmail(user.value))
 const avatarUrl = computed(() => getUserAvatarUrl(user.value))
 const initials = computed(() => getUserInitials(displayName.value))
 const avatarFailed = ref(false)
@@ -158,9 +160,18 @@ onUnmounted(() => {
               class="auth-header__menu-avatar-initials"
             >{{ initials }}</span>
           </span>
-          <p class="auth-header__menu-name">
-            {{ displayName }}
-          </p>
+          <div class="auth-header__menu-text">
+            <p class="auth-header__menu-name">
+              {{ displayName }}
+            </p>
+            <p
+              v-if="email"
+              class="auth-header__menu-email"
+              data-testid="auth-header-email"
+            >
+              {{ email }}
+            </p>
+          </div>
         </div>
         <div
           class="auth-header__menu-appearance"
@@ -299,8 +310,9 @@ onUnmounted(() => {
   z-index: 30;
   display: grid;
   gap: var(--space-2);
-  min-inline-size: 12rem;
-  max-inline-size: min(18rem, calc(100vw - 2rem));
+  inline-size: max-content;
+  min-inline-size: 16rem;
+  max-inline-size: calc(100vw - 2rem);
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -314,6 +326,15 @@ onUnmounted(() => {
   gap: var(--space-3);
   min-inline-size: 0;
   padding-inline: var(--space-1);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.auth-header__menu-text {
+  display: grid;
+  gap: 0.15rem;
+  min-inline-size: min-content;
 }
 
 .auth-header__menu-avatar {
@@ -351,6 +372,15 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
+.auth-header__menu-email {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .auth-header__menu-appearance {
   display: flex;
   align-items: center;
@@ -358,6 +388,7 @@ onUnmounted(() => {
   gap: var(--space-3);
   min-block-size: 2.25rem;
   padding-inline: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 .auth-header__menu-appearance-label {

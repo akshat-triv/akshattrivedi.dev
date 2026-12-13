@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   getUserAvatarUrl,
   getUserDisplayName,
+  getUserEmail,
   getUserInitials,
 } from '../../app/utils/userDisplay'
 
@@ -24,6 +25,15 @@ describe('userDisplay', () => {
     expect(getUserAvatarUrl({
       user_metadata: { picture: 'https://example.com/p.png' },
     })).toBe('https://example.com/p.png')
+  })
+
+  it('resolves a trimmed email or null when missing', () => {
+    expect(getUserEmail({ email: 'ada@example.com' })).toBe('ada@example.com')
+    expect(getUserEmail({ email: '  ada@example.com  ' })).toBe('ada@example.com')
+    expect(getUserEmail({ email: '   ' })).toBeNull()
+    expect(getUserEmail({ email: null })).toBeNull()
+    expect(getUserEmail({})).toBeNull()
+    expect(getUserEmail(null)).toBeNull()
   })
 
   it('builds initials from the display name', () => {
