@@ -68,6 +68,7 @@ Specifically, the browser may store:
 - Your selected light or dark theme preference (local storage).
 - A Supabase Auth session after you sign in with Google, so you remain signed in across visits until you sign out or the session expires (local storage managed by the Supabase client).
 - A short-lived, single-use return intent in `sessionStorage` when you start sign-in from a specific action (for example returning to an article after Google redirects). That intent records only a safe internal path and action type such as signup, like, or comment. It does **not** store access tokens, refresh tokens, or passwords.
+- A short-lived newsletter opt-in flag in `sessionStorage` when the sign-in dialog offers a newsletter checkbox and you continue with Google, so the site can complete that preference after the OAuth redirect. It does **not** store your email address in that flag.
 
 These preferences and session values are intended to improve your browsing experience and complete the action you started, not to track you across unrelated websites. You can clear locally stored data through your browser settings, and you can sign out from the site header when signed in.
 
@@ -122,15 +123,15 @@ Google (identity provider) and Supabase (authentication, database, and Edge Func
 
 ## 7. Newsletter subscriptions
 
-When the optional newsletter is enabled on this website, you may voluntarily submit your email address from the homepage Contact section or the blog index to receive a notification when a new article is published. **No account or Google sign-in is required** to subscribe. Subscribing is single opt-in: your address becomes active when the subscribe request succeeds. There is no separate confirmation email in the current version.
+When the optional newsletter is enabled on this website, you may voluntarily submit your email address from the homepage Contact section or the blog index to receive a notification when a new article is published. **No account or Google sign-in is required** to subscribe. When the newsletter is enabled, the Google sign-in dialog may also show a newsletter checkbox (checked by default). If you leave it checked and complete sign-in, your Google account email may be used to subscribe. You can uncheck it before continuing. Subscribing is single opt-in: your address becomes active when the subscribe request succeeds. There is no separate confirmation email in the current version.
 
 ### What is collected
 
-- The email address you enter (normalized for storage and comparison).
+- The email address you enter on a newsletter form, or — when you opt in from the Google sign-in dialog — the email address associated with your Google account (normalized for storage and comparison).
 - Operational metadata needed to run the feature, such as subscription status, timestamps, and an opaque unsubscribe token.
 - Technical request metadata processed by the newsletter API for delivery, security, and abuse prevention (for example rate limiting). Infrastructure providers may process IP addresses and request logs according to their own policies.
 
-I do not intentionally collect your name or other profile fields through the newsletter form.
+I do not intentionally collect your name or other profile fields through the newsletter form alone. Sign-in opt-in uses only the Google account email for the subscription request.
 
 ### How it is used and stored
 

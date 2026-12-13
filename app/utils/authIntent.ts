@@ -1,5 +1,6 @@
 export const AUTH_INTENT_STORAGE_KEY = 'auth:return-intent'
 export const AUTH_POST_LOGIN_ACTION_KEY = 'auth:post-login-action'
+export const AUTH_NEWSLETTER_OPT_IN_KEY = 'auth:newsletter-opt-in'
 
 export const AUTH_INTENT_KINDS = ['signup', 'clap', 'comment'] as const
 export type AuthIntentKind = (typeof AUTH_INTENT_KINDS)[number]
@@ -179,6 +180,71 @@ export function clearAuthReturnIntent(
 
   try {
     storage.removeItem(AUTH_INTENT_STORAGE_KEY)
+  }
+  catch {
+    // ignore
+  }
+}
+
+/**
+ * Persists newsletter opt-in across the OAuth redirect. Writes only when opted in;
+ * otherwise clears any previous flag.
+ */
+export function writeNewsletterOptIn(
+  storage: Pick<Storage, 'setItem' | 'removeItem'> | null | undefined,
+  optIn: boolean,
+): boolean {
+  if (!storage) {
+    return false
+  }
+
+  try {
+    if (optIn) {
+      storage.setItem(AUTH_NEWSLETTER_OPT_IN_KEY, '1')
+    }
+    else {
+      storage.removeItem(AUTH_NEWSLETTER_OPT_IN_KEY)
+    }
+    return true
+  }
+  catch {
+    return false
+  }
+}
+
+/** Read and remove the newsletter opt-in flag (single-use). */
+export function consumeNewsletterOptIn(
+  storage: Pick<Storage, 'getItem' | 'removeItem'> | null | undefined,
+): boolean {
+  if (!storage) {
+    return false
+  }
+
+  try {
+    const raw = storage.getItem(AUTH_NEWSLETTER_OPT_IN_KEY)
+    storage.removeItem(AUTH_NEWSLETTER_OPT_IN_KEY)
+    return raw === '1'
+  }
+  catch {
+    try {
+      storage.removeItem(AUTH_NEWSLETTER_OPT_IN_KEY)
+    }
+    catch {
+      // ignore
+    }
+    return false
+  }
+}
+
+export function clearNewsletterOptIn(
+  storage: Pick<Storage, 'removeItem'> | null | undefined,
+): void {
+  if (!storage) {
+    return
+  }
+
+  try {
+    storage.removeItem(AUTH_NEWSLETTER_OPT_IN_KEY)
   }
   catch {
     // ignore

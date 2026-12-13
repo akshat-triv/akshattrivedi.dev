@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { newsletterCopy } from '~/data/newsletter'
 import type { AuthIntentKind } from '~/utils/authIntent'
 import { PRIVACY_POLICY_PATH } from '~/utils/legalDocuments'
 
@@ -14,9 +15,13 @@ const {
   clearError,
 } = useAuth()
 
+const { isEnabled: newsletterEnabled } = useNewsletter()
+
 const dialogRef = useTemplateRef<HTMLDialogElement>('dialogRef')
 const titleId = useId()
 const descriptionId = useId()
+const newsletterOptInId = useId()
+const subscribeNewsletter = ref(true)
 
 const heading = computed(() => {
   switch (authModalContext.value.kind as AuthIntentKind) {
@@ -47,6 +52,7 @@ watch(authModalOpen, (isOpen) => {
   }
 
   if (isOpen) {
+    subscribeNewsletter.value = true
     if (!dialog.open) {
       dialog.showModal()
     }
@@ -87,6 +93,7 @@ async function onProviderClick(providerId: string) {
       path: authModalContext.value.path,
       articleId: authModalContext.value.articleId,
     },
+    subscribeNewsletter: newsletterEnabled.value && subscribeNewsletter.value,
   })
 }
 
@@ -156,6 +163,25 @@ function onPrivacyClick(event: MouseEvent) {
         >
           {{ authError }}
         </p>
+
+        <label
+          v-if="newsletterEnabled"
+          class="auth-modal__newsletter"
+          :for="newsletterOptInId"
+          data-testid="auth-newsletter-opt-in"
+        >
+          <input
+            :id="newsletterOptInId"
+            v-model="subscribeNewsletter"
+            type="checkbox"
+            class="auth-modal__newsletter-input"
+            data-testid="auth-newsletter-opt-in-input"
+            :disabled="signingIn || !isConfigured"
+          >
+          <span class="auth-modal__newsletter-label">
+            {{ newsletterCopy.authOptInLabel }}
+          </span>
+        </label>
 
         <div class="auth-modal__providers">
           <button
@@ -297,6 +323,33 @@ function onPrivacyClick(event: MouseEvent) {
   background-color: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
   color: var(--color-text);
   line-height: 1.5;
+}
+
+.auth-modal__newsletter {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.auth-modal__newsletter-input {
+  flex-shrink: 0;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin-block-start: 0.15rem;
+  accent-color: var(--color-accent);
+}
+
+.auth-modal__newsletter-input:disabled {
+  cursor: not-allowed;
+}
+
+.auth-modal__newsletter-label {
+  color: var(--color-text);
 }
 
 .auth-modal__providers {

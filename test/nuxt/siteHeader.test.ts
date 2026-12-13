@@ -117,6 +117,7 @@ describe('SiteHeader', () => {
     authState.isConfigured = true
     authState.isAuthenticated = true
     authState.user = {
+      email: 'ada@example.com',
       user_metadata: {
         full_name: 'Ada Lovelace',
         avatar_url: '',
@@ -134,6 +135,7 @@ describe('SiteHeader', () => {
 
     await signedIn.get('[data-testid="auth-avatar-button"]').trigger('click')
     expect(signedIn.get('[data-testid="auth-header-identity"]').text()).toContain('Ada Lovelace')
+    expect(signedIn.get('[data-testid="auth-header-email"]').text()).toBe('ada@example.com')
     expect(signedIn.get('[data-testid="auth-menu-appearance"]').text()).toContain('Appearance')
     expect(signedIn.get('[data-testid="auth-account-menu"]').find('[data-testid="theme-toggle"]').exists()).toBe(true)
     await signedIn.get('[data-testid="auth-sign-out"]').trigger('click')
