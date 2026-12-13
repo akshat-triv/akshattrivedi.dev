@@ -1,3 +1,11 @@
+# [1.5.0](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.4.0...v1.5.0) (2026-12-13)
+
+
+### Features
+
+* add newsletter opt-in checkbox to auth modal ([6bd4a4b](https://github.com/akshat-triv/akshattrivedi.dev/commit/6bd4a4b6eec91553d09019caf5dc622dc347e06a))
+* display user email in auth header menu ([59dceb9](https://github.com/akshat-triv/akshattrivedi.dev/commit/59dceb995fa29f04c5ea482205e89c0733f5384a))
+
 # [1.4.0](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.3.1...v1.4.0) (2026-12-13)
 
 
