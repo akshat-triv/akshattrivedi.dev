@@ -40,7 +40,7 @@ describe('privacy policy and terms content (newsletter)', () => {
   const terms = readFileSync(termsPath, 'utf8')
 
   it('documents voluntary newsletter email collection, Supabase storage, and Resend delivery', () => {
-    expect(privacy).toMatch(/## 6\. Newsletter subscriptions/)
+    expect(privacy).toMatch(/## 7\. Newsletter subscriptions/)
     expect(privacy).toMatch(/voluntarily submit your email address/i)
     expect(privacy).toMatch(/No account or Google sign-in is required/i)
     expect(privacy).toMatch(/Supabase Postgres/i)
