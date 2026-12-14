@@ -81,6 +81,58 @@ Chess piece SVGs under `public/images/chess/pieces/` are the Sashité Western se
 
 `chess.js@1.4.0` (BSD-2-Clause) powers legal moves and position snapshots; retain the notice in `docs/chess-js-NOTICE.txt` (also shipped at `/notices/chess-js-NOTICE.txt`).
 
+### Article sidebar ads (AdSense)
+
+Article left-rail ads are disabled by default (`runtimeConfig.public.adsMode: 'disabled'`). No AdSense requests run in `disabled` or `mock` mode. Planning doc (gitignored): `docs/google-adsense-PLAN.md`.
+
+**Mock (local layout review only):**
+
+```bash
+NUXT_PUBLIC_ADS_MODE=mock pnpm dev
+```
+
+Optional per-article opt-out in Markdown frontmatter: `adsEnabled: false` (default `true`).
+
+Live ad requests are fail-closed until Google Privacy & messaging / TCF signals permit serving. The footer exposes advertising privacy choices (CMP revocation when live messaging is loaded; otherwise a Privacy Policy deep link). Mock mode never loads AdSense. Live mode loads `adsbygoogle.js` only on eligible wide article views (requests paused until consent), pushes a single 300×600 unit, and never hides a filled unit on resize.
+
+#### `ads.txt` and site verification
+
+- Authorised seller file: `public/ads.txt` → served at `https://akshattrivedi.dev/ads.txt` after Deploy.
+- Prefer **ads.txt** (and AdSense’s other supported methods) for ownership verification. Do **not** invent a site-verification meta token. If AdSense still requires a meta tag after ads.txt, supply the exact token and it can be added in a follow-up (verification metadata is not an ad placement).
+
+#### Deploy repository variables (Phase 6 only)
+
+| Variable | Default in Actions | Notes |
+| --- | --- | --- |
+| `NUXT_PUBLIC_ADS_MODE` | `disabled` | Never set `mock` in production. Set `live` only after explicit Phase 6 approval. |
+| `NUXT_PUBLIC_ADSENSE_CLIENT` | empty | Public publisher id, e.g. `ca-pub-8568794476723955` |
+| `NUXT_PUBLIC_ADSENSE_SIDEBAR_SLOT` | empty | Public display slot id, e.g. `7389068560` |
+
+These are public identifiers, not secrets. Changing them requires a rebuild/redeploy (SSG bake-in).
+
+#### Activation (owner only — Phase 6)
+
+Prerequisites: AdSense site approved; Auto Ads **off**; Privacy & messaging published; Privacy Policy advertising section approved and live; Phases 1–5 accepted; explicit written go-ahead.
+
+1. Set the three repository variables above (`ADS_MODE=live` plus client/slot).
+2. Deploy via the normal **Deploy** workflow (push to `main` or `workflow_dispatch`).
+3. Verify `https://akshattrivedi.dev/ads.txt`, one desktop sidebar unit on an eligible article when consent allows, and **no** ads on home/`/blog`/mobile/opted-out articles.
+4. **Do not** click your own ads.
+
+#### Rollback
+
+1. Set `NUXT_PUBLIC_ADS_MODE=disabled` (or clear it) and redeploy.
+2. Optionally pause/disable the unit or ad serving in the AdSense dashboard.
+3. Keep Privacy & messaging / Privacy Policy advertising disclosures until advertising processing is fully discontinued.
+
+#### Owner dashboard checklist (before live activation)
+
+1. Privacy & messaging → create/publish a European regulations message for `akshattrivedi.dev` (Privacy Policy URL: `https://akshattrivedi.dev/privacy-policy`).
+2. Create/publish US state regulations messaging if offered and applicable.
+3. Confirm **Auto Ads remain disabled** (including overlays/anchors/vignettes); keep only the manual article sidebar unit.
+4. After site verification/approval, preview consent UI (EEA/UK tooling or VPN).
+5. Cloudflare: avoid bot challenges that block legitimate AdSense crawlers on public article URLs; do **not** weaken security globally—use targeted allowlists/skips only if AdSense crawl failures appear in the Policy centre.
+
 ## Scripts
 
 | Script | Purpose |
@@ -99,7 +151,7 @@ Before opening a PR or deploying, run `pnpm lint`, `pnpm typecheck`, `pnpm test`
 ## Publishing Markdown
 
 1. Add a `.md` file under `content/blog/` (use `content/blog/drafts/` for unpublished drafts).
-2. Include frontmatter validated by `content.config.ts`: required `title`, `description`, `date`, and `image` (`src` + `alt`); optional `updatedAt`, `tags`, `featured`, and `draft`.
+2. Include frontmatter validated by `content.config.ts`: required `title`, `description`, `date`, and `image` (`src` + `alt`); optional `updatedAt`, `tags`, `featured`, `draft`, and `adsEnabled` (default `true`; set `false` to opt out of the article sidebar ad).
 3. Put cover and in-article images under `public/images/blog/`. Use Markdown images, `::article-figure{...}::` for captions, or `::article-gallery{...}::` for multiple images in the body.
 4. Set `featured: true` to surface a published post in the homepage Highlighted Articles section.
 5. Keep `draft: true` (or place the file under `drafts/`) until the post should ship. Drafts are excluded from production listings, routes, sitemap, RSS, and generate output.

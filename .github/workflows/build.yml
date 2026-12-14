@@ -44,7 +44,9 @@ jobs:
 
       # Feature public config stays off for PR builds unless explicitly needed later.
       # Never put privileged keys (service-role, RESEND, NEWSLETTER_PUBLISH_SECRET) here.
+      # AdSense stays disabled in PR generates (no mock/live).
       - name: Generate static site
         env:
           NUXT_PUBLIC_CHESS_MODE: disabled
+          NUXT_PUBLIC_ADS_MODE: disabled
         run: pnpm generate

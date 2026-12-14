@@ -1,9 +1,9 @@
 ---
 title: Privacy Policy
-description: Learn how this website handles visitor information, optional Google sign-in, article engagement, newsletter subscriptions, and privacy-focused analytics.
+description: Learn how this website handles visitor information, optional Google sign-in, article engagement, newsletter subscriptions, advertising, and privacy-focused analytics.
 ---
 
-**Last updated: December 13, 2026**
+**Last updated: December 14, 2026**
 
 I respect your privacy. This website is my personal portfolio and technical blog, operated by Akshat Trivedi in India. Its purpose is to share my work, technical articles, projects, and professional experience.
 
@@ -61,7 +61,7 @@ For more information about Cloudflare's data processing practices, please refer 
 
 ## 3. Cookies and local storage
 
-This website does not use analytics cookies. Cloudflare may set strictly necessary security cookies, as described in section 2. Browser storage may be used for functional preferences and, when you choose to sign in, session continuity.
+This website does not use analytics cookies. Cloudflare may set strictly necessary security cookies, as described in section 2. Browser storage may be used for functional preferences and, when you choose to sign in, session continuity. When article advertising is enabled, Google AdSense and Google's consent messaging may also use cookies or similar local storage, as described in section 8.
 
 Specifically, the browser may store:
 
@@ -69,8 +69,9 @@ Specifically, the browser may store:
 - A Supabase Auth session after you sign in with Google, so you remain signed in across visits until you sign out or the session expires (local storage managed by the Supabase client).
 - A short-lived, single-use return intent in `sessionStorage` when you start sign-in from a specific action (for example returning to an article after Google redirects). That intent records only a safe internal path and action type such as signup, like, or comment. It does **not** store access tokens, refresh tokens, or passwords.
 - A short-lived newsletter opt-in flag in `sessionStorage` when the sign-in dialog offers a newsletter checkbox and you continue with Google, so the site can complete that preference after the OAuth redirect. It does **not** store your email address in that flag.
+- When advertising is active, cookies or similar technologies set by Google for consent messaging, ad delivery, measurement, and (where permitted) personalisation, as described in section 8.
 
-These preferences and session values are intended to improve your browsing experience and complete the action you started, not to track you across unrelated websites. You can clear locally stored data through your browser settings, and you can sign out from the site header when signed in.
+Functional preferences and session values are intended to improve your browsing experience and complete the action you started. Advertising-related storage is governed by your consent choices where required. You can clear locally stored data through your browser settings, and you can sign out from the site header when signed in.
 
 ## 4. Website hosting and security
 
@@ -118,7 +119,7 @@ Google (identity provider) and Supabase (authentication, database, and Edge Func
 
 ### Account deletion and Google access
 
-- You may request deletion of your account and related personal information by emailing the contact address in section 15. Like ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
+- You may request deletion of your account and related personal information by emailing the contact address in section 16. Like ownership records are removed when the Auth user is deleted. Comments you posted may remain visible with the author shown as **Deleted user** rather than your previous display name.
 - You can also revoke this site's access to your Google account from your Google Account permissions settings. Revoking access does not by itself delete engagement records already stored for this website; contact me if you also want those records removed.
 
 ## 7. Newsletter subscriptions
@@ -144,38 +145,71 @@ I do not intentionally collect your name or other profile fields through the new
 
 - Every notification email includes an unsubscribe link that opens a confirmation page on this website (`/newsletter/unsubscribe`) and deactivates your subscription without requiring you to sign in.
 - After you unsubscribe, the row may be retained in a deactivated state (soft delete) for operational integrity; you will not receive further article notifications unless you subscribe again.
-- You may also request deletion or other assistance by emailing the contact address in section 15.
+- You may also request deletion or other assistance by emailing the contact address in section 16.
 
 ### Processors
 
 Supabase (database and Edge Function) and Resend (email delivery) process information for this feature. Their own privacy policies apply to their services. See [Supabase's Privacy Policy](https://supabase.com/privacy) and [Resend's Privacy Policy](https://resend.com/legal/privacy-policy).
 
-## 8. Contact and communications
+<h2 id="advertising">8. Advertising (Google AdSense)</h2>
+
+When advertising is enabled on this website, I may show a single display advertisement in the left sidebar of selected individual article pages on sufficiently wide desktop viewports. Advertisements are **not** shown on the homepage, blog listing, mobile or narrow layouts, or other non-article pages in the current design.
+
+Advertising is provided by [Google AdSense](https://www.google.com/adsense/start/). Google and participating advertisers or ad technology partners may process information to deliver, measure, and (where permitted) personalise ads. This may include:
+
+- Online identifiers such as cookie IDs or similar device/browser storage.
+- IP address and approximate location.
+- Browser and device information.
+- Information about the page where an ad is shown and whether an ad was viewed or interacted with.
+- Consent and preference signals collected through Google's Privacy & messaging tools (including the IAB Transparency and Consent Framework where required).
+
+Ads may be personalised or non-personalised depending on your choices, applicable law, and Google's configuration. **I do not claim that all ads are anonymous**, and I do not invent specific retention periods for Google's advertising systems.
+
+### Consent and choices
+
+Where required (including for visitors in the European Economic Area, the United Kingdom, and Switzerland for personalised ads), Google's certified consent messaging is used to present choices and record consent under the IAB Transparency and Consent Framework. Reading articles does **not** require consent to advertising. If you decline or withdraw advertising consent where required, I will not request live ads under this site's fail-closed rules; the article remains readable.
+
+You may review or change advertising/privacy choices using the **Privacy choices** control in the site footer when Google's consent messaging is available, or by adjusting your browser settings and Google ad settings. See also [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites) and [Google's advertising privacy resources](https://policies.google.com/technologies/ads).
+
+### What I do not send to ad requests
+
+I do not intentionally send your email address, account identifiers, comment text, or other directly identifying account content as part of AdSense ad requests from this website.
+
+### Processors
+
+Google (AdSense, consent messaging, and related advertising services) processes information for this feature. Google's own policies apply. Official references include [Google Privacy Policy](https://policies.google.com/privacy) and [Google advertising technologies](https://policies.google.com/technologies/ads).
+
+Advertising may remain disabled in production until I explicitly enable it. Until then, this section describes how advertising is intended to operate when active.
+
+## 9. Contact and communications
 
 If you voluntarily contact me by email or through a linked professional platform, I may receive information you choose to share, such as your name, email address, and message.
 
 I use that information to respond to your enquiry and, where relevant, continue the conversation. I do not intentionally add your contact information to marketing lists without your permission. Newsletter subscription is separate from general correspondence and is described in section 7.
 
-## 9. Legal bases for processing
+## 10. Legal bases for processing
 
 Where applicable data protection law requires a legal basis, I rely on:
 
 - **Legitimate interests** for necessary website operation, security, privacy-conscious audience measurement, and operating the optional shared chess feature, where permitted and where those interests are not overridden by your rights.
 - **Consent / contract performance** (as applicable) when you choose to create an account with Google and use authenticated features such as likes and comments.
 - **Consent** (as applicable) when you voluntarily subscribe to the newsletter with your email address.
+- **Consent** (as applicable) for advertising cookies/local storage and personalised advertising where required by law, collected through Google's Privacy & messaging tools as described in section 8.
 - Processing correspondence to respond to your requests, and processing information where needed to comply with legal obligations.
 
-Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time, including by signing out, requesting account deletion, unsubscribing from the newsletter, or revoking Google access as described above.
+Where consent is required by applicable law, processing that requires consent will take place only after it has been obtained. You may withdraw that consent at any time, including by signing out, requesting account deletion, unsubscribing from the newsletter, revoking Google access as described above, or using the advertising privacy choices described in section 8.
 
-## 10. Sharing and international processing
+## 11. Sharing and international processing
 
-I do not sell or rent visitor information, or share it for targeted advertising.
+I do not sell or rent visitor information. I do not share newsletter email addresses for targeted advertising.
 
-Information may be processed by hosting, DNS, content delivery, security, analytics, authentication, email delivery, and feature service providers — including GitHub, Cloudflare (website security, DNS, and content delivery), Umami, Google, Supabase, and Resend — for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
+When advertising is enabled, information may be processed by Google and participating advertising partners for the advertising purposes described in section 8, including measurement and (where permitted) personalisation. That processing is distinct from selling your email address or account profile as a marketing list.
+
+Information may also be processed by hosting, DNS, content delivery, security, analytics, authentication, email delivery, and feature service providers — including GitHub, Cloudflare (website security, DNS, and content delivery), Umami, Google, Supabase, and Resend — for the purposes described in this policy, or disclosed where necessary to comply with a legal obligation or protect the security of the website.
 
 The website and its service providers may process information outside your country of residence. Where applicable, international transfers of personal information are subject to the safeguards required by relevant data protection law.
 
-## 11. Data retention
+## 12. Data retention
 
 Analytics records are retained for **6 months**, subject to the configured retention settings and any applicable backup or legal retention requirements.
 
@@ -183,17 +217,19 @@ Auth accounts and engagement data (like ownership and comments) are retained whi
 
 Active newsletter subscriptions are retained while you remain subscribed. After you unsubscribe, deactivated records and related operational send logs may be retained as reasonably necessary to prevent duplicate sends, maintain security, or comply with legal obligations. You may request deletion of your newsletter record by contacting me.
 
+Advertising-related retention by Google and ad partners follows their own policies; I do not control those retention periods and do not state fixed durations for them here.
+
 Information received through correspondence is retained for as long as reasonably necessary to address the enquiry, maintain relevant records, or comply with legal obligations. Infrastructure logs and chess-feature operational data are retained according to the relevant provider's policies and the technical needs of the shared game.
 
-## 12. External links
+## 13. External links
 
-This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), Chess.com, Google (for sign-in), Resend (for newsletter delivery documentation), and technical documentation.
+This website may contain links to external websites, including GitHub, LinkedIn, Medium, X (formerly Twitter), Chess.com, Google (for sign-in and, when enabled, advertising), Resend (for newsletter delivery documentation), and technical documentation.
 
 Once you follow an external link, the destination website's own privacy practices apply. I do not control the information collected by those websites and encourage you to review their respective privacy policies.
 
-## 13. Your privacy choices and rights
+## 14. Your privacy choices and rights
 
-You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences and sessions. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build. You can read articles without signing in; like and comment only if you choose to create an account. You can decline the newsletter by not subscribing, and you can unsubscribe at any time using the link in a newsletter email or by contacting me.
+You can use browser privacy settings or content-blocking extensions to prevent analytics requests and clear locally stored website preferences and sessions. If you do not want the chess feature to send requests from your browser, leave the section unused or avoid enabling a live chess build. You can read articles without signing in; like and comment only if you choose to create an account. You can decline the newsletter by not subscribing, and you can unsubscribe at any time using the link in a newsletter email or by contacting me. When advertising is enabled, you can use the footer **Privacy choices** control (where Google's messaging is available), Google ad settings, and browser controls as described in section 8. Declining advertising consent does not prevent you from reading articles.
 
 Depending on the laws applicable to you, you may also have the right to request access to, correction of, or deletion of personal information; restrict or object to certain processing; withdraw consent; request portability of eligible data; or raise a complaint with the relevant data protection authority.
 
@@ -201,13 +237,13 @@ Because standard website analytics are not linked to your name or email address,
 
 To exercise your applicable rights or raise a privacy concern, please use the contact details below.
 
-## 14. Changes to this policy
+## 15. Changes to this policy
 
 I may update this Privacy Policy as the website, its features, or applicable privacy requirements change. The latest version will be available on this page, with the date of the most recent update shown at the top.
 
-## 15. Contact
+## 16. Contact
 
-If you have questions about this Privacy Policy, how information is handled, or your privacy rights — including account deletion or newsletter deletion requests — please contact:
+If you have questions about this Privacy Policy, how information is handled, or your privacy rights — including account deletion, newsletter deletion requests, or advertising privacy questions — please contact:
 
 **Akshat Trivedi**  
 Email: **akshattriv.iit@gmail.com**

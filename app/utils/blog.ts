@@ -19,6 +19,8 @@ export const blogArticleSchema = z.object({
   tags: z.array(z.string()).default([]),
   featured: z.boolean().default(false),
   draft: z.boolean().default(false),
+  /** When false, the article left-rail ad is suppressed. Defaults to enabled. */
+  adsEnabled: z.boolean().default(true),
   image: blogArticleImageSchema,
 })
 
@@ -34,6 +36,7 @@ export interface BlogArticleListItem {
   tags?: string[]
   featured?: boolean
   draft?: boolean
+  adsEnabled?: boolean
 }
 
 export interface BlogArticleDetail extends BlogArticleListItem {

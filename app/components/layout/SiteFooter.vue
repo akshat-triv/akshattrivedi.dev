@@ -36,6 +36,11 @@ const year = new Date().getFullYear()
         >
           Terms of Use
         </NuxtLink>
+        <span
+          class="site-footer__legal-sep"
+          aria-hidden="true"
+        >·</span>
+        <AdsPrivacyChoices />
       </nav>
     </div>
   </footer>

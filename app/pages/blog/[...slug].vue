@@ -6,6 +6,7 @@ import { formatArticleDate } from '~/utils/date'
 import { buildBlogPostingJsonLd } from '~/utils/jsonLd'
 import { toArticleIsoDate } from '~/utils/rss'
 import { resolvePublicAssetSrc } from '~/utils/site'
+import { shouldShowArticleSidebarAdShell } from '~/utils/adsMode'
 import { getArticleTocLinks, shouldShowToc } from '~/utils/toc'
 
 const props = defineProps<{
@@ -52,6 +53,16 @@ const coverSrc = computed(() =>
 
 const articlePath = resolved.path ?? route.path
 const engagementSlug = articlePath
+const runtimeConfig = useRuntimeConfig()
+const showSidebarAd = computed(() =>
+  shouldShowArticleSidebarAdShell({
+    mode: runtimeConfig.public.adsMode,
+    // Prefer the test-injected article when present (useAsyncData keys on route.path).
+    adsEnabled: props.article?.adsEnabled ?? resolved.adsEnabled,
+    client: runtimeConfig.public.adsenseClient,
+    slot: runtimeConfig.public.adsenseSidebarSlot,
+  }),
+)
 
 usePageSeo({
   title: resolved.title,
@@ -93,6 +104,11 @@ useHead({
     class="article-page"
     data-testid="article-page"
   >
+    <AdsArticleSidebarAd
+      v-if="showSidebarAd"
+      :path="articlePath"
+    />
+
     <p class="article-page__back">
       <NuxtLink
         to="/blog"
@@ -191,9 +207,11 @@ useHead({
 
 <style scoped lang="scss">
 .article-page {
+  position: relative;
   max-width: var(--content-width);
   margin-inline: auto;
   padding: var(--space-7) var(--space-4) var(--space-8);
+  overflow: visible;
 }
 
 .article-page__back {
