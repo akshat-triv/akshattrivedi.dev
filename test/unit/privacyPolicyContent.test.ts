@@ -67,3 +67,29 @@ describe('privacy policy and terms content (newsletter)', () => {
     expect(terms).toMatch(/Privacy Policy/)
   })
 })
+
+describe('privacy policy content (advertising / AdSense)', () => {
+  const privacy = readFileSync(privacyPath, 'utf8')
+
+  it('documents Google AdSense placement, consent, and official privacy links', () => {
+    expect(privacy).toMatch(/<h2 id="advertising">8\. Advertising \(Google AdSense\)<\/h2>/)
+    expect(privacy).toMatch(/Google AdSense/)
+    expect(privacy).toMatch(/left sidebar of selected individual article pages/i)
+    expect(privacy).toMatch(/not\*\* shown on the homepage/i)
+    expect(privacy).toMatch(/Privacy & messaging/i)
+    expect(privacy).toMatch(/Transparency and Consent Framework/i)
+    expect(privacy).toMatch(/Reading articles does \*\*not\*\* require consent to advertising/i)
+    expect(privacy).toMatch(/Privacy choices/i)
+    expect(privacy).toMatch(/policies\.google\.com\/technologies\/ads/)
+    expect(privacy).toMatch(/do not intentionally send your email address/i)
+  })
+
+  it('updates cookies, legal bases, and sharing for advertising', () => {
+    expect(privacy).toMatch(/section 8/)
+    expect(privacy).toMatch(/## 10\. Legal bases for processing/)
+    expect(privacy).toMatch(/personalised advertising where required/i)
+    expect(privacy).toMatch(/## 11\. Sharing and international processing/)
+    expect(privacy).toMatch(/participating advertising partners/i)
+    expect(privacy).not.toMatch(/I do not sell or rent visitor information, or share it for targeted advertising\./)
+  })
+})

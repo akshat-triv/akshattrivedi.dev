@@ -105,6 +105,12 @@ export default defineNuxtConfig({
       newsletterApiBaseUrl: '',
       // disabled | mock | live — production stays disabled until release approval.
       chessMode: 'disabled',
+      // disabled | mock | live — AdSense sidebar; default off until Phase 6.
+      adsMode: 'disabled',
+      // Public AdSense publisher id (ca-pub-…). Empty until Phase 6 activation.
+      adsenseClient: '',
+      // Article left-rail display slot id. Empty until Phase 6 activation.
+      adsenseSidebarSlot: '',
       // Live HTTP adapter. Example:
       // https://<project-ref>.supabase.co/functions/v1/chess-server
       chessApiBaseUrl: '',

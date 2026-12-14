@@ -102,7 +102,7 @@ describe('blogArticleSchema', () => {
     }
   })
 
-  it('applies defaults for tags, featured, and draft', () => {
+  it('applies defaults for tags, featured, draft, and adsEnabled', () => {
     const result = blogArticleSchema.safeParse({
       title: 'Minimal Article',
       description: 'Only required fields',
@@ -115,6 +115,22 @@ describe('blogArticleSchema', () => {
       expect(result.data.tags).toEqual([])
       expect(result.data.featured).toBe(false)
       expect(result.data.draft).toBe(false)
+      expect(result.data.adsEnabled).toBe(true)
+    }
+  })
+
+  it('accepts an explicit adsEnabled opt-out', () => {
+    const result = blogArticleSchema.safeParse({
+      title: 'No Ads Article',
+      description: 'Opt out of the sidebar ad',
+      date: new Date('2026-11-18'),
+      adsEnabled: false,
+      image: cover,
+    })
+
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.adsEnabled).toBe(false)
     }
   })
 

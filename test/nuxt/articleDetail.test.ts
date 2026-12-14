@@ -99,5 +99,8 @@ describe('Article detail page', () => {
     expect(related.text()).toContain('Related Articles')
     expect(related.text()).toContain('Typed Vue Patterns')
     expect(related.text()).not.toContain('Building Reliable Vue Applications')
+
+    // Default adsMode is disabled — no sidebar ad chrome on the article page.
+    expect(wrapper.find('[data-testid="article-sidebar-ad"]').exists()).toBe(false)
   })
 })

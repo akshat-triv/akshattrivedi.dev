@@ -20,7 +20,12 @@ describe('SiteFooter', () => {
     expect(termsLink.text()).toBe('Terms of Use')
     expect(termsLink.attributes('href')).toBe(TERMS_OF_USE_PATH)
 
-    expect(wrapper.findAll('a')).toHaveLength(2)
+    const advertisingPrivacy = wrapper.get('[data-testid="privacy-choices-fallback"]')
+    expect(advertisingPrivacy.text()).toMatch(/advertising privacy/i)
+    expect(advertisingPrivacy.attributes('href')).toContain(PRIVACY_POLICY_PATH)
+
+    expect(wrapper.find('[data-testid="privacy-choices"]').exists()).toBe(false)
+    expect(wrapper.findAll('a').length).toBeGreaterThanOrEqual(3)
     expect(wrapper.text()).toContain('·')
     expect(wrapper.html()).not.toMatch(/mailto:|@gmail\.com|@outlook\.com/i)
   })
