@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.5.0...v1.6.0) (2026-12-14)
+
+
+### Features
+
+* add article sidebar ads with Google AdSense and consent integration ([b5a0188](https://github.com/akshat-triv/akshattrivedi.dev/commit/b5a01883765042bb0225ceef52137a68da944abb))
+
 # [1.5.0](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.4.0...v1.5.0) (2026-12-13)
 
 
