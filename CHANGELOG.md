@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.6.0...v1.7.0) (2026-12-17)
+
+
+### Features
+
+* add article on AI development workflow and markdown files ([a0176ec](https://github.com/akshat-triv/akshattrivedi.dev/commit/a0176ecb18ef818a9f2b1341c120b32cfe5a4e0d))
+
 # [1.6.0](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.5.0...v1.6.0) (2026-12-14)
 
 
