@@ -66,5 +66,19 @@ describe('Release workflow', () => {
     expect(serialized).toContain('Release v<%= nextRelease.version %>')
     expect(serialized).toContain('"successComment":false')
     expect(serialized).toContain('"failTitle":false')
+    expect(serialized).toContain('"preset":"conventionalcommits"')
+    expect(serialized).toContain('"type":"content"')
+    expect(serialized).toContain('"release":"patch"')
+    expect(serialized).toContain('"section":"Content"')
+  })
+
+  it('installs the conventionalcommits preset required by semantic-release 25', () => {
+    const packageJson = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'),
+    ) as { devDependencies?: Record<string, string> }
+
+    expect(packageJson.devDependencies?.['conventional-changelog-conventionalcommits']).toMatch(
+      /^\^9\./,
+    )
   })
 })
