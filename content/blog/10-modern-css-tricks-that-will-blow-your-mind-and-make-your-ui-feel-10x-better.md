@@ -8,7 +8,7 @@ tags:
   - Front End Development
   - JavaScript
   - Web Design
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/10-modern-css-tricks-that-will-blow-your-mind-and-make-your-ui-feel-10x-better-cover.jpg'
