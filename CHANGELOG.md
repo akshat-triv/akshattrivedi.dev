@@ -1,3 +1,9 @@
+## [1.7.2](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.7.1...v1.7.2) (2026-12-25)
+
+### Content
+
+* **blog:** added a new article on ux improvements ([025ed0d](https://github.com/akshat-triv/akshattrivedi.dev/commit/025ed0d45af03e55f7f99cf19d6947fcc24f85f2))
+
 ## [1.7.1](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.7.0...v1.7.1) (2026-12-25)
 
 
