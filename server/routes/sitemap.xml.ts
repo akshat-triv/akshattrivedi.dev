@@ -1,4 +1,5 @@
 import { queryCollection } from '@nuxt/content/nitro'
+import { toContentPath } from '../../app/utils/normalizePageUrl'
 import { buildSitemapXml, type SitemapUrlEntry } from '../../app/utils/sitemap'
 import { SITE_URL, STATIC_PUBLIC_PATHS, buildCanonicalUrl } from '../../app/utils/site'
 
@@ -27,17 +28,32 @@ export default defineEventHandler(async (event) => {
     .order('date', 'DESC')
     .all()
 
-  const entries: SitemapUrlEntry[] = STATIC_PUBLIC_PATHS.map(path => ({
-    loc: buildCanonicalUrl(path, siteUrl),
-  }))
+  const seen = new Set<string>()
+  const entries: SitemapUrlEntry[] = []
+
+  for (const path of STATIC_PUBLIC_PATHS) {
+    const normalized = toContentPath(path)
+    if (seen.has(normalized)) {
+      continue
+    }
+    seen.add(normalized)
+    entries.push({
+      loc: buildCanonicalUrl(normalized, siteUrl),
+    })
+  }
 
   for (const article of articles) {
     if (typeof article.path !== 'string' || !article.path) {
       continue
     }
 
+    const normalized = toContentPath(article.path)
+    if (seen.has(normalized)) {
+      continue
+    }
+    seen.add(normalized)
     entries.push({
-      loc: buildCanonicalUrl(article.path, siteUrl),
+      loc: buildCanonicalUrl(normalized, siteUrl),
       lastmod: toLastmod(article.updatedAt ?? article.date),
     })
   }

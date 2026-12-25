@@ -7,6 +7,7 @@ import {
   buildExcerpt,
   isCandidateBlogPath,
   joinAbsoluteUrl,
+  joinArticleUrl,
   parseArgs,
   parseFrontmatter,
   parseScalar,
@@ -113,7 +114,7 @@ Second paragraph.
       slug: '10-typescript-practices-that-make-your-codebase-better',
       title: '10 TypeScript Practices That Make Your Codebase Better',
       date: '2026-08-22',
-      articleUrl: 'https://akshattrivedi.dev/blog/10-typescript-practices-that-make-your-codebase-better',
+      articleUrl: 'https://akshattrivedi.dev/blog/10-typescript-practices-that-make-your-codebase-better/',
       coverImageUrl: 'https://akshattrivedi.dev/images/blog/10-typescript-practices-that-make-your-codebase-better-cover.jpg',
     })
     expect(article?.payload.excerpt.length).toBeGreaterThan(0)
@@ -123,6 +124,7 @@ Second paragraph.
   it('joins absolute asset and article URLs without double slashes', () => {
     expect(joinAbsoluteUrl('https://akshattrivedi.dev/', '/blog/x')).toBe('https://akshattrivedi.dev/blog/x')
     expect(joinAbsoluteUrl('https://akshattrivedi.dev', 'images/a.jpg')).toBe('https://akshattrivedi.dev/images/a.jpg')
+    expect(joinArticleUrl('https://akshattrivedi.dev', '/blog/x')).toBe('https://akshattrivedi.dev/blog/x/')
   })
 
   it('POSTs notify with publish secret headers and accepts already_sent', async () => {

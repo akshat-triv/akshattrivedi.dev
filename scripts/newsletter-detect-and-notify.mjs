@@ -147,6 +147,15 @@ export function joinAbsoluteUrl(origin, path) {
   return `${base}${normalizedPath}`
 }
 
+/** Public article URLs use a trailing slash to match GitHub Pages destinations. */
+export function joinArticleUrl(origin, path) {
+  const absolute = joinAbsoluteUrl(origin, path)
+  if (absolute.endsWith('/')) {
+    return absolute
+  }
+  return `${absolute}/`
+}
+
 /**
  * Minimal YAML frontmatter parser for blog article fields used by notify.
  * @param {string} source
@@ -411,7 +420,7 @@ export function articleFromSource(source, siteUrl, relativePath) {
     coverImageUrl: joinAbsoluteUrl(siteUrl, imageSrc),
     coverImageAlt: imageAlt,
     excerpt: buildExcerpt(body),
-    articleUrl: joinAbsoluteUrl(siteUrl, `/blog/${slug}`),
+    articleUrl: joinArticleUrl(siteUrl, `/blog/${slug}`),
   }
 
   return { payload, relativePath: rel }

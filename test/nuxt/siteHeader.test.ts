@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import SiteHeader from '../../app/components/layout/SiteHeader.vue'
 import { CHESS_SECTION_ID } from '../../app/data/chess'
-import { withBase } from '../utils/paths'
+import { withBase, withBasePage } from '../utils/paths'
 
 const runtimeConfigState = vi.hoisted(() => ({
   chessMode: 'disabled' as 'disabled' | 'mock' | 'live',
@@ -56,7 +56,7 @@ describe('SiteHeader', () => {
     const wrapper = await mountSuspended(SiteHeader)
 
     const homeLinks = wrapper.findAll('a').filter(link => link.attributes('href') === withBase('/'))
-    const blogLinks = wrapper.findAll('a').filter(link => link.attributes('href') === withBase('/blog'))
+    const blogLinks = wrapper.findAll('a').filter(link => link.attributes('href') === withBasePage('/blog'))
     const themeToggle = wrapper.get('[data-testid="theme-toggle"]')
 
     expect(homeLinks.length).toBeGreaterThanOrEqual(1)

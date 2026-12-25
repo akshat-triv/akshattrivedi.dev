@@ -53,10 +53,10 @@ describe('buildRssXml', () => {
     expect(xml).toContain(`<atom:link href="${SITE_URL}/rss.xml"`)
 
     expect(xml).toContain('<title>Newest Published</title>')
-    expect(xml).toContain(`<link>${SITE_URL}/blog/newest-published</link>`)
-    expect(xml).toContain(`<guid isPermaLink="true">${SITE_URL}/blog/newest-published</guid>`)
+    expect(xml).toContain(`<link>${SITE_URL}/blog/newest-published/</link>`)
+    expect(xml).toContain(`<guid isPermaLink="true">${SITE_URL}/blog/newest-published/</guid>`)
     expect(xml).toContain('<title>Older Published</title>')
-    expect(xml).toContain(`<link>${SITE_URL}/blog/older-published</link>`)
+    expect(xml).toContain(`<link>${SITE_URL}/blog/older-published/</link>`)
 
     expect(xml).not.toContain('Draft Notes')
     expect(xml).not.toContain('/blog/drafts/')

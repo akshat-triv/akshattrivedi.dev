@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import BlogIndexPage from '../../app/pages/blog/index.vue'
-import { withBase } from '../utils/paths'
+import { withBasePage } from '../utils/paths'
 
 const mockArticles = [
   {
@@ -74,18 +74,18 @@ describe('Blog index page', () => {
     expect(wrapper.text()).toContain('Nuxt')
 
     const lead = wrapper.get('[data-testid="blog-lead-article"]')
-    expect(lead.get(`a.article-card__link[href="${withBase('/blog/newest-published')}"]`).text()).toBe('Newest Published')
+    expect(lead.get(`a.article-card__link[href="${withBasePage('/blog/newest-published')}"]`).text()).toBe('Newest Published')
     expect(lead.classes()).toContain('blog-index__lead')
     expect(lead.find('.article-card--lead').exists()).toBe(true)
 
     const grid = wrapper.get('[data-testid="blog-article-grid"]')
-    expect(grid.get(`a.article-card__link[href="${withBase('/blog/middle-published')}"]`).text()).toBe('Middle Published')
-    expect(grid.get(`a.article-card__link[href="${withBase('/blog/older-published')}"]`).text()).toBe('Older Published')
-    expect(grid.find(`a.article-card__link[href="${withBase('/blog/newest-published')}"]`).exists()).toBe(false)
+    expect(grid.get(`a.article-card__link[href="${withBasePage('/blog/middle-published')}"]`).text()).toBe('Middle Published')
+    expect(grid.get(`a.article-card__link[href="${withBasePage('/blog/older-published')}"]`).text()).toBe('Older Published')
+    expect(grid.find(`a.article-card__link[href="${withBasePage('/blog/newest-published')}"]`).exists()).toBe(false)
 
     expect(wrapper.text()).not.toContain('Draft Notes')
     expect(wrapper.text()).not.toContain('Should never appear on the blog index.')
-    expect(wrapper.find(`a.article-card__link[href="${withBase('/blog/drafts/notes-on-edge-caching')}"]`).exists()).toBe(false)
+    expect(wrapper.find(`a.article-card__link[href="${withBasePage('/blog/drafts/notes-on-edge-caching')}"]`).exists()).toBe(false)
     expect(wrapper.find('[data-testid="blog-empty"]').exists()).toBe(false)
   })
 

@@ -44,6 +44,7 @@ describe('package foundation', () => {
     expect(config).toContain('chessApiAnonKey:')
     expect(config).toContain('chessPollIntervalMs:')
     expect(config).toContain('ssr: true')
+    expect(config).toContain('trailingSlash: \'append\'')
 
     const site = readFileSync(new URL('../../app/utils/site.ts', import.meta.url), 'utf8')
     expect(site).toContain('https://akshattrivedi.dev')

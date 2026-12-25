@@ -31,14 +31,14 @@ describe('normalizeSitePath', () => {
 describe('buildCanonicalUrl', () => {
   it('builds canonical URLs with the production site origin', () => {
     expect(buildCanonicalUrl('/')).toBe(`${SITE_URL}/`)
-    expect(buildCanonicalUrl('/blog')).toBe(`${SITE_URL}/blog`)
+    expect(buildCanonicalUrl('/blog')).toBe(`${SITE_URL}/blog/`)
     expect(buildCanonicalUrl('blog/building-reliable-vue-applications')).toBe(
-      `${SITE_URL}/blog/building-reliable-vue-applications`,
+      `${SITE_URL}/blog/building-reliable-vue-applications/`,
     )
   })
 
   it('accepts an alternate origin', () => {
-    expect(buildCanonicalUrl('/blog', 'https://example.test/')).toBe('https://example.test/blog')
+    expect(buildCanonicalUrl('/blog', 'https://example.test/')).toBe('https://example.test/blog/')
   })
 
   it('covers the static public paths used by the sitemap', () => {

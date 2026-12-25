@@ -1,3 +1,5 @@
+import { toContentPath, toPublicPagePath } from './normalizePageUrl'
+
 /**
  * Production hosting on the custom domain via GitHub Pages.
  * `public/CNAME` must stay in sync with the Pages custom domain setting.
@@ -32,18 +34,19 @@ export const STATIC_PUBLIC_PATHS = [
 const SOCIAL_SHAREABLE_IMAGE_EXTENSION = /\.(avif|gif|jpe?g|png|webp)$/i
 
 /**
- * Builds an absolute canonical URL from the site origin and a path.
- * Ensures a single leading slash and no trailing slash (except root).
+ * Builds an absolute canonical URL from the site origin and a page path.
+ * Page URLs use a trailing slash so they match GitHub Pages destinations.
+ * Query strings and hash fragments are omitted.
  */
 export function buildCanonicalUrl(path: string, origin: string = SITE_URL): string {
   const normalizedOrigin = origin.replace(/\/+$/, '')
-  const normalizedPath = normalizeSitePath(path)
+  const publicPath = toPublicPagePath(toContentPath(path))
 
-  if (normalizedPath === '/') {
+  if (publicPath === '/') {
     return `${normalizedOrigin}/`
   }
 
-  return `${normalizedOrigin}${normalizedPath}`
+  return `${normalizedOrigin}${publicPath}`
 }
 
 export function normalizeSitePath(path: string): string {

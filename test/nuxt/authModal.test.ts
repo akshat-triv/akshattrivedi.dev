@@ -144,7 +144,7 @@ describe('AuthModal', () => {
     const wrapper = await mountSuspended(AuthModal)
     const privacyLink = wrapper.get('[data-testid="auth-modal-privacy"]')
 
-    expect(privacyLink.attributes('href')).toBe(PRIVACY_POLICY_PATH)
+    expect(privacyLink.attributes('href')).toBe(`${PRIVACY_POLICY_PATH}/`)
 
     await privacyLink.trigger('click')
     expect(authState.closeAuthModal).toHaveBeenCalled()

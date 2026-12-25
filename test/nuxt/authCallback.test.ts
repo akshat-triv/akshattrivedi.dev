@@ -41,7 +41,7 @@ describe('auth callback page', () => {
     expect(completeOAuthCallback).toHaveBeenCalledTimes(1)
 
     await vi.waitFor(() => {
-      expect(navigateTo).toHaveBeenCalledWith('/blog', { replace: true })
+      expect(navigateTo).toHaveBeenCalledWith('/blog/', { replace: true })
     })
   })
 })

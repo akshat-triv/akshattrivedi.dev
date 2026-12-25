@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { BlogArticleDetail } from '../../app/utils/blog'
 import ArticleDetailPage from '../../app/pages/blog/[...slug].vue'
-import { withBase } from '../utils/paths'
+import { withBase, withBasePage } from '../utils/paths'
 
 const fixtureArticle: BlogArticleDetail = {
   title: 'Building Reliable Vue Applications',
@@ -77,7 +77,7 @@ describe('Article detail page', () => {
     expect(wrapper.text()).toContain(fixtureArticle.description)
     expect(wrapper.text()).toContain('Vue')
     expect(wrapper.text()).toContain('TypeScript')
-    expect(wrapper.get(`a[href="${withBase('/blog')}"]`).text()).toMatch(/back to blog/i)
+    expect(wrapper.get(`a[href="${withBasePage('/blog')}"]`).text()).toMatch(/back to blog/i)
 
     const cover = wrapper.get('[data-testid="article-cover"] img')
     expect(cover.attributes('src')).toBe(withBase(fixtureArticle.image.src))

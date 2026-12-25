@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { toPublicPagePath } from '~/utils/normalizePageUrl'
+
 const { completeOAuthCallback, authError, ready, isConfigured } = useAuth()
 
 usePageSeo({
@@ -39,7 +41,7 @@ onMounted(async () => {
     statusMessage.value = 'Signed in. Redirecting…'
   }
 
-  await navigateTo(result.path, { replace: true })
+  await navigateTo(toPublicPagePath(result.path), { replace: true })
 })
 </script>
 

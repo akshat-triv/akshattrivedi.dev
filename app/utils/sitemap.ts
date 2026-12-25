@@ -1,4 +1,5 @@
-import { SITE_URL, STATIC_PUBLIC_PATHS, buildCanonicalUrl, normalizeSitePath } from './site'
+import { toContentPath } from './normalizePageUrl'
+import { SITE_URL, STATIC_PUBLIC_PATHS, buildAbsoluteAssetUrl, buildCanonicalUrl } from './site'
 
 export interface SitemapUrlEntry {
   loc: string
@@ -18,7 +19,7 @@ export function buildSitemapEntries(
   const entries: SitemapUrlEntry[] = []
 
   for (const path of paths) {
-    const normalized = normalizeSitePath(path)
+    const normalized = toContentPath(path)
     if (seen.has(normalized)) {
       continue
     }
@@ -58,7 +59,7 @@ export function buildSitemapXml(
 }
 
 export function buildRobotsTxt(origin: string = SITE_URL): string {
-  const sitemapUrl = buildCanonicalUrl('/sitemap.xml', origin)
+  const sitemapUrl = buildAbsoluteAssetUrl('/sitemap.xml', origin)
 
   return [
     'User-agent: *',

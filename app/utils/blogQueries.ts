@@ -1,4 +1,5 @@
 import { FEATURED_ARTICLES_LIMIT } from './blog'
+import { toContentPath } from './normalizePageUrl'
 
 /**
  * Content query helpers for the typed `blog` collection.
@@ -23,7 +24,7 @@ export function queryFeaturedBlogArticles(limit: number = FEATURED_ARTICLES_LIMI
 
 export function queryBlogArticleByPath(path: string) {
   return queryCollection('blog')
-    .path(path)
+    .path(toContentPath(path))
     .where('draft', '=', false)
     .first()
 }

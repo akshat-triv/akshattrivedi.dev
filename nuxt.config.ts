@@ -121,6 +121,14 @@ export default defineNuxtConfig({
     },
   },
 
+  experimental: {
+    defaults: {
+      nuxtLink: {
+        trailingSlash: 'append',
+      },
+    },
+  },
+
   compatibilityDate: '2024-11-01',
 
   nitro: {
