@@ -1,3 +1,11 @@
+## [1.7.1](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.7.0...v1.7.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* Potential fix for pull request finding 'CodeQL / Incomplete URL substring sanitization' ([4fbafb4](https://github.com/akshat-triv/akshattrivedi.dev/commit/4fbafb452ff3002e33961d6966af275de7a95faf))
+* **seo:** standardize trailing slashes across internal links, canonical URLs and sitemap ([114de2c](https://github.com/akshat-triv/akshattrivedi.dev/commit/114de2c1887f65d291466b30571c3d22aafcb671))
+
 # [1.7.0](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.6.0...v1.7.0) (2026-12-17)
 
 
