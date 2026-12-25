@@ -177,7 +177,7 @@ Versions are cut automatically from conventional commits on `main` by **semantic
 | GitHub Release title | `Release vX.Y.Z` |
 | `package.json` `version` + `CHANGELOG.md` | Committed on release with `[skip ci]` |
 
-Release analysis follows standard conventional-commit rules (`fix` / `perf` → patch, `feat` → minor, breaking → major). Merge commits are fine; if the repo switches to squash merges, keep PR titles conventional.
+Release analysis follows standard conventional-commit rules (`fix` / `perf` / `content` → patch, `feat` → minor, breaking → major). Merge commits are fine; if the repo switches to squash merges, keep PR titles conventional.
 
 **Released vs deployed:** the latest GitHub Release / tag / `package.json` version is the latest **released** source version. GitHub Pages is whatever the last successful **Deploy** published. Those can diverge (for example release succeeds while Deploy fails, or a content Deploy lands while Release no-ops).
 
