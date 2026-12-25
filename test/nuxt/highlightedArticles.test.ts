@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import HighlightedArticles from '../../app/components/home/HighlightedArticles.vue'
-import { withBase } from '../utils/paths'
+import { withBase, withBasePage } from '../utils/paths'
 
 const mockArticles = [
   {
@@ -68,7 +68,7 @@ describe('HomeHighlightedArticles', () => {
     )
     expect(
       wrapper.get(
-        `a.article-card__link[href="${withBase('/blog/building-reliable-vue-applications')}"]`,
+        `a.article-card__link[href="${withBasePage('/blog/building-reliable-vue-applications')}"]`,
       ).text(),
     ).toBe('Building Reliable Vue Applications')
     expect(
@@ -81,7 +81,7 @@ describe('HomeHighlightedArticles', () => {
     expect(wrapper.text()).not.toContain('Should never appear in the section.')
     expect(
       wrapper.find(
-        `a.article-card__link[href="${withBase('/blog/drafts/notes-on-edge-caching')}"]`,
+        `a.article-card__link[href="${withBasePage('/blog/drafts/notes-on-edge-caching')}"]`,
       ).exists(),
     ).toBe(false)
 
@@ -98,7 +98,7 @@ describe('HomeHighlightedArticles', () => {
     })
 
     const viewAll = wrapper.get('a.highlighted__view-all')
-    expect(viewAll.attributes('href')).toBe(withBase('/blog'))
+    expect(viewAll.attributes('href')).toBe(withBasePage('/blog'))
     expect(viewAll.text()).toMatch(/view all/i)
   })
 
@@ -111,8 +111,8 @@ describe('HomeHighlightedArticles', () => {
 
     const emptyState = wrapper.get('[data-testid="highlighted-articles-empty"]')
     expect(emptyState.text()).toMatch(/no featured articles/i)
-    expect(emptyState.get(`a[href="${withBase('/blog')}"]`).text()).toMatch(/browse the blog/i)
-    expect(wrapper.get('a.highlighted__view-all').attributes('href')).toBe(withBase('/blog'))
+    expect(emptyState.get(`a[href="${withBasePage('/blog')}"]`).text()).toMatch(/browse the blog/i)
+    expect(wrapper.get('a.highlighted__view-all').attributes('href')).toBe(withBasePage('/blog'))
     expect(wrapper.findAll('li')).toHaveLength(0)
   })
 })

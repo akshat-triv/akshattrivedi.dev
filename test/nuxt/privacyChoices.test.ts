@@ -29,7 +29,7 @@ describe('AdsPrivacyChoices', () => {
 
     const link = wrapper.get('[data-testid="privacy-choices-fallback"]')
     expect(link.text()).toMatch(/advertising privacy/i)
-    expect(link.attributes('href')).toContain(PRIVACY_POLICY_PATH)
+    expect(link.attributes('href')).toContain(`${PRIVACY_POLICY_PATH}/`)
     expect(wrapper.find('[data-testid="privacy-choices"]').exists()).toBe(false)
   })
 

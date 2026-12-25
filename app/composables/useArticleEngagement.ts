@@ -11,6 +11,7 @@ import {
   isValidEngagementSlug,
   toEngagementSlug,
 } from '~/utils/engagementSlug'
+import { toPublicPagePath } from '~/utils/normalizePageUrl'
 import { resolvePublishableAnonKey } from '~/utils/supabaseConfig'
 
 export type ArticleEngagementStatus
@@ -116,7 +117,8 @@ export function useArticleEngagement(options: UseArticleEngagementOptions) {
 
   const returnPath = computed(() => {
     const fromRoute = route.fullPath.split('#')[0] ?? `/blog/${slug.value}`
-    return fromRoute.startsWith('/') ? fromRoute : `/blog/${slug.value}`
+    const path = fromRoute.startsWith('/') ? fromRoute : `/blog/${slug.value}`
+    return toPublicPagePath(path)
   })
 
   function requestClapAuth(): void {

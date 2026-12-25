@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CHESS_SECTION_ID } from '~/data/chess'
 import { isChessSectionVisible } from '~/utils/chessMode'
+import { toContentPath } from '~/utils/normalizePageUrl'
 import { SITE_NAME, resolvePublicAssetSrc } from '~/utils/site'
 
 const route = useRoute()
@@ -28,11 +29,12 @@ const navItems = [
 ] as const
 
 function isActive(path: string) {
+  const currentPath = toContentPath(route.path)
   if (path === '/') {
-    return route.path === '/'
+    return currentPath === '/'
   }
 
-  return route.path === path || route.path.startsWith(`${path}/`)
+  return currentPath === path || currentPath.startsWith(`${path}/`)
 }
 
 function getScrollBehavior(): ScrollBehavior {
@@ -44,7 +46,7 @@ function getScrollBehavior(): ScrollBehavior {
 }
 
 function onPlayChessClick(event: MouseEvent) {
-  if (route.path !== '/') {
+  if (toContentPath(route.path) !== '/') {
     return
   }
 

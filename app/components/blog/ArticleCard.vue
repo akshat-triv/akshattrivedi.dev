@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BlogArticleListItem } from '~/utils/blog'
 import { formatArticleDate } from '~/utils/date'
+import { toPublicPagePath } from '~/utils/normalizePageUrl'
 import { resolvePublicAssetSrc } from '~/utils/site'
 
 const props = withDefaults(defineProps<{
@@ -15,7 +16,10 @@ const props = withDefaults(defineProps<{
   variant: 'default',
 })
 
-const href = computed(() => props.article.path ?? '#')
+const href = computed(() => {
+  const path = props.article.path
+  return path ? toPublicPagePath(path) : '#'
+})
 const formattedDate = computed(() => formatArticleDate(props.article.date))
 const tags = computed(() => props.article.tags?.filter(tag => tag.trim().length > 0) ?? [])
 const cover = computed(() => props.article.image)

@@ -165,7 +165,7 @@ pnpm generate
 pnpm preview
 ```
 
-Output is written to `.output/public` (including prerendered pages, `sitemap.xml`, `robots.txt`, and `rss.xml`). `pnpm preview` serves that folder; run `pnpm generate` first.
+Output is written to `.output/public` (including prerendered pages, `sitemap.xml`, `robots.txt`, and `rss.xml`). Public page URLs use a trailing slash (`/blog/`, `/blog/example-article/`) so they match GitHub Pages destinations. `pnpm preview` serves that folder; run `pnpm generate` first. After generate, `pnpm validate:seo` scans the static HTML and sitemap for trailing-slash, canonical, and internal-link issues.
 
 ## Releases
 

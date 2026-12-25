@@ -1,4 +1,5 @@
 import { z } from 'zod/v4'
+import { toContentPath } from './normalizePageUrl'
 import type { ContentToc } from './toc'
 
 export const FEATURED_ARTICLES_LIMIT = 3
@@ -127,7 +128,7 @@ export function selectRelatedArticles<T extends Pick<BlogArticleListItem, 'draft
   const currentPath = options.currentPath ?? null
 
   return filterPublishedArticles(articles)
-    .filter(article => article.path !== currentPath)
+    .filter(article => !isSameContentPath(article.path, currentPath))
     .map(article => ({
       article,
       score: countSharedTags(tagSet, article.tags),
@@ -157,6 +158,14 @@ export function splitLeadAndGridArticles<T>(articles: T[]): {
 
   const [lead, ...rest] = articles
   return { lead: lead ?? null, rest }
+}
+
+function isSameContentPath(articlePath: string | undefined, currentPath: string | null): boolean {
+  if (!articlePath || !currentPath) {
+    return false
+  }
+
+  return toContentPath(articlePath) === toContentPath(currentPath)
 }
 
 function toTimestamp(value: string | Date): number {

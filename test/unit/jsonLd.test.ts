@@ -21,10 +21,10 @@ describe('buildBlogPostingJsonLd', () => {
       'description': 'Practical techniques for maintainable Vue apps.',
       'datePublished': '2026-12-01T00:00:00.000Z',
       'image': `${SITE_URL}/images/blog/cover.png`,
-      'url': `${SITE_URL}/blog/building-reliable-vue-applications`,
+      'url': `${SITE_URL}/blog/building-reliable-vue-applications/`,
       'mainEntityOfPage': {
         '@type': 'WebPage',
-        '@id': `${SITE_URL}/blog/building-reliable-vue-applications`,
+        '@id': `${SITE_URL}/blog/building-reliable-vue-applications/`,
       },
       'author': {
         '@type': 'Person',
@@ -72,7 +72,7 @@ describe('buildBlogPostingJsonLd', () => {
       authorName: 'Example Author',
     })
 
-    expect(jsonLd.url).toBe('https://example.test/blog/alternate')
+    expect(jsonLd.url).toBe('https://example.test/blog/alternate/')
     expect(jsonLd.image).toBe('https://example.test/images/blog/cover.webp')
     expect(jsonLd.author).toEqual({
       '@type': 'Person',

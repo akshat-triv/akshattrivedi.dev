@@ -2,6 +2,7 @@ import {
   getLegalDocumentPath,
   readLegalDocumentIdFromHash,
 } from '~/utils/legalDocuments'
+import { toContentPath, toPublicPagePath } from '~/utils/normalizePageUrl'
 
 /**
  * Redirect legacy `#privacy-policy` / `#terms-of-use` fragments to dedicated
@@ -15,16 +16,17 @@ export default defineNuxtPlugin(() => {
     }
 
     const path = getLegalDocumentPath(id)
-    if (window.location.pathname === path) {
+    const publicPath = toPublicPagePath(path)
+    if (toContentPath(window.location.pathname) === path) {
       window.history.replaceState(
         window.history.state,
         '',
-        `${path}${window.location.search}`,
+        `${publicPath}${window.location.search}`,
       )
       return
     }
 
-    void navigateTo({ path, hash: '' }, { replace: true })
+    void navigateTo({ path: publicPath, hash: '' }, { replace: true })
   }
 
   redirectLegalHash()

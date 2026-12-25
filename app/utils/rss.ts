@@ -1,5 +1,5 @@
 import { isPublishedArticle, selectPublishedArticles, type BlogArticleListItem } from './blog'
-import { SITE_NAME, SITE_URL, buildCanonicalUrl } from './site'
+import { SITE_NAME, SITE_URL, buildAbsoluteAssetUrl, buildCanonicalUrl } from './site'
 
 export interface RssArticleItem {
   title: string
@@ -58,7 +58,7 @@ export function buildRssXml(
     ?? 'Articles on full-stack development, Vue, Nuxt, and building maintainable software.'
   const language = options.language ?? 'en'
   const authorName = options.authorName ?? SITE_NAME
-  const feedUrl = buildCanonicalUrl(feedPath, siteUrl)
+  const feedUrl = buildAbsoluteAssetUrl(feedPath, siteUrl)
 
   const published = articles.filter(article => isPublishedArticle(article) && Boolean(article.path))
   const sorted = selectPublishedArticles(published)

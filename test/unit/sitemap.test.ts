@@ -12,12 +12,12 @@ describe('buildSitemapEntries', () => {
 
     expect(entries.map(entry => entry.loc)).toEqual([
       `${SITE_URL}/`,
-      `${SITE_URL}/blog`,
-      `${SITE_URL}/privacy-policy`,
-      `${SITE_URL}/terms-of-use`,
-      `${SITE_URL}/newsletter/unsubscribe`,
-      `${SITE_URL}/blog/building-reliable-vue-applications`,
-      `${SITE_URL}/blog/static-sites-with-nuxt-content`,
+      `${SITE_URL}/blog/`,
+      `${SITE_URL}/privacy-policy/`,
+      `${SITE_URL}/terms-of-use/`,
+      `${SITE_URL}/newsletter/unsubscribe/`,
+      `${SITE_URL}/blog/building-reliable-vue-applications/`,
+      `${SITE_URL}/blog/static-sites-with-nuxt-content/`,
     ])
   })
 })
@@ -27,14 +27,14 @@ describe('buildSitemapXml', () => {
     const xml = buildSitemapXml([
       { loc: `${SITE_URL}/` },
       {
-        loc: `${SITE_URL}/blog/building-reliable-vue-applications`,
+        loc: `${SITE_URL}/blog/building-reliable-vue-applications/`,
         lastmod: '2026-12-01T00:00:00.000Z',
       },
     ])
 
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
     expect(xml).toContain(`<loc>${SITE_URL}/</loc>`)
-    expect(xml).toContain(`<loc>${SITE_URL}/blog/building-reliable-vue-applications</loc>`)
+    expect(xml).toContain(`<loc>${SITE_URL}/blog/building-reliable-vue-applications/</loc>`)
     expect(xml).toContain('<lastmod>2026-12-01T00:00:00.000Z</lastmod>')
   })
 })

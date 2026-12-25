@@ -4,6 +4,7 @@ import { ARTICLE_NOT_FOUND, ensureArticleFound } from '~/utils/blog'
 import { queryBlogArticleByPath } from '~/utils/blogQueries'
 import { formatArticleDate } from '~/utils/date'
 import { buildBlogPostingJsonLd } from '~/utils/jsonLd'
+import { toContentPath } from '~/utils/normalizePageUrl'
 import { toArticleIsoDate } from '~/utils/rss'
 import { resolvePublicAssetSrc } from '~/utils/site'
 import { shouldShowArticleSidebarAdShell } from '~/utils/adsMode'
@@ -22,15 +23,16 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
+const contentPath = computed(() => toContentPath(route.path))
 
 const { data: article } = await useAsyncData(
-  `blog-article:${route.path}`,
+  `blog-article:${contentPath.value}`,
   async () => {
     if (props.article !== undefined) {
       return props.article
     }
 
-    return queryBlogArticleByPath(route.path) as Promise<BlogArticleDetail | null>
+    return queryBlogArticleByPath(contentPath.value) as Promise<BlogArticleDetail | null>
   },
 )
 
@@ -51,7 +53,7 @@ const coverSrc = computed(() =>
   resolvePublicAssetSrc(resolved.image.src, useRuntimeConfig().app.baseURL),
 )
 
-const articlePath = resolved.path ?? route.path
+const articlePath = toContentPath(resolved.path ?? contentPath.value)
 const engagementSlug = articlePath
 const runtimeConfig = useRuntimeConfig()
 const showSidebarAd = computed(() =>
@@ -193,7 +195,7 @@ useHead({
 
     <BlogRelatedArticles
       :tags="tags"
-      :current-path="resolved.path ?? route.path"
+      :current-path="articlePath"
       :articles="relatedArticles"
     />
 

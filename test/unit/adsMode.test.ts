@@ -36,6 +36,7 @@ describe('adsMode', () => {
     expect(isArticleDetailPath('/blog/my-article')).toBe(true)
     expect(isArticleDetailPath('/blog/my-article?utm=1')).toBe(true)
     expect(isArticleDetailPath('/blog/my-article#section')).toBe(true)
+    expect(isArticleDetailPath('/blog/my-article/')).toBe(true)
     expect(isArticleDetailPath('/blog')).toBe(false)
     expect(isArticleDetailPath('/blog/')).toBe(false)
     expect(isArticleDetailPath('/')).toBe(false)

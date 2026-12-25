@@ -37,7 +37,7 @@ export function isArticleAdsEnabled(article: { adsEnabled?: boolean | null }): b
 
 /** True for published article detail paths such as `/blog/my-slug`, not `/blog`. */
 export function isArticleDetailPath(path: string): boolean {
-  const normalized = (path.split('?')[0] ?? '').split('#')[0] ?? ''
+  const normalized = ((path.split('?')[0] ?? '').split('#')[0] ?? '').replace(/\/+$/, '')
   if (!normalized.startsWith('/blog/')) {
     return false
   }

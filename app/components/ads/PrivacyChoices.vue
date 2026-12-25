@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { PRIVACY_POLICY_PATH } from '~/utils/legalDocuments'
+import { toPublicPagePath } from '~/utils/normalizePageUrl'
 
 const { openPrivacyPreferences, privacyApiReady, adsMode } = useAdConsent()
 
@@ -10,7 +11,7 @@ const showCmpControl = computed(
 function onPrivacyChoicesClick() {
   const opened = openPrivacyPreferences()
   if (!opened && import.meta.client) {
-    void navigateTo({ path: PRIVACY_POLICY_PATH, hash: '#advertising' })
+    void navigateTo({ path: toPublicPagePath(PRIVACY_POLICY_PATH), hash: '#advertising' })
   }
 }
 </script>
