@@ -105,6 +105,22 @@ function extractAttrs(html, pattern) {
   return [...html.matchAll(pattern)].map(match => match[1] ?? '')
 }
 
+function parseProductionPageUrl(url) {
+  try {
+    const parsed = new URL(url)
+    if (parsed.origin !== SITE_URL) {
+      return null
+    }
+
+    return {
+      pathname: parsed.pathname,
+    }
+  }
+  catch {
+    return null
+  }
+}
+
 function main() {
   if (!existsSync(join(outputPublic, 'index.html'))) {
     console.error('Missing .output/public/index.html. Run pnpm generate first.')
@@ -147,22 +163,9 @@ function main() {
 
     for (const ogUrl of ogUrls) {
       ogUrlsChecked += 1
-      let ogPath = ogUrl
-      let isProductionUrl = false
+      const productionOgUrl = parseProductionPageUrl(ogUrl)
 
-      if (ogUrl.startsWith('/')) {
-        isProductionUrl = true
-      } else {
-        try {
-          const parsed = new URL(ogUrl)
-          isProductionUrl = parsed.origin === SITE_URL
-          ogPath = parsed.pathname
-        } catch {
-          isProductionUrl = false
-        }
-      }
-
-      if (!isProductionUrl || pageHrefMissingSlash(ogPath)) {
+      if (!productionOgUrl || pageHrefMissingSlash(productionOgUrl.pathname)) {
         issues.push(`${relativeFile}: og:url is not a trailing-slash production page URL (${ogUrl})`)
       }
     }
