@@ -147,8 +147,22 @@ function main() {
 
     for (const ogUrl of ogUrls) {
       ogUrlsChecked += 1
-      const ogPath = ogUrl.startsWith(SITE_URL) ? ogUrl.slice(SITE_URL.length) : ogUrl
-      if (!ogUrl.startsWith(`${SITE_URL}/`) || pageHrefMissingSlash(ogPath)) {
+      let ogPath = ogUrl
+      let isProductionUrl = false
+
+      if (ogUrl.startsWith('/')) {
+        isProductionUrl = true
+      } else {
+        try {
+          const parsed = new URL(ogUrl)
+          isProductionUrl = parsed.origin === SITE_URL
+          ogPath = parsed.pathname
+        } catch {
+          isProductionUrl = false
+        }
+      }
+
+      if (!isProductionUrl || pageHrefMissingSlash(ogPath)) {
         issues.push(`${relativeFile}: og:url is not a trailing-slash production page URL (${ogUrl})`)
       }
     }
