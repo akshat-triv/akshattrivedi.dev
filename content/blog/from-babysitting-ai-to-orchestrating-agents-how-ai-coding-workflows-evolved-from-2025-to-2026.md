@@ -8,7 +8,7 @@ tags:
   - Programming
   - Productivity
   - Software Development
-featured: true
+featured: false
 draft: false
 image:
   src: '/images/blog/from-babysitting-ai-to-orchestrating-agents-how-ai-coding-workflows-evolved-from-2025-to-2026-cover.jpg'
