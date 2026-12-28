@@ -1,3 +1,9 @@
+## [1.7.3](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.7.2...v1.7.3) (2026-12-28)
+
+### Content
+
+* **blog:** add article on resilient frontend deployments and update featured blog posts ([0d8db15](https://github.com/akshat-triv/akshattrivedi.dev/commit/0d8db151040616aba44c01e4254571f4b0feff1d))
+
 ## [1.7.2](https://github.com/akshat-triv/akshattrivedi.dev/compare/v1.7.1...v1.7.2) (2026-12-25)
 
 ### Content
